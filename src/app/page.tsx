@@ -600,11 +600,12 @@ export default function PlannerPage() {
     activeModule === 'planta' && (activeTab === 'ciclos' || activeTab === 'paradas-lineas'),
   );
   const informesOperacionales = informesOperacionalesStore.data;
-  const setInformesOperacionales = informesOperacionalesStore.setData;
+  const upsertInformesOperacionales = informesOperacionalesStore.upsertItems;
   const setInformesOperacionalesLocal = informesOperacionalesStore.setDataLocal;
   const removeInformeOperacional = informesOperacionalesStore.removeItem;
   const ordenesTrabajo = ordenesTrabajoStore.data;
   const setOrdenesTrabajo = ordenesTrabajoStore.setData;
+  const upsertOrdenesTrabajo = ordenesTrabajoStore.upsertItems;
   const ciclosDias = ciclosDiasStore.data;
   const informesLoading = informesOperacionalesStore.isLoading;
   const ordenesLoading = ordenesTrabajoStore.isLoading;
@@ -8960,12 +8961,16 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                         return;
                       }
                     }
-                       setInformesOperacionales(prev => [...prev, { ...plantaFormData, id: Date.now(), bloqueado: true, usuario: user?.name || '' }]);
+                       upsertInformesOperacionales([{
+                         ...plantaFormData,
+                         id: Date.now(),
+                         bloqueado: true,
+                         usuario: user?.name || '',
+                       }]);
                      if (plantaFormData.orden && String(plantaFormData.orden).trim() !== '') {
-                       setOrdenesTrabajo(prev => {
-                         const exists = prev.some((o: any) => o.orden === plantaFormData.orden && o.fechaOrden === plantaFormData.fecha);
-                         if (exists) return prev;
-                          return [...prev, {
+                       const exists = ordenesTrabajo.some((o: any) => o.orden === plantaFormData.orden && o.fechaOrden === plantaFormData.fecha);
+                       if (!exists) {
+                         upsertOrdenesTrabajo([{
                             id: Date.now(),
                             fechaOrden: plantaFormData.fecha || format(new Date(), 'yyyy-MM-dd'),
                             orden: plantaFormData.orden || '',
@@ -8991,8 +8996,8 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                               observaciones: plantaFormData.observaciones || '',
                                bloqueado: false,
                                usuario: user?.name || '',
-                           }];
-                       });
+                         }]);
+                       }
                      }
                       setPlantaFormData({
                         fecha: format(new Date(), 'yyyy-MM-dd'),
@@ -9025,7 +9030,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                           return;
                         }
                       }
-                      setOrdenesTrabajo(prev => [...prev, {
+                      upsertOrdenesTrabajo([{
                         id: Date.now(),
                         fechaOrden: ordenFormData.fechaOrden || format(new Date(), 'yyyy-MM-dd'),
                         orden: ordenFormData.orden || '',

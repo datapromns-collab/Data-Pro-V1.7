@@ -227,6 +227,13 @@ export function useRemoteCollection<T = any>(namespace: string, initial: T, quer
       timestamp: Date.now(),
       retries: 0,
     };
+    if (payload?.__partial === true && Array.isArray(payload.items)) {
+      queueRef.current = [...queueRef.current, item];
+      if (!savePendingQueue(namespace, queueRef.current)) {
+        setSyncError(`No se pudo conservar la cola local de "${namespace}". Mantén esta página abierta hasta confirmar la sincronización.`);
+      }
+      return;
+    }
     const last = queueRef.current[queueRef.current.length - 1];
     if (last) {
       const lastIndex = queueRef.current.length - 1;
@@ -245,6 +252,8 @@ export function useRemoteCollection<T = any>(namespace: string, initial: T, quer
         last.timestamp = Date.now();
         last.retries = 0;
         last.blocked = false;
+        last.blockedVersion = undefined;
+        setSyncError(null);
         if (!savePendingQueue(namespace, queueRef.current)) {
           setSyncError(`No se pudo conservar la cola local de "${namespace}". Mantén esta página abierta hasta confirmar la sincronización.`);
         }
@@ -255,6 +264,8 @@ export function useRemoteCollection<T = any>(namespace: string, initial: T, quer
         last.timestamp = Date.now();
         last.retries = 0;
         last.blocked = false;
+        last.blockedVersion = undefined;
+        setSyncError(null);
         if (!savePendingQueue(namespace, queueRef.current)) {
           setSyncError(`No se pudo conservar la cola local de "${namespace}". Mantén esta página abierta hasta confirmar la sincronización.`);
         }
@@ -292,35 +303,44 @@ export function useRemoteCollection<T = any>(namespace: string, initial: T, quer
 
   const flushQueue = useCallback(async () => {
     if (sendingRef.current) return;
-    if (
-      queueRef.current[0]?.blocked &&
-      queueRef.current[0].blockedVersion === CONFLICT_RETRY_VERSION
-    ) {
-      setSyncError(`La sincronización de "${namespace}" está pausada por un conflicto previo. La operación pendiente se conserva para revisión.`);
-      return;
-    }
     sendingRef.current = true;
     setIsSaving(true);
     let authenticationRequired = false;
     let shouldRetry = true;
     try {
-      while (queueRef.current.length > 0) {
-        const current = queueRef.current[0];
+      while (queueRef.current.some((operation) =>
+        !operation.blocked || operation.blockedVersion !== CONFLICT_RETRY_VERSION
+      )) {
+        const currentIndex = queueRef.current.findIndex((operation) =>
+          !operation.blocked || operation.blockedVersion !== CONFLICT_RETRY_VERSION
+        );
+        const current = queueRef.current[currentIndex];
         current.retries += 1;
         try {
           await sendToServer(current.payload);
-          queueRef.current.shift();
+          queueRef.current.splice(currentIndex, 1);
           savePendingQueue(namespace, queueRef.current);
-          setSyncError(null);
+          const blockedOperationRemains = queueRef.current.some((operation) =>
+            operation.blocked && operation.blockedVersion === CONFLICT_RETRY_VERSION
+          );
+          setSyncError(blockedOperationRemains
+            ? `La sincronización de "${namespace}" conserva una operación anterior en conflicto para revisión.`
+            : null);
         } catch (error) {
           const errorMessage = error instanceof Error ? error.message : '';
           authenticationRequired = errorMessage.startsWith('HTTP 401') || errorMessage.startsWith('HTTP 403');
           const conflict = errorMessage.startsWith('HTTP 409');
           if (conflict) {
-            shouldRetry = false;
             current.blocked = true;
             current.blockedVersion = CONFLICT_RETRY_VERSION;
+            const queueSavedLocally = savePendingQueue(namespace, queueRef.current);
+            setSyncError(
+              `Conflicto al guardar cambios de "${namespace}": ${errorMessage}. La operación pendiente se conserva y los demás cambios se procesarán por separado.` +
+              (queueSavedLocally ? '' : ' La cola tampoco pudo guardarse localmente; mantén esta página abierta.'),
+            );
+            continue;
           }
+          shouldRetry = false;
           if (!authenticationRequired) {
             console.error(`[RC] Failed to sync pending changes for ${namespace}`, error);
           }
@@ -330,10 +350,8 @@ export function useRemoteCollection<T = any>(namespace: string, initial: T, quer
               ? errorMessage.startsWith('HTTP 401')
                 ? `Inicia sesión para sincronizar los cambios pendientes de "${namespace}".`
                 : `No tienes permisos para sincronizar los cambios pendientes de "${namespace}".`
-              : conflict
-                ? `Conflicto al guardar los cambios compartidos de "${namespace}": ${errorMessage}. La operación se conserva y queda pausada para revisión.`
-                : `No se pudieron guardar los cambios compartidos de "${namespace}". Se reintentará automáticamente.`) +
-            (queueSavedLocally ? '' : ' La cola tampoco pudo guardarse localmente; mantenga esta página abierta hasta confirmar la sincronización.'),
+              : `No se pudieron guardar los cambios compartidos de "${namespace}". Se reintentará automáticamente.`) +
+            (queueSavedLocally ? '' : ' La cola tampoco pudo guardarse localmente; mantén esta página abierta hasta confirmar la sincronización.'),
           );
           break;
         }
@@ -353,8 +371,11 @@ export function useRemoteCollection<T = any>(namespace: string, initial: T, quer
       sendingRef.current = false;
       setIsSaving(false);
       setHasPendingChanges(queueRef.current.length > 0);
-      if (queueRef.current.length > 0 && !authenticationRequired && shouldRetry) {
-        const retries = queueRef.current[0]?.retries || 1;
+      const retryableOperation = queueRef.current.find((operation) =>
+        !operation.blocked || operation.blockedVersion !== CONFLICT_RETRY_VERSION
+      );
+      if (retryableOperation && !authenticationRequired && shouldRetry) {
+        const retries = retryableOperation.retries || 1;
         const retryDelay = Math.min(1000 * 2 ** Math.min(retries - 1, 5), 30000);
         timerRef.current = setTimeout(() => {
           flushQueue();
@@ -404,6 +425,39 @@ export function useRemoteCollection<T = any>(namespace: string, initial: T, quer
       return next;
     });
   }, [persistLocal]);
+
+  const upsertItems = useCallback((items: any[]) => {
+    if (items.length === 0) return;
+    setData((previous) => {
+      if (!Array.isArray(previous)) {
+        throw new Error(`La colección "${namespace}" no admite elementos individuales.`);
+      }
+      const next = [...previous] as any[];
+      for (const item of items) {
+        const index = item?.id == null
+          ? -1
+          : next.findIndex((existing: any) => String(existing?.id) === String(item.id));
+        if (index >= 0) {
+          next[index] = { ...next[index], ...item };
+        } else {
+          next.push(item);
+        }
+      }
+      persistLocal(next as T);
+      enqueue({
+        __partial: true,
+        items,
+        _deletedIds: Array.from(deletedRef.current),
+      });
+      pendingRef.current = true;
+      setHasPendingChanges(true);
+      if (timerRef.current) clearTimeout(timerRef.current);
+      timerRef.current = setTimeout(() => {
+        flushQueue();
+      }, 150);
+      return next as T;
+    });
+  }, [enqueue, flushQueue, namespace, persistLocal]);
 
   // Igual que setData pero envia al servidor SOLO las claves indicadas en `patch`
   // (delta), sin sobrescribir el estado completo. El servidor hace merge por clave,
@@ -663,5 +717,5 @@ export function useRemoteCollection<T = any>(namespace: string, initial: T, quer
     };
   }, [enabled, isLoaded, load]);
 
-  return { data, setData: setDataSynced, setDataLocal, patchData, savePatch, removeItem, removeKey, isLoaded, isLoading, isSaving, hasPendingChanges, loadError, syncError };
+  return { data, setData: setDataSynced, setDataLocal, patchData, savePatch, upsertItems, removeItem, removeKey, isLoaded, isLoading, isSaving, hasPendingChanges, loadError, syncError };
 }
