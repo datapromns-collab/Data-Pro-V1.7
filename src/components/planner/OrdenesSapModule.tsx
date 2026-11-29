@@ -32,6 +32,7 @@ import { useRemoteCollection } from '@/hooks/use-remote-collection';
 import { loadProductionWasteRowsRange } from '@/lib/json-db';
 import { parseCantidadCajas } from '@/lib/production-tracking-utils';
 import { PRODUCTION_WASTE_CODES, WASTE_PRODUCTS_BY_LINE } from '@/lib/production-waste-catalog';
+import { useToast } from '@/hooks/use-toast';
 import { useSeguimientoResumenOptimizado, type SeguimientoOrdenLineaConLinea } from '@/hooks/use-seguimiento-ordenes';
 import { combinarFilasResumenMensual, FACTORES_RENDIMIENTO_AZUCAR } from '@/lib/seguimiento-utils';
 import {
@@ -173,23 +174,45 @@ const TURNOS_OPCIONES = [
 ];
 
 export function CorrelativoSelector({ activeLinea = 1, selectedFecha }: { activeLinea?: number; selectedFecha?: Date | undefined; }) {
-  const copiarAlPortapapeles = (texto: string) => {
-    if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(texto).catch(() => fallbackCopy(texto));
-    } else {
-      fallbackCopy(texto);
-    }
-  };
-  const fallbackCopy = (texto: string) => {
-    if (typeof document === 'undefined') return;
+  const { toast } = useToast();
+  const fallbackCopy = (texto: string): boolean => {
+    if (typeof document === 'undefined') return false;
     const textarea = document.createElement('textarea');
     textarea.value = texto;
     textarea.style.position = 'fixed';
     textarea.style.opacity = '0';
     document.body.appendChild(textarea);
     textarea.select();
-    try { document.execCommand('copy'); } catch (e) { /* noop */ }
+    let copied = false;
+    try {
+      copied = document.execCommand('copy');
+    } catch (e) {
+      console.error('Error copiando texto en Órdenes SAP', e);
+    }
     document.body.removeChild(textarea);
+    return copied;
+  };
+  const copiarAlPortapapeles = async (texto: string) => {
+    let copied = false;
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(texto);
+        copied = true;
+      } else {
+        copied = fallbackCopy(texto);
+      }
+    } catch (error) {
+      copied = fallbackCopy(texto);
+      if (!copied) {
+        console.error('Error copiando texto en Órdenes SAP', error);
+      }
+    }
+
+    toast({
+      title: copied ? 'Copiado al portapapeles' : 'No se pudo copiar',
+      description: copied ? texto : 'Verifica los permisos del navegador e inténtalo de nuevo.',
+      variant: copied ? 'default' : 'destructive',
+    });
   };
   const [correlativoNumero, setCorrelativoNumero] = useState<number>(() => {
     try {
@@ -368,23 +391,45 @@ export default function OrdenesSapModule({
   onFechaChange?: (fecha: Date | undefined) => void;
   userId?: string;
 }) {
-  const copiarAlPortapapeles = (texto: string) => {
-    if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(texto).catch(() => fallbackCopy(texto));
-    } else {
-      fallbackCopy(texto);
-    }
-  };
-  const fallbackCopy = (texto: string) => {
-    if (typeof document === 'undefined') return;
+  const { toast } = useToast();
+  const fallbackCopy = (texto: string): boolean => {
+    if (typeof document === 'undefined') return false;
     const textarea = document.createElement('textarea');
     textarea.value = texto;
     textarea.style.position = 'fixed';
     textarea.style.opacity = '0';
     document.body.appendChild(textarea);
     textarea.select();
-    try { document.execCommand('copy'); } catch (e) { /* noop */ }
+    let copied = false;
+    try {
+      copied = document.execCommand('copy');
+    } catch (e) {
+      console.error('Error copiando texto en Órdenes SAP', e);
+    }
     document.body.removeChild(textarea);
+    return copied;
+  };
+  const copiarAlPortapapeles = async (texto: string) => {
+    let copied = false;
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(texto);
+        copied = true;
+      } else {
+        copied = fallbackCopy(texto);
+      }
+    } catch (error) {
+      copied = fallbackCopy(texto);
+      if (!copied) {
+        console.error('Error copiando texto en Órdenes SAP', error);
+      }
+    }
+
+    toast({
+      title: copied ? 'Copiado al portapapeles' : 'No se pudo copiar',
+      description: copied ? texto : 'Verifica los permisos del navegador e inténtalo de nuevo.',
+      variant: copied ? 'default' : 'destructive',
+    });
   };
   const lineas = Array.from({ length: 7 }, (_, i) => i + 1);
   const allowedSections = userId === 'jaime.r' ? ['seguimiento-ordenes'] as const : userId === 'maria.mds' ? ['carga-prod', 'creador-ordenes', 'mermas-por-crear', 'seguimiento-ordenes'] as const : ['carga-prod', 'creador-ordenes', 'mermas-por-crear', 'seguimiento-ordenes', 'dia-a-dia', 'prodt-semanal', 'resumen-mensual'] as const;
@@ -2686,7 +2731,7 @@ const exportarPDFdia = async () => {
                 <Button
                   size="sm"
                   onClick={() => openNuevaOrden(activeLinea ?? 1)}
-                  className="pointer-events-auto h-9 pl-4 pr-5 rounded-full bg-blue-600 text-white font-black uppercase text-[10px] tracking-widest hover:bg-blue-700 transition-none shadow-sm active:scale-95 flex items-center gap-1.5 whitespace-nowrap flex-shrink-0"
+                  className="h-9 pl-4 pr-5 rounded-full bg-blue-600 text-white font-black uppercase text-[10px] tracking-widest hover:bg-blue-700 transition-none shadow-sm active:scale-95 flex items-center gap-1.5 whitespace-nowrap flex-shrink-0"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   Nueva Orden
@@ -2703,7 +2748,7 @@ const exportarPDFdia = async () => {
             </>
             ) : isSectionAllowed('dia-a-dia') && activeSection === 'dia-a-dia' ? (
             <div className="flex flex-wrap items-center justify-between gap-3 w-full">
-              <div className="pointer-events-auto flex flex-wrap items-center bg-slate-100/50 p-1 rounded-full border border-slate-200">
+              <div className="flex flex-wrap items-center bg-slate-100/50 p-1 rounded-full border border-slate-200">
                 <button
                   onClick={() => setActiveSubsection('dia')}
                   className={`inline-flex items-center justify-center gap-2 h-9 px-6 rounded-full font-bold text-[10px] uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:text-slate-900 data-[state=active]:shadow-sm transition-none flex-shrink-0 outline-none focus:ring-0 active:scale-95 transform-none border-0 select-none ${activeSubsection === 'dia' || activeSubsection === null ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
@@ -2806,7 +2851,7 @@ const exportarPDFdia = async () => {
         )}
 
         {isSectionAllowed('dia-a-dia') && activeSection === 'dia-a-dia' && (activeSubsection === 'diurno' || activeSubsection === 'nocturno') && (
-          <div className="pointer-events-auto flex flex-wrap items-center bg-slate-100/50 p-1 rounded-full border border-slate-200 w-fit">
+          <div className="flex flex-wrap items-center bg-slate-100/50 p-1 rounded-full border border-slate-200 w-fit">
             <button
               onClick={() => setActiveSubsection('diurno')}
               className={`inline-flex items-center justify-center gap-2 h-9 px-6 rounded-full font-bold text-[10px] uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:text-slate-900 data-[state=active]:shadow-sm transition-none flex-shrink-0 outline-none focus:ring-0 active:scale-95 transform-none border-0 select-none ${activeSubsection === 'diurno' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
@@ -3127,43 +3172,43 @@ const exportarPDFdia = async () => {
                   {productionMermasLoading && <p role="status" className="text-xs text-slate-500">Cargando mermas del mes...</p>}
 
                   {mermasPorCrearStore.isLoaded && !mermasPorCrearStore.loadError && !productionMermasLoading && !productionMermasError && (
-                    <div className="overflow-x-auto rounded-2xl border border-slate-200">
-                      <table className="w-full border-collapse text-center">
-                        <thead>
-                          <tr className="bg-slate-100">
-                            {['Códigos', 'Stock', 'Mermas', 'Para crear'].map((heading) => (
-                              <th key={heading} className="border-b border-r border-slate-200 px-3 py-2 text-[10px] font-black uppercase tracking-widest text-slate-600 last:border-r-0">
-                                {heading}
-                              </th>
-                            ))}
+                  <div className="overflow-x-auto rounded-2xl border border-slate-200">
+                    <table className="w-full border-collapse text-center">
+                      <thead>
+                        <tr className="bg-slate-100">
+                          {['Códigos', 'Stock', 'Mermas', 'Para crear'].map((heading) => (
+                            <th key={heading} className="border-b border-r border-slate-200 px-3 py-2 text-[10px] font-black uppercase tracking-widest text-slate-600 last:border-r-0">
+                              {heading}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      {Object.entries(WASTE_PRODUCTS_BY_LINE).map(([line, products]) => (
+                        <tbody key={line}>
+                          <tr className="bg-slate-50">
+                            <th colSpan={4} className="border-b border-slate-200 px-3 py-2 text-left text-[10px] font-black uppercase tracking-widest text-slate-700">
+                              {line.replace('Linea', 'Línea')}
+                            </th>
                           </tr>
-                        </thead>
-                        {Object.entries(WASTE_PRODUCTS_BY_LINE).map(([line, products]) => (
-                          <tbody key={line}>
-                            <tr className="bg-slate-50">
-                              <th colSpan={4} className="border-b border-slate-200 px-3 py-2 text-left text-[10px] font-black uppercase tracking-widest text-slate-700">
-                                {line.replace('Linea', 'Línea')}
-                              </th>
-                            </tr>
-                            {Object.entries(products).map(([flavor, product]) => {
-                              const stock = mermasPorCrearData.stockByCode?.[product.code] ?? 0;
-                              const merma = mermaTotalsByCode[product.code] ?? 0;
-                              return (
-                                <tr key={`${line}-${product.code}`} className="even:bg-slate-50/60">
-                                  <td className="border-b border-r border-slate-100 px-3 py-2 text-xs font-bold text-slate-700">
-                                    <span>{product.code}</span>
-                                    <span className="ml-2 text-[10px] font-normal text-slate-500">{flavor}</span>
-                                  </td>
-                                  <td className="border-b border-r border-slate-100 px-3 py-2 text-xs text-slate-700">{formatMermasPorCrearQuantity(stock)}</td>
-                                  <td className="border-b border-r border-slate-100 px-3 py-2 text-xs text-slate-700">{formatMermasPorCrearQuantity(merma)}</td>
-                                  <td className="border-b border-slate-100 px-3 py-2 text-xs font-black text-slate-900">{formatMermasPorCrearQuantity(merma - stock)}</td>
-                                </tr>
-                              );
-                            })}
-                          </tbody>
-                        ))}
-                      </table>
-                    </div>
+                          {Object.entries(products).map(([flavor, product]) => {
+                            const stock = mermasPorCrearData.stockByCode?.[product.code] ?? 0;
+                            const merma = mermaTotalsByCode[product.code] ?? 0;
+                            return (
+                              <tr key={`${line}-${product.code}`} className="even:bg-slate-50/60">
+                                <td className="border-b border-r border-slate-100 px-3 py-2 text-xs font-bold text-slate-700">
+                                  <span>{product.code}</span>
+                                  <span className="ml-2 text-[10px] font-normal text-slate-500">{flavor}</span>
+                                </td>
+                                <td className="border-b border-r border-slate-100 px-3 py-2 text-xs text-slate-700">{formatMermasPorCrearQuantity(stock)}</td>
+                                <td className="border-b border-r border-slate-100 px-3 py-2 text-xs text-slate-700">{formatMermasPorCrearQuantity(merma)}</td>
+                                <td className="border-b border-slate-100 px-3 py-2 text-xs font-black text-slate-900">{formatMermasPorCrearQuantity(merma - stock)}</td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      ))}
+                    </table>
+                  </div>
                   )}
                 </div>
               ) : (
@@ -3307,7 +3352,7 @@ const exportarPDFdia = async () => {
                        <PopoverTrigger asChild>
                          <Button
                            variant="outline"
-                           className="pointer-events-auto inline-flex items-center gap-2 h-9 pl-3 pr-4 rounded-full font-bold text-[11px] whitespace-nowrap border-0 bg-white text-slate-700 shadow-sm cursor-pointer"
+                           className="inline-flex items-center gap-2 h-9 pl-3 pr-4 rounded-full font-bold text-[11px] whitespace-nowrap border-0 bg-white text-slate-700 shadow-sm cursor-pointer"
                          >
                            <CalendarIcon className="h-3.5 w-3.5 text-primary" />
                            {selectedFechaSeguimiento ? format(selectedFechaSeguimiento, "dd 'de' MMM, yyyy", { locale: es }) : "Seleccionar fecha"}
@@ -3450,7 +3495,7 @@ const exportarPDFdia = async () => {
                                   <ResponsiveContainer width="100%" height="100%">
                                     <BarChart data={pctParetoData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                                       <CartesianGrid strokeDasharray="3 3" />
-                                      <XAxis dataKey="sabor" tick={{ fontSize: 10 }} interval={0} angle={-35} textAnchor="end" height={80} />
+                                      <XAxis dataKey="sabor" tick={{ fontSize: 10, fill: 'var(--chart-x-axis-tick)' }} interval={0} angle={-35} textAnchor="end" height={80} />
                                       <YAxis tick={{ fontSize: 10 }} />
                                       <Tooltip formatter={(value: number) => value.toFixed(2).replace('.', ',') + '%'} labelStyle={{ fontSize: 10 }} />
                                       <Legend />
@@ -3504,7 +3549,7 @@ const exportarPDFdia = async () => {
                                     <ResponsiveContainer width="100%" height="100%">
                                       <BarChart data={pctParetoDataLineas} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                                         <CartesianGrid strokeDasharray="3 3" />
-                                        <XAxis dataKey="linea" tick={{ fontSize: 10 }} interval={0} angle={-35} textAnchor="end" height={80} />
+                                        <XAxis dataKey="linea" tick={{ fontSize: 10, fill: 'var(--chart-x-axis-tick)' }} interval={0} angle={-35} textAnchor="end" height={80} />
                                         <YAxis tick={{ fontSize: 10 }} />
                                         <Tooltip formatter={(value: number) => value.toFixed(2).replace('.', ',') + '%'} labelStyle={{ fontSize: 10 }} />
                                         <Legend />
@@ -3584,7 +3629,7 @@ const exportarPDFdia = async () => {
                                     <ResponsiveContainer width="100%" height="100%">
                                       <BarChart data={pctParetoDataPorLinea} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                                         <CartesianGrid strokeDasharray="3 3" />
-                                        <XAxis dataKey="sabor" tick={{ fontSize: 10 }} interval={0} angle={-35} textAnchor="end" height={80} />
+                                        <XAxis dataKey="sabor" tick={{ fontSize: 10, fill: 'var(--chart-x-axis-tick)' }} interval={0} angle={-35} textAnchor="end" height={80} />
                                         <YAxis tick={{ fontSize: 10 }} />
                                         <Tooltip formatter={(value: number) => value.toFixed(2).replace('.', ',') + '%'} labelStyle={{ fontSize: 10 }} />
                                         <Legend />
@@ -3646,7 +3691,7 @@ const exportarPDFdia = async () => {
                                     <ResponsiveContainer width="100%" height="100%">
                                       <BarChart data={rendimientoAzucarPorSabor} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                                         <CartesianGrid strokeDasharray="3 3" />
-                                        <XAxis dataKey="sabor" tick={{ fontSize: 10 }} interval={0} angle={-35} textAnchor="end" height={80} />
+                                        <XAxis dataKey="sabor" tick={{ fontSize: 10, fill: 'var(--chart-x-axis-tick)' }} interval={0} angle={-35} textAnchor="end" height={80} />
                                         <YAxis tick={{ fontSize: 10 }} />
                                         <Tooltip formatter={(value: number) => value.toFixed(2).replace('.', ',')} labelStyle={{ fontSize: 10 }} />
                                         <Legend />

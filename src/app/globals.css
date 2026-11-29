@@ -53,6 +53,7 @@
 :root {
   --font-inter: 'Inter', sans-serif;
   --font-space-grotesk: 'Space Grotesk', sans-serif;
+  --chart-x-axis-tick: #0f172a;
 }
 
 .font-body {
@@ -385,6 +386,7 @@
 @media screen {
   html.dark {
     color-scheme: dark;
+    --chart-x-axis-tick: #ffffff;
     --background: 222 47% 11%;
     --foreground: 210 40% 96%;
     --card: 217 33% 17%;

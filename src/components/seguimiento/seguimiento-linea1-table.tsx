@@ -29,6 +29,9 @@ export function SeguimientoLineaTable({
   const { data, updateRow, deleteRow, autoOverrides, updateAutoOverride, syncError } = useSeguimientoOrdenes(linea);
   const [saborFilter, setSaborFilter] = useState<string>('all');
 
+  const formatUbbTotal = (value: number): string =>
+    (Math.round(((Number(value) || 0) + Number.EPSILON) * 100) / 100).toFixed(2);
+
   const handleUpdate = (id: string, updates: Partial<SeguimientoOrdenLinea>) => {
     updateRow(id, updates);
   };
@@ -292,6 +295,7 @@ export function SeguimientoLineaTable({
                      <TableCell className="py-2 border-b border-slate-100">
                         <Input
                           type="number"
+                             step="0.01"
                           value={ov.ubb || ''}
                           onChange={(e) => updateAutoOverride(row.id, { ubb: Number(e.target.value) || 0 })}
                           className="h-7 w-24 text-center text-[11px] font-semibold rounded-md border-transparent bg-white/70 focus:bg-white focus:border-sky-300 focus:ring-2 focus:ring-sky-100 transition-all mx-auto"
@@ -360,6 +364,7 @@ export function SeguimientoLineaTable({
                      <TableCell className="py-2 border-b border-slate-100">
                        <Input
                          type="number"
+                         step="0.01"
                          value={row.ubb || ''}
                          onChange={(e) => handleUpdate(row.id, { ubb: Number(e.target.value) || 0 })}
                          className="h-7 w-24 text-center text-[11px] font-semibold rounded-md border-transparent bg-slate-50 focus:bg-white focus:border-sky-300 focus:ring-2 focus:ring-sky-100 transition-all mx-auto"
@@ -400,7 +405,7 @@ export function SeguimientoLineaTable({
                 <TableCell className="text-center font-black text-[11px] text-sky-700 py-4 border-t-2 border-slate-200">{totales.diferencia2.toFixed(2)}</TableCell>
                 <TableCell className="border-t-2 border-slate-200" />
                 <TableCell className="text-center font-black text-[11px] text-sky-700 py-4 border-t-2 border-slate-200">{totales.botellasT}</TableCell>
-                <TableCell className="text-center font-black text-[11px] text-sky-700 py-4 border-t-2 border-slate-200">{totales.ubb}</TableCell>
+                <TableCell className="text-center font-black text-[11px] text-sky-700 py-4 border-t-2 border-slate-200">{formatUbbTotal(totales.ubb)}</TableCell>
                 <TableCell className="text-center font-black text-[11px] text-sky-700 py-4 border-t-2 border-slate-200">{totales.pnc}</TableCell>
                 <TableCell className="border-t-2 border-slate-200" />
               </TableRow>

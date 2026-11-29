@@ -457,7 +457,7 @@ export function OrdenesReporteResumenMensual({ reportMonthDate }: OrdenesReporte
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={flavorPareto} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                       <CartesianGrid strokeDasharray="3 3" />
-                      <XAxis dataKey="sabor" tick={{ fontSize: 10 }} interval={0} angle={-35} textAnchor="end" height={80} />
+                      <XAxis dataKey="sabor" tick={{ fontSize: 10, fill: 'var(--chart-x-axis-tick)' }} interval={0} angle={-35} textAnchor="end" height={80} />
                       <YAxis tick={{ fontSize: 10 }} />
                       <Tooltip formatter={(value: number) => `${formatNumber(value)}%`} labelStyle={{ fontSize: 10 }} />
                       <Legend />
@@ -509,7 +509,7 @@ export function OrdenesReporteResumenMensual({ reportMonthDate }: OrdenesReporte
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={linePareto} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                       <CartesianGrid strokeDasharray="3 3" />
-                      <XAxis dataKey="linea" tick={{ fontSize: 10 }} interval={0} angle={-35} textAnchor="end" height={80} />
+                      <XAxis dataKey="linea" tick={{ fontSize: 10, fill: 'var(--chart-x-axis-tick)' }} interval={0} angle={-35} textAnchor="end" height={80} />
                       <YAxis tick={{ fontSize: 10 }} />
                       <Tooltip formatter={(value: number) => `${formatNumber(value)}%`} labelStyle={{ fontSize: 10 }} />
                       <Legend />
@@ -587,7 +587,7 @@ export function OrdenesReporteResumenMensual({ reportMonthDate }: OrdenesReporte
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={flavorLinePareto} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                       <CartesianGrid strokeDasharray="3 3" />
-                      <XAxis dataKey="sabor" tick={{ fontSize: 10 }} interval={0} angle={-35} textAnchor="end" height={80} />
+                      <XAxis dataKey="sabor" tick={{ fontSize: 10, fill: 'var(--chart-x-axis-tick)' }} interval={0} angle={-35} textAnchor="end" height={80} />
                       <YAxis tick={{ fontSize: 10 }} />
                       <Tooltip formatter={(value: number) => `${formatNumber(value)}%`} labelStyle={{ fontSize: 10 }} />
                       <Legend />
@@ -645,7 +645,7 @@ export function OrdenesReporteResumenMensual({ reportMonthDate }: OrdenesReporte
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={sugarPareto} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                       <CartesianGrid strokeDasharray="3 3" />
-                      <XAxis dataKey="sabor" tick={{ fontSize: 10 }} interval={0} angle={-35} textAnchor="end" height={80} />
+                      <XAxis dataKey="sabor" tick={{ fontSize: 10, fill: 'var(--chart-x-axis-tick)' }} interval={0} angle={-35} textAnchor="end" height={80} />
                       <YAxis tick={{ fontSize: 10 }} />
                       <Tooltip formatter={(value: number) => formatNumber(value)} labelStyle={{ fontSize: 10 }} />
                       <Legend />
