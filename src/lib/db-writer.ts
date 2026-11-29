@@ -273,8 +273,9 @@ function assertPlantaCycleDates(current: DbData, updated: DbData): void {
       const identity = JSON.stringify(identityKeys.map((key) => String(item?.[key] ?? '')));
       const previousItem = item?.id != null
         ? previousById.get(String(item.id))
-        : previousByIdentity.get(identity);
-      const previousDates = previousItem ? getDates(previousItem) : [];
+        : undefined;
+      const matchingPreviousItem = previousItem ?? previousByIdentity.get(identity);
+      const previousDates = matchingPreviousItem ? getDates(matchingPreviousItem) : [];
       const blockedDate = getDates(item).find((date) =>
         /^\d{4}-\d{2}-\d{2}$/.test(date) &&
         inactiveDays[date] === true &&

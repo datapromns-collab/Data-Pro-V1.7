@@ -7,12 +7,15 @@ const POLL_INTERVAL = 15000;
 const PENDING_KEY = (namespace: string) => `rc_pending_${namespace}`;
 const MAX_QUEUE_ITEMS = 40;
 const MAX_QUEUE_BYTES = 1.5 * 1024 * 1024;
+const CONFLICT_RETRY_VERSION = 2;
 
 type PendingOperation = {
   id: string;
   payload: any;
   timestamp: number;
   retries: number;
+  blocked?: boolean;
+  blockedVersion?: number;
 };
 
 function deepMerge(target: any, source: any): any {
@@ -240,6 +243,8 @@ export function useRemoteCollection<T = any>(namespace: string, initial: T, quer
       if (lastIsArrayState && newIsArrayState) {
         last.payload = payload;
         last.timestamp = Date.now();
+        last.retries = 0;
+        last.blocked = false;
         if (!savePendingQueue(namespace, queueRef.current)) {
           setSyncError(`No se pudo conservar la cola local de "${namespace}". Mantén esta página abierta hasta confirmar la sincronización.`);
         }
@@ -248,6 +253,8 @@ export function useRemoteCollection<T = any>(namespace: string, initial: T, quer
       if (!lastIsArrayState && !newIsArrayState && typeof payload === 'object' && typeof last.payload === 'object') {
         last.payload = deepMerge(last.payload, payload);
         last.timestamp = Date.now();
+        last.retries = 0;
+        last.blocked = false;
         if (!savePendingQueue(namespace, queueRef.current)) {
           setSyncError(`No se pudo conservar la cola local de "${namespace}". Mantén esta página abierta hasta confirmar la sincronización.`);
         }
@@ -285,9 +292,17 @@ export function useRemoteCollection<T = any>(namespace: string, initial: T, quer
 
   const flushQueue = useCallback(async () => {
     if (sendingRef.current) return;
+    if (
+      queueRef.current[0]?.blocked &&
+      queueRef.current[0].blockedVersion === CONFLICT_RETRY_VERSION
+    ) {
+      setSyncError(`La sincronización de "${namespace}" está pausada por un conflicto previo. La operación pendiente se conserva para revisión.`);
+      return;
+    }
     sendingRef.current = true;
     setIsSaving(true);
     let authenticationRequired = false;
+    let shouldRetry = true;
     try {
       while (queueRef.current.length > 0) {
         const current = queueRef.current[0];
@@ -300,6 +315,12 @@ export function useRemoteCollection<T = any>(namespace: string, initial: T, quer
         } catch (error) {
           const errorMessage = error instanceof Error ? error.message : '';
           authenticationRequired = errorMessage.startsWith('HTTP 401') || errorMessage.startsWith('HTTP 403');
+          const conflict = errorMessage.startsWith('HTTP 409');
+          if (conflict) {
+            shouldRetry = false;
+            current.blocked = true;
+            current.blockedVersion = CONFLICT_RETRY_VERSION;
+          }
           if (!authenticationRequired) {
             console.error(`[RC] Failed to sync pending changes for ${namespace}`, error);
           }
@@ -309,7 +330,9 @@ export function useRemoteCollection<T = any>(namespace: string, initial: T, quer
               ? errorMessage.startsWith('HTTP 401')
                 ? `Inicia sesión para sincronizar los cambios pendientes de "${namespace}".`
                 : `No tienes permisos para sincronizar los cambios pendientes de "${namespace}".`
-              : `No se pudieron guardar los cambios compartidos de "${namespace}". Se reintentará automáticamente.`) +
+              : conflict
+                ? `Conflicto al guardar los cambios compartidos de "${namespace}": ${errorMessage}. La operación se conserva y queda pausada para revisión.`
+                : `No se pudieron guardar los cambios compartidos de "${namespace}". Se reintentará automáticamente.`) +
             (queueSavedLocally ? '' : ' La cola tampoco pudo guardarse localmente; mantenga esta página abierta hasta confirmar la sincronización.'),
           );
           break;
@@ -330,7 +353,7 @@ export function useRemoteCollection<T = any>(namespace: string, initial: T, quer
       sendingRef.current = false;
       setIsSaving(false);
       setHasPendingChanges(queueRef.current.length > 0);
-      if (queueRef.current.length > 0 && !authenticationRequired) {
+      if (queueRef.current.length > 0 && !authenticationRequired && shouldRetry) {
         const retries = queueRef.current[0]?.retries || 1;
         const retryDelay = Math.min(1000 * 2 ** Math.min(retries - 1, 5), 30000);
         timerRef.current = setTimeout(() => {
@@ -357,6 +380,7 @@ export function useRemoteCollection<T = any>(namespace: string, initial: T, quer
   const setDataSynced = useCallback((updater: T | ((prev: T) => T)) => {
     setData((prevData) => {
       const next = typeof updater === 'function' ? (updater as (p: T) => T)(prevData) : updater;
+      if (Object.is(next, prevData)) return prevData;
       console.log('[RC] setData', namespace, 'type', Array.isArray(next) ? 'array' : 'object', 'keys', Array.isArray(next) ? next.length : Object.keys(next as Record<string, any>).slice(0, 5));
       persistLocal(next);
       const payload = Array.isArray(next)
@@ -540,7 +564,7 @@ export function useRemoteCollection<T = any>(namespace: string, initial: T, quer
             : remoteRaw;
          if (remote && typeof remote === 'object') {
           setData((prev) => {
-            if (pendingRef.current) {
+            if (pendingRef.current && !queueRef.current[0]?.blocked) {
               console.log('[RC] GET skip because pending', namespace);
               return prev;
             }

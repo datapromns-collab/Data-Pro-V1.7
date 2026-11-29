@@ -431,9 +431,9 @@ export async function POST(request: Request) {
               .filter((date): date is string => typeof date === 'string');
 
           for (const item of incomingData) {
-            const existingItem = item?.id != null
-              ? currentById.get(String(item.id))
-              : currentByIdentity.get(JSON.stringify(identityKeys.map((key) => String(item?.[key] ?? ''))));
+            const identity = JSON.stringify(identityKeys.map((key) => String(item?.[key] ?? '')));
+            const existingItem = (item?.id != null ? currentById.get(String(item.id)) : undefined)
+              ?? currentByIdentity.get(identity);
             const existingDates = existingItem ? getRecordDates(existingItem) : [];
             const newInactiveDate = getRecordDates(item).find((date) =>
               /^\d{4}-\d{2}-\d{2}$/.test(date) &&

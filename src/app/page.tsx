@@ -585,19 +585,19 @@ export default function PlannerPage() {
     'planta-informes-operacionales',
     [],
     plantaWeekQuery,
-    activeModule === 'planta',
+    activeModule === 'planta' && activeTab === 'paradas-lineas',
   );
   const ordenesTrabajoStore = useRemoteCollection<any[]>(
     'planta-ordenes-trabajo',
     [],
     plantaWeekQuery,
-    activeModule === 'planta',
+    activeModule === 'planta' && activeTab === 'paradas-lineas',
   );
   const ciclosDiasStore = useRemoteCollection<Record<string, boolean>>(
     'planta-ciclos-dias',
     {},
     undefined,
-    activeModule === 'planta' && activeTab === 'ciclos',
+    activeModule === 'planta' && (activeTab === 'ciclos' || activeTab === 'paradas-lineas'),
   );
   const informesOperacionales = informesOperacionalesStore.data;
   const setInformesOperacionales = informesOperacionalesStore.setData;
@@ -623,7 +623,14 @@ export default function PlannerPage() {
   useEffect(() => {
     if (migracionPlantaHechaRef.current) return;
     if (!permissionsLoaded || !user) return;
-    if (!informesOperacionalesStore.isLoaded || !ordenesTrabajoStore.isLoaded) return;
+    if (
+      !informesOperacionalesStore.isLoaded ||
+      informesOperacionalesStore.isLoading ||
+      informesOperacionalesStore.loadError ||
+      !ordenesTrabajoStore.isLoaded ||
+      ordenesTrabajoStore.isLoading ||
+      ordenesTrabajoStore.loadError
+    ) return;
     migracionPlantaHechaRef.current = true;
     const migrarInformes = (ns: string) => {
       if (!canWriteOperationalReports) return;
@@ -642,13 +649,23 @@ export default function PlannerPage() {
     migrarInformes('planta-informes-operacionales');
     if (canWriteOperationalReports) {
       informesOperacionalesStore.setData((prev) => {
-        const next = prev.map((r: any) => r.usuario === 'Produccion' ? { ...r, usuario: 'Ronald Valera' } : r);
-        return next === prev ? prev : next;
+        let changed = false;
+        const next = prev.map((r: any) => {
+          if (r.usuario !== 'Produccion') return r;
+          changed = true;
+          return { ...r, usuario: 'Ronald Valera' };
+        });
+        return changed ? next : prev;
       });
     }
   }, [informesOperacionalesStore, ordenesTrabajoStore, permissionsLoaded, user]);
 
    useEffect(() => {
+     if (
+       !informesOperacionalesStore.isLoaded ||
+       informesOperacionalesStore.isLoading ||
+       informesOperacionalesStore.loadError
+     ) return;
      const informes = informesOperacionalesStore.data || [];
      const vistos = new Set<string>();
      const limpios = informes.filter((r: any) => {
@@ -661,9 +678,14 @@ export default function PlannerPage() {
        console.warn('[DEDUP] informes operacionales duplicados detectados', informes.length, '->', limpios.length);
        informesOperacionalesStore.setData(limpios);
      }
-   }, [canWriteOperationalReports, informesOperacionalesStore.data, informesOperacionalesStore.setData]);
+   }, [canWriteOperationalReports, informesOperacionalesStore.data, informesOperacionalesStore.isLoaded, informesOperacionalesStore.isLoading, informesOperacionalesStore.loadError, informesOperacionalesStore.setData]);
 
    useEffect(() => {
+     if (
+       !ordenesTrabajoStore.isLoaded ||
+       ordenesTrabajoStore.isLoading ||
+       ordenesTrabajoStore.loadError
+     ) return;
      const ordenes = ordenesTrabajoStore.data || [];
      const vistos = new Set<string>();
      const limpios = ordenes.filter((o: any) => {
@@ -675,24 +697,64 @@ export default function PlannerPage() {
      if (canEditPendingWorkOrders && limpios.length !== ordenes.length) {
        ordenesTrabajoStore.setData(limpios);
      }
-   }, [canEditPendingWorkOrders, ordenesTrabajoStore.data, ordenesTrabajoStore.setData]);
+   }, [canEditPendingWorkOrders, ordenesTrabajoStore.data, ordenesTrabajoStore.isLoaded, ordenesTrabajoStore.isLoading, ordenesTrabajoStore.loadError, ordenesTrabajoStore.setData]);
 
   const informesPrevRef = useRef<any[] | null>(null);
+  const informesPrevQueryKeyRef = useRef(JSON.stringify(plantaWeekQuery));
+  const informesAwaitingQueryLoadRef = useRef(false);
 
   useEffect(() => {
-    if (!ordenesTrabajoStore.isLoaded || !canEditPendingWorkOrders) return;
+    if (
+      activeModule !== 'planta' ||
+      activeTab !== 'paradas-lineas' ||
+      !informesOperacionalesStore.isLoaded ||
+      informesOperacionalesStore.isLoading ||
+      informesOperacionalesStore.loadError ||
+      !ordenesTrabajoStore.isLoaded ||
+      ordenesTrabajoStore.isLoading ||
+      ordenesTrabajoStore.loadError ||
+      !canEditPendingWorkOrders
+    ) return;
 
     const curr = informesOperacionalesStore.data || [];
+    const queryKey = JSON.stringify(plantaWeekQuery);
+    if (informesPrevQueryKeyRef.current !== queryKey) {
+      informesPrevQueryKeyRef.current = queryKey;
+      informesAwaitingQueryLoadRef.current = true;
+      return;
+    }
+    if (informesAwaitingQueryLoadRef.current) {
+      informesPrevRef.current = curr;
+      informesAwaitingQueryLoadRef.current = false;
+      return;
+    }
     const prev = informesPrevRef.current;
 
+    if (prev === null) {
+      informesPrevRef.current = curr;
+      return;
+    }
     if (prev === curr) return;
 
     informesPrevRef.current = curr;
+    const camposSincronizados = [
+      'fecha', 'semana', 'orden', 'turno', 'solicitante', 'linea', 'equipo', 'aviso',
+      'inicioMtto', 'finMtto', 'inicioParada', 'finParada', 'totalMin', 'tipoParada',
+      'mtto', 'falla', 'mttoEsp', 'descripcionFalla', 'descripcionAccion',
+      'observaciones', 'usuario',
+    ];
+    const getInformeKey = (r: any) => String(r.id ?? `${r.fecha}|${r.linea}|${r.equipo}|${r.inicioParada}|${r.finParada}|${r.turno}|${r.tipoParada}|${r.falla}|${r.observaciones}|${r.usuario}`);
+    const informesPreviosPorId = new Map(prev.map((r: any) => [getInformeKey(r), r]));
+    const informesConCambios = curr.filter((r: any) => {
+      const previo = informesPreviosPorId.get(getInformeKey(r));
+      return !previo || camposSincronizados.some((campo) => !Object.is(previo[campo], r[campo]));
+    });
+    if (informesConCambios.length === 0) return;
 
     const ordenes = ordenesTrabajoStore.data || [];
     const ordenesExistentes = new Set(ordenes.map((o: any) => `${o.orden}|${o.fechaOrden}`));
 
-    const nuevasOrdenes = curr
+    const nuevasOrdenes = informesConCambios
       .filter((r: any) => r.orden && String(r.orden).trim() !== '' && !ordenesExistentes.has(`${r.orden}|${r.fecha}`))
       .map((r: any) => ({
         id: Date.now() + Math.random(),
@@ -736,7 +798,7 @@ export default function PlannerPage() {
       });
     }
 
-    const actualizadas = curr
+    const actualizadas = informesConCambios
       .filter((r: any) => r.orden && String(r.orden).trim() !== '')
       .map((r: any) => {
         const idx = ordenes.findIndex((o: any) => o.orden === r.orden && o.fechaOrden === r.fecha);
@@ -766,6 +828,9 @@ export default function PlannerPage() {
             observaciones: r.observaciones || ordenes[idx].observaciones,
             usuario: r.usuario || ordenes[idx].usuario,
           };
+          if (Object.keys(updated).every((key) => Object.is(ordenes[idx][key], updated[key as keyof typeof updated]))) {
+            return null;
+          }
           return { idx, updated };
         }
         return null;
@@ -783,7 +848,7 @@ export default function PlannerPage() {
         return next;
       });
     }
-  }, [canEditPendingWorkOrders, informesOperacionalesStore.data, ordenesTrabajoStore.isLoaded]);
+  }, [activeModule, activeTab, canEditPendingWorkOrders, informesOperacionalesStore.data, informesOperacionalesStore.isLoaded, informesOperacionalesStore.isLoading, informesOperacionalesStore.loadError, ordenesTrabajoStore.data, ordenesTrabajoStore.isLoaded, ordenesTrabajoStore.isLoading, ordenesTrabajoStore.loadError, plantaWeekQuery]);
 
   const ordenesTrabajoCargadas = useMemo(() => {
     const vistosIds = new Set<string>();
@@ -2429,53 +2494,86 @@ export default function PlannerPage() {
       fechaFin: format(fin, 'yyyy-MM-dd'),
     };
   }, [resumenMensualTendenciasFin, resumenMensualTendenciasInicio]);
-  useEffect(() => {
+  const reporteDataRangeKey = useMemo(() => {
+    if (activeModule !== 'planta') return '';
+
     const semanaInicio = startOfWeek(resumenSemanalWeekStartDate, { weekStartsOn: 1 });
     const semanaFin = addDays(semanaInicio, 6);
-    const fechaReporte = reporteDiarioFecha || new Date();
-    const fechaInicioConsulta = fechaReporte < semanaInicio ? fechaReporte : semanaInicio;
-    const fechaFinConsulta = fechaReporte > semanaFin ? fechaReporte : semanaFin;
-    const queryActual = new URLSearchParams({
-      startDate: format(fechaInicioConsulta, 'yyyy-MM-dd'),
-      endDate: format(fechaFinConsulta, 'yyyy-MM-dd'),
-    });
     const mesInicio = startOfMonth(resumenMensualDate);
-    const queryMensual = new URLSearchParams({
-      startDate: format(mesInicio, 'yyyy-MM-dd'),
-      endDate: format(endOfMonth(resumenMensualDate), 'yyyy-MM-dd'),
-    });
+    const rangoSemanal = [
+      format(semanaInicio, 'yyyy-MM-dd'),
+      format(semanaFin, 'yyyy-MM-dd'),
+    ];
+    const rangoMensual = [
+      format(mesInicio, 'yyyy-MM-dd'),
+      format(endOfMonth(resumenMensualDate), 'yyyy-MM-dd'),
+    ];
+
+    if (activeTab === 'reporte') {
+      const fechaReporte = reporteDiarioFecha || new Date();
+      const fechaInicioConsulta = fechaReporte < semanaInicio ? fechaReporte : semanaInicio;
+      const fechaFinConsulta = fechaReporte > semanaFin ? fechaReporte : semanaFin;
+      return JSON.stringify([
+        [format(fechaInicioConsulta, 'yyyy-MM-dd'), format(fechaFinConsulta, 'yyyy-MM-dd')],
+        rangoMensual,
+      ]);
+    }
+    if (activeTab === 'resumen-semanal') return JSON.stringify([rangoSemanal]);
+    if (activeTab === 'resumen-mensual') return JSON.stringify([rangoMensual]);
+    return '';
+  }, [
+    activeModule,
+    activeTab,
+    reporteDiarioFecha,
+    resumenSemanalWeekStartDate,
+    resumenMensualDate,
+  ]);
+
+  useEffect(() => {
+    if (!reporteDataRangeKey) {
+      setReporteDataLoaded(false);
+      return;
+    }
+    const controller = new AbortController();
     const cargarTodo = async () => {
       setReporteDataLoaded(false);
       try {
-        const [infActualRes, ordActualRes, infMensualRes, ordMensualRes, sapRes] = await Promise.all([
-          fetch(`/api/collection/planta-informes-operacionales?${queryActual.toString()}`, { cache: 'no-store' }),
-          fetch(`/api/collection/planta-ordenes-trabajo?${queryActual.toString()}`, { cache: 'no-store' }),
-          fetch(`/api/collection/planta-informes-operacionales?${queryMensual.toString()}`, { cache: 'no-store' }),
-          fetch(`/api/collection/planta-ordenes-trabajo?${queryMensual.toString()}`, { cache: 'no-store' }),
-          fetch('/api/data?section=ordenesSap', { cache: 'no-store' }),
+        const rangos: [string, string][] = JSON.parse(reporteDataRangeKey);
+        const [respuestasColecciones, sapRes] = await Promise.all([
+          Promise.all(
+            rangos.flatMap(([startDate, endDate]) => {
+              const query = new URLSearchParams({ startDate, endDate });
+              return [
+                fetch(`/api/collection/planta-informes-operacionales?${query.toString()}`, {
+                  cache: 'no-store',
+                  signal: controller.signal,
+                }),
+                fetch(`/api/collection/planta-ordenes-trabajo?${query.toString()}`, {
+                  cache: 'no-store',
+                  signal: controller.signal,
+                }),
+              ];
+            }),
+          ),
+          fetch('/api/data?section=ordenesSap', { cache: 'no-store', signal: controller.signal }),
         ]);
-        const [infActual, ordActual, infMensual, ordMensual] = await Promise.all([
-          infActualRes.ok ? infActualRes.json() : [],
-          ordActualRes.ok ? ordActualRes.json() : [],
-          infMensualRes.ok ? infMensualRes.json() : [],
-          ordMensualRes.ok ? ordMensualRes.json() : [],
-        ]);
-        const combinarPorId = (actual: unknown, mensual: unknown) => {
-          const filas = [
-            ...(Array.isArray(actual) ? actual : []),
-            ...(Array.isArray(mensual) ? mensual : []),
-          ];
+        if (controller.signal.aborted) return;
+
+        const datosColecciones = await Promise.all(
+          respuestasColecciones.map((response) => response.ok ? response.json() : []),
+        );
+        const combinarPorId = (filasPorRango: unknown[][]) => {
           const unicos = new Map<string, any>();
-          filas.forEach((fila) => {
-            const key = fila && typeof fila.id === 'string'
-              ? fila.id
-              : JSON.stringify(fila);
+          filasPorRango.flat().forEach((fila) => {
+            if (!fila || typeof fila !== 'object') return;
+            const id = (fila as any).id;
+            const key = id == null ? JSON.stringify(fila) : String(id);
             unicos.set(key, fila);
           });
           return Array.from(unicos.values());
         };
-        setAllInformesOperacionales(combinarPorId(infActual, infMensual));
-        setAllOrdenesTrabajo(combinarPorId(ordActual, ordMensual));
+        setAllInformesOperacionales(combinarPorId(datosColecciones.filter((_, index) => index % 2 === 0)));
+        setAllOrdenesTrabajo(combinarPorId(datosColecciones.filter((_, index) => index % 2 === 1)));
         if (sapRes.ok) {
           const sap = await sapRes.json();
           setAllOrdenesSap(Array.isArray(sap?.ordenesSap) ? sap.ordenesSap : []);
@@ -2483,16 +2581,18 @@ export default function PlannerPage() {
           setAllOrdenesSap([]);
         }
       } catch (e) {
+        if (controller.signal.aborted) return;
         console.error('Error cargando datos completos para reporte', e);
         setAllInformesOperacionales([]);
         setAllOrdenesTrabajo([]);
         setAllOrdenesSap([]);
       } finally {
-        setReporteDataLoaded(true);
+        if (!controller.signal.aborted) setReporteDataLoaded(true);
       }
     };
     void cargarTodo();
-  }, [reporteDiarioFecha, resumenSemanalWeekStartDate, resumenMensualDate]);
+    return () => controller.abort();
+  }, [reporteDataRangeKey]);
   const allTasks = useMemo(() => {
     if (!weeklyData) return tasks || [];
     return Object.values(weeklyData).flatMap(week => week.tasks || []);
@@ -5023,11 +5123,30 @@ export default function PlannerPage() {
                       )}
                       {activeTab === 'paradas-lineas' && (
                         <div className="flex flex-1 flex-col gap-3 bg-white rounded-[2.5rem] p-4">
-                          {(informesOperacionalesStore.loadError || ordenesTrabajoStore.loadError) && (
+                          {(informesOperacionalesStore.loadError ||
+                            informesOperacionalesStore.syncError ||
+                            ordenesTrabajoStore.loadError ||
+                            ordenesTrabajoStore.syncError ||
+                            ciclosDiasStore.loadError) && (
                             <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">
-                              {[informesOperacionalesStore.loadError, ordenesTrabajoStore.loadError].filter(Boolean).join(' ')}
+                              {[
+                                informesOperacionalesStore.loadError,
+                                informesOperacionalesStore.syncError,
+                                ordenesTrabajoStore.loadError,
+                                ordenesTrabajoStore.syncError,
+                                ciclosDiasStore.loadError,
+                              ].filter(Boolean).join(' ')}
                             </div>
                           )}
+                          {(informesOperacionalesStore.hasPendingChanges || ordenesTrabajoStore.hasPendingChanges) &&
+                            !informesOperacionalesStore.syncError &&
+                            !ordenesTrabajoStore.syncError && (
+                              <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">
+                                {informesOperacionalesStore.isSaving || ordenesTrabajoStore.isSaving
+                                  ? 'Sincronizando cambios de Planta...'
+                                  : 'Hay cambios de Planta pendientes de sincronización.'}
+                              </div>
+                            )}
                           <div className="flex-1 rounded-2xl bg-slate-50/50 border border-slate-100">
                             {paradasSubTab === 'informes-operacionales' && (
                               <div className="flex flex-col h-full gap-3">
