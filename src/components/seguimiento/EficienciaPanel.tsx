@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+
+import { LocalizedText , useLanguage } from '@/components/LanguageProvider';import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Sun, Moon, LayoutDashboard, Loader2, FileDown, Eye, Download, Calendar as CalendarIcon, ChevronLeft, ChevronRight } from "lucide-react";
 import { PRODUCTION_LINES } from "@/lib/hpv2-mock-data";
@@ -30,6 +31,7 @@ interface EficienciaPanelProps {
 }
 
 export default function EficienciaPanel({ data, setData, patchData, storageKey, dateStorageKey = DATE_STORAGE_KEY, fixedCapacityStorageKey, readOnly = false }: EficienciaPanelProps & { data: { stops: any[]; efficiencyStore: any; fixedCapacities: any }; setData: (updater: any) => void; patchData: (patch: any) => void }) {
+  const { dateLocale , translate} = useLanguage();
   const efficiencyStore = data.efficiencyStore;
   const fixedCapacities = data.fixedCapacities;
 
@@ -191,7 +193,7 @@ export default function EficienciaPanel({ data, setData, patchData, storageKey, 
     if (!baseDate) return "";
     const start = startOfWeek(baseDate, { weekStartsOn: 1 });
     const end = endOfWeek(baseDate, { weekStartsOn: 1 });
-    return `${format(start, "dd MMM", { locale: es })} - ${format(end, "dd MMM yyyy", { locale: es })}`;
+    return `${format(start, "dd MMM", { locale: dateLocale })} - ${format(end, "dd MMM yyyy", { locale: dateLocale })}`;
   }, [baseDate]);
 
   const weekDates = useMemo(() => {
@@ -342,10 +344,10 @@ export default function EficienciaPanel({ data, setData, patchData, storageKey, 
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h2 className="text-2xl font-extrabold text-[#00263E] tracking-tight uppercase">
-            Indicadores de Eficiencia
+            <LocalizedText text={"Indicadores de Eficiencia"} />
           </h2>
           <p className="text-sm text-[#A5ADB5] font-medium">
-            Monitoreo de rendimiento por turno y global
+            <LocalizedText text={"Monitoreo de rendimiento por turno y global"} />
           </p>
         </div>
 
@@ -363,7 +365,7 @@ export default function EficienciaPanel({ data, setData, patchData, storageKey, 
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-auto p-0" align="end">
-                <Calendar mode="single" selected={baseDate || undefined} onSelect={handleDateChange} initialFocus locale={es} />
+                <Calendar mode="single" selected={baseDate || undefined} onSelect={handleDateChange} initialFocus locale={dateLocale} />
               </PopoverContent>
             </Popover>
 
@@ -378,30 +380,30 @@ export default function EficienciaPanel({ data, setData, patchData, storageKey, 
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <TabsList className="bg-slate-100/50 p-1 shadow-sm h-12 border border-slate-200 rounded-xl w-fit">
             <TabsTrigger value="diurno" className="px-8 font-bold data-[state=active]:bg-emerald-500 data-[state=active]:text-white rounded-lg">
-              <Sun className="mr-2 h-4 w-4" /> DIURNO
+              <Sun className="mr-2 h-4 w-4" /> <LocalizedText text={"DIURNO"} />
             </TabsTrigger>
             <TabsTrigger value="nocturno" className="px-8 font-bold data-[state=active]:bg-sky-500 data-[state=active]:text-white rounded-lg">
-              <Moon className="mr-2 h-4 w-4" /> NOCTURNO
+              <Moon className="mr-2 h-4 w-4" /> <LocalizedText text={"NOCTURNO"} />
             </TabsTrigger>
             <TabsTrigger value="resumen" className="px-8 font-bold data-[state=active]:bg-slate-800 data-[state=active]:text-white rounded-lg">
-              <LayoutDashboard className="mr-2 h-4 w-4" /> RESUMEN
+              <LayoutDashboard className="mr-2 h-4 w-4" /> <LocalizedText text={"RESUMEN"} />
             </TabsTrigger>
           </TabsList>
 
           <div className="flex items-center gap-3">
             <TabsContent value="diurno" className="mt-0">
               <Button onClick={() => handleDownloadPDF('diurno')} variant="outline" className="border-slate-900 text-slate-900 font-bold h-11 rounded-xl">
-                <FileDown className="mr-2 h-5 w-5" /> REPORTE DIURNO PDF
+                <FileDown className="mr-2 h-5 w-5" /> <LocalizedText text={"REPORTE DIURNO PDF"} />
               </Button>
             </TabsContent>
             <TabsContent value="nocturno" className="mt-0">
               <Button onClick={() => handleDownloadPDF('nocturno')} variant="outline" className="border-slate-900 text-slate-900 font-bold h-11 rounded-xl">
-                <FileDown className="mr-2 h-5 w-5" /> REPORTE NOCTURNO PDF
+                <FileDown className="mr-2 h-5 w-5" /> <LocalizedText text={"REPORTE NOCTURNO PDF"} />
               </Button>
             </TabsContent>
             <TabsContent value="resumen" className="mt-0">
               <Button onClick={() => handleDownloadPDF('resumen')} variant="outline" className="border-slate-900 text-slate-900 font-bold h-11 rounded-xl">
-                <FileDown className="mr-2 h-5 w-5" /> REPORTE RESUMEN PDF
+                <FileDown className="mr-2 h-5 w-5" /> <LocalizedText text={"REPORTE RESUMEN PDF"} />
               </Button>
             </TabsContent>
           </div>
@@ -437,18 +439,18 @@ export default function EficienciaPanel({ data, setData, patchData, storageKey, 
           <DialogHeader className="p-6 pb-0 flex flex-row items-center justify-between">
             <div>
               <DialogTitle className="text-slate-900 font-bold text-xl uppercase flex items-center gap-2">
-                <Eye className="w-5 h-5" /> Vista Previa del Reporte
+                <Eye className="w-5 h-5" /> <LocalizedText text={"Vista Previa del Reporte"} />
               </DialogTitle>
               <p className="text-xs text-muted-foreground mt-1">{activePdf?.filename}</p>
             </div>
           </DialogHeader>
           <div className="flex-1 bg-muted/20 m-6 rounded-lg overflow-hidden border">
-            {previewUrl && <iframe src={previewUrl} className="w-full h-full border-none" title="PDF Preview" />}
+            {previewUrl && <iframe src={previewUrl} className="w-full h-full border-none" title={translate("PDF Preview")} />}
           </div>
           <DialogFooter className="p-6 pt-0 gap-3">
-            <Button variant="outline" onClick={() => setIsPreviewOpen(false)} className="font-bold border-slate-900 text-slate-900">CERRAR</Button>
+            <Button variant="outline" onClick={() => setIsPreviewOpen(false)} className="font-bold border-slate-900 text-slate-900"><LocalizedText text={"CERRAR"} /></Button>
             <Button onClick={() => { if (activePdf) activePdf.doc.save(activePdf.filename); setIsPreviewOpen(false); }} className="bg-slate-900 hover:bg-slate-800 text-white font-bold gap-2">
-              <Download className="w-4 w-4" /> DESCARGAR REPORTE
+              <Download className="w-4 w-4" /> <LocalizedText text={"DESCARGAR REPORTE"} />
             </Button>
           </DialogFooter>
         </DialogContent>

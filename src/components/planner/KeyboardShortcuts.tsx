@@ -1,7 +1,8 @@
 
 "use client";
 
-import {
+
+import { LocalizedText } from '@/components/LanguageProvider';import {
   Dialog,
   DialogContent,
   DialogHeader,
@@ -30,10 +31,10 @@ export function KeyboardShortcuts({ isOpen, onClose }: KeyboardShortcutsProps) {
         <DialogHeader>
           <div className="flex items-center gap-2 text-primary mb-2">
             <Keyboard className="h-5 w-5" />
-            <DialogTitle className="font-headline text-xl">Atajos de Teclado</DialogTitle>
+            <DialogTitle className="font-headline text-xl"><LocalizedText text={"Atajos de Teclado"} /></DialogTitle>
           </div>
           <DialogDescription>
-            Usa estas combinaciones para navegar más rápido por la herramienta.
+            <LocalizedText text={"Usa estas combinaciones para navegar más rápido por la herramienta."} />
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 py-4">

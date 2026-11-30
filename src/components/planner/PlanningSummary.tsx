@@ -1,6 +1,7 @@
 "use client";
 
-import { Card } from '@/components/ui/card';
+
+import { LocalizedText } from '@/components/LanguageProvider';import { Card } from '@/components/ui/card';
 import { LayoutDashboard } from 'lucide-react';
 
 export function PlanningSummary() {
@@ -9,9 +10,9 @@ export function PlanningSummary() {
       <div className="bg-primary/5 p-6 rounded-full mb-6">
         <LayoutDashboard className="h-12 w-12 text-primary/40" />
       </div>
-      <h2 className="text-xl font-headline font-bold text-slate-800 mb-2">Resumen de Planificación</h2>
+      <h2 className="text-xl font-headline font-bold text-slate-800 mb-2"><LocalizedText text={"Resumen de Planificación"} /></h2>
       <p className="text-slate-500 max-w-md">
-        Esta sección se encuentra en blanco por ahora. Aquí podrás ver estadísticas globales, ocupación de líneas y métricas de cumplimiento.
+        <LocalizedText text={"Esta sección se encuentra en blanco por ahora. Aquí podrás ver estadísticas globales, ocupación de líneas y métricas de cumplimiento."} />
       </p>
     </div>
   );

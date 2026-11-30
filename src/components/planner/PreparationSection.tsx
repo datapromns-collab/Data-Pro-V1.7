@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo } from 'react';
+
+import { LocalizedText , useLanguage } from '@/components/LanguageProvider';import { useMemo } from 'react';
 import { format, startOfDay, setMinutes, setHours, addDays, isBefore, isAfter } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { ScheduledTask } from '@/lib/types';
@@ -26,6 +27,7 @@ const isSpecialTask = (name: string) => {
 };
 
 export function PreparationSection({ tasks, weekStartDate, onPrint }: PreparationSectionProps) {
+  const { dateLocale } = useLanguage();
   const weekDays = useMemo(() => getWeekDays(weekStartDate), [weekStartDate]);
 
   const getDayTasks = (day: Date) => {
@@ -155,7 +157,7 @@ export function PreparationSection({ tasks, weekStartDate, onPrint }: Preparatio
             className="pointer-events-auto gap-2 font-black text-xs uppercase tracking-widest text-primary border-primary/20 hover:bg-primary/5 shadow-md rounded-2xl"
           >
             <Printer className="h-4 w-4" />
-            Imprimir
+            <LocalizedText text={"Imprimir"} />
           </Button>
         )}
       </div>
@@ -169,14 +171,14 @@ export function PreparationSection({ tasks, weekStartDate, onPrint }: Preparatio
               <div className="flex items-center gap-4">
                 <div className="bg-primary/5 px-4 py-2 rounded-xl border border-primary/10 flex items-center gap-3 print:bg-slate-50">
                   <h3 className="text-xl font-headline font-bold text-slate-900 uppercase tracking-tight">
-                    {format(day, 'EEEE dd MMMM', { locale: es })}
+                    {format(day, 'EEEE dd MMMM', { locale: dateLocale })}
                   </h3>
                 </div>
               </div>
               <div className="text-right flex flex-col items-end">
-                <p className="text-[9px] font-black text-primary uppercase tracking-[0.2em] mb-0.5">PREPARACIÓN DE TANQUES</p>
+                <p className="text-[9px] font-black text-primary uppercase tracking-[0.2em] mb-0.5"><LocalizedText text={"PREPARACIÓN DE TANQUES"} /></p>
                 <Badge variant="outline" className="text-[9px] font-black uppercase text-slate-400 border-slate-200 px-2 py-0.5">
-                  {total.toFixed(2)} Tanques Totales
+                  {total.toFixed(2)} <LocalizedText text={"Tanques Totales"} />
                 </Badge>
               </div>
             </div>
@@ -187,7 +189,7 @@ export function PreparationSection({ tasks, weekStartDate, onPrint }: Preparatio
                   <TableHeader>
                     <TableRow>
                       <TableHead className="text-[10px] font-black uppercase tracking-wider text-slate-500 bg-slate-50/80 w-24">
-                        Línea
+                        <LocalizedText text={"Línea"} />
                       </TableHead>
                       {flavors.map(flavor => (
                         <TableHead key={flavor} className="text-[10px] font-black uppercase tracking-wider text-slate-500 bg-slate-50/80 text-center min-w-[120px]">
@@ -195,7 +197,7 @@ export function PreparationSection({ tasks, weekStartDate, onPrint }: Preparatio
                         </TableHead>
                       ))}
                       <TableHead className="text-[10px] font-black uppercase tracking-wider text-slate-700 bg-slate-100/80 text-center w-24">
-                        Total Línea
+                        <LocalizedText text={"Total Línea"} />
                       </TableHead>
                     </TableRow>
                   </TableHeader>
@@ -236,7 +238,7 @@ export function PreparationSection({ tasks, weekStartDate, onPrint }: Preparatio
                     })}
                     <TableRow className="bg-slate-50/80">
                       <TableCell className="font-black text-xs uppercase tracking-wider text-slate-600">
-                        Total Sabor
+                        <LocalizedText text={"Total Sabor"} />
                       </TableCell>
                       {flavors.map(flavor => {
                         const flavorTotal = getFlavorTotal(day, dayTasks, flavor);
@@ -260,9 +262,9 @@ export function PreparationSection({ tasks, weekStartDate, onPrint }: Preparatio
             </div>
 
             <div className="hidden print:flex justify-between items-center mt-4 text-[8px] font-black text-slate-400 uppercase tracking-widest border-t border-slate-100 pt-2">
-              <span>Data Pro - Sistema de Gestión de Planta</span>
-              <span>Página {dIdx + 1} de {weekDays.length}</span>
-              <span>Generado: {format(new Date(), 'dd/MM/yyyy HH:mm')}</span>
+              <span><LocalizedText text={"Data Pro - Sistema de Gestión de Planta"} /></span>
+              <span><LocalizedText text={"Página"} /> {dIdx + 1} <LocalizedText text={"de"} /> {weekDays.length}</span>
+              <span><LocalizedText text={"Generado:"} /> {format(new Date(), 'dd/MM/yyyy HH:mm')}</span>
             </div>
           </section>
         );

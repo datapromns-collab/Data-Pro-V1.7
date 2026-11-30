@@ -1,7 +1,8 @@
 
 "use client";
 
-import { useMemo } from 'react';
+
+import { LocalizedText , useLanguage } from '@/components/LanguageProvider';import { useMemo } from 'react';
 import { ScheduledTask, DayOfWeek } from '@/lib/types';
 import { getWeekDays, PRODUCTION_START_HOUR, SHIFT_SPLIT_HOUR, SHIFT_SPLIT_MINUTE, UBB_FACTORS, PRODUCTION_END_SUN_HOUR, PRODUCTION_END_SUN_MINUTE } from '@/lib/planner-utils';
 import { cn } from '@/lib/utils';
@@ -24,6 +25,7 @@ const MATERIAL_TEST_COLOR = '#BBF7D0';
 const OTHER_TASK_COLOR = '#D1FAE5';
 
 export function ProductionGantt({ tasks, onTaskClick, weekStartDate }: ProductionGanttProps) {
+  const { dateLocale } = useLanguage();
   const weekDays = useMemo(() => getWeekDays(weekStartDate), [weekStartDate]);
 
   const SPLIT_PCT = useMemo(() => {
@@ -215,8 +217,8 @@ export function ProductionGantt({ tasks, onTaskClick, weekStartDate }: Productio
       <div className="flex flex-col gap-1 min-w-[850px] print:min-w-0">
         <div className="flex border-b border-slate-300 pb-1 mb-2">
           <div className="w-20 shrink-0 flex flex-col justify-end">
-            <span className="font-headline text-[9px] font-bold uppercase text-slate-400 leading-none">DÍA /</span>
-            <span className="font-headline text-[9px] font-bold uppercase text-slate-400 leading-none">HORARIO</span>
+            <span className="font-headline text-[9px] font-bold uppercase text-slate-400 leading-none"><LocalizedText text={"DÍA /"} /></span>
+            <span className="font-headline text-[9px] font-bold uppercase text-slate-400 leading-none"><LocalizedText text={"HORARIO"} /></span>
           </div>
           <div className="flex-1 relative h-6">
             {markers.map((marker, idx) => (
@@ -236,7 +238,7 @@ export function ProductionGantt({ tasks, onTaskClick, weekStartDate }: Productio
             <div key={dIdx} className="flex items-stretch group h-20 print:h-16">
               <div className="w-20 shrink-0 flex flex-col justify-center">
                 <div className="font-headline text-[13px] font-bold text-slate-900">{DAYS[dIdx]}</div>
-                <div className="text-[10px] text-slate-400 font-medium lowercase">{format(day, 'd MMM', { locale: es })}</div>
+                <div className="text-[10px] text-slate-400 font-medium lowercase">{format(day, 'd MMM', { locale: dateLocale })}</div>
               </div>
 
               <div className="flex-1 bg-[#f1f5f9]/50 rounded border border-slate-200 relative overflow-hidden">
@@ -306,7 +308,7 @@ export function ProductionGantt({ tasks, onTaskClick, weekStartDate }: Productio
                               width: `${(shifts.dayLabel.width / parseFloat(style.width)) * 100}%`
                             }}
                           >
-                            {!isCS && <span className="text-[8px] font-bold text-slate-500 uppercase leading-none mb-1 print:hidden">DIA</span>}
+                            {!isCS && <span className="text-[8px] font-bold text-slate-500 uppercase leading-none mb-1 print:hidden"><LocalizedText text={"DIA"} /></span>}
                             <div className="flex items-center gap-1.5 whitespace-nowrap overflow-hidden justify-center">
                               <span className={cn(
                                 "font-black text-slate-900 uppercase leading-tight truncate",
@@ -333,7 +335,7 @@ export function ProductionGantt({ tasks, onTaskClick, weekStartDate }: Productio
                               width: `${(shifts.nightLabel.width / parseFloat(style.width)) * 100}%`
                             }}
                           >
-                            {!isCS && <span className="text-[8px] font-bold text-slate-600 uppercase leading-none mb-1 print:hidden">NOCHE</span>}
+                            {!isCS && <span className="text-[8px] font-bold text-slate-600 uppercase leading-none mb-1 print:hidden"><LocalizedText text={"NOCHE"} /></span>}
                             <div className="flex items-center gap-1.5 whitespace-nowrap overflow-hidden justify-center">
                               <span className={cn(
                                 "font-black text-slate-900 uppercase leading-tight truncate",
@@ -370,44 +372,44 @@ export function ProductionGantt({ tasks, onTaskClick, weekStartDate }: Productio
 
         <div className="mt-4 flex items-center justify-between border-t-2 border-slate-100 pt-3 print:pt-2">
           <div className="text-xs font-black uppercase text-primary tracking-tight">
-            CAJAS TOTALES: {Math.round(totalBoxes).toLocaleString('es-ES')}
+            <LocalizedText text={"CAJAS TOTALES:"} /> {Math.round(totalBoxes).toLocaleString('es-ES')}
           </div>
           <div className="flex items-center gap-6 print:gap-4">
             <div className="flex items-center gap-2">
               <div className="w-5 h-2 rounded-sm" style={{ backgroundColor: PRODUCTION_COLOR }}></div>
-              <span className="text-[9px] font-bold text-slate-400 uppercase">PRODUCCIÓN</span>
+              <span className="text-[9px] font-bold text-slate-400 uppercase"><LocalizedText text={"PRODUCCIÓN"} /></span>
             </div>
             <div className="flex items-center gap-2">
               <div className="w-5 h-2 rounded-sm" style={{ backgroundColor: MATERIAL_TEST_COLOR }}></div>
-              <span className="text-[9px] font-bold text-slate-400 uppercase">PRUEBA MAT.</span>
+              <span className="text-[9px] font-bold text-slate-400 uppercase"><LocalizedText text={"PRUEBA MAT."} /></span>
             </div>
             <div className="flex items-center gap-2">
               <div className="w-5 h-2 rounded-sm" style={{ backgroundColor: OTHER_TASK_COLOR }}></div>
-              <span className="text-[9px] font-bold text-slate-400 uppercase">OTROS</span>
+              <span className="text-[9px] font-bold text-slate-400 uppercase"><LocalizedText text={"OTROS"} /></span>
             </div>
             <div className="flex items-center gap-2">
               <div className="w-5 h-2 rounded-sm" style={{ backgroundColor: AUTO_CP_COLOR }}></div>
-              <span className="text-[9px] font-bold text-slate-400 uppercase">CP</span>
+              <span className="text-[9px] font-bold text-slate-400 uppercase"><LocalizedText text={"CP"} /></span>
             </div>
             <div className="flex items-center gap-2">
               <div className="w-5 h-2 rounded-sm" style={{ backgroundColor: SAMI_COLOR }}></div>
-              <span className="text-[9px] font-bold text-slate-400 uppercase">S.A.M.I</span>
+              <span className="text-[9px] font-bold text-slate-400 uppercase"><LocalizedText text={"S.A.M.I"} /></span>
             </div>
           </div>
         </div>
 
         {productSummary.length > 0 && (
           <div className="mt-5 print:mt-3">
-            <h3 className="text-sm font-bold text-slate-400 uppercase tracking-widest mb-3 text-center print:hidden">RESUMEN DE PRODUCCIÓN</h3>
+            <h3 className="text-sm font-bold text-slate-400 uppercase tracking-widest mb-3 text-center print:hidden"><LocalizedText text={"RESUMEN DE PRODUCCIÓN"} /></h3>
             <div className="flex flex-wrap justify-center gap-2.5">
               {productSummary.map(([name, data]) => (
                 <div key={name} className="flex items-center gap-2.5 py-1.5 px-4 bg-white rounded-full border border-slate-200 shadow-sm print:shadow-none print:py-0.5">
                   <span className="text-[11px] font-black text-slate-800 uppercase">{name}</span>
                   <span className="text-[11px] font-black text-primary">
-                    {Math.round(data.qty).toLocaleString('es-ES')} cjs
+                    {Math.round(data.qty).toLocaleString('es-ES')} <LocalizedText text={"cjs"} />
                   </span>
                   <span className="text-[11px] font-bold text-indigo-400">
-                    {Math.round(data.ubb).toLocaleString('es-ES')} UBB
+                    {Math.round(data.ubb).toLocaleString('es-ES')} <LocalizedText text={"UBB"} />
                   </span>
                 </div>
               ))}

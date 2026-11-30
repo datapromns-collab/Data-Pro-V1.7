@@ -1,6 +1,7 @@
 "use client";
 
-import { format } from 'date-fns';
+
+import { LocalizedText } from '@/components/LanguageProvider';import { format } from 'date-fns';
 import { PRODUCT_LIST } from '@/lib/planner-utils';
 
 export type PlanificadasPorDiaTableProps = {
@@ -48,20 +49,20 @@ export function PlanificadasPorDiaTable({ datosPorDia, fecha, turno }: Planifica
           <table className="w-full border-collapse text-center" style={{ minWidth: esDiario ? 1400 : 1200 }}>
             <thead>
               <tr className="bg-slate-100">
-                <th className="sticky left-0 z-20 bg-slate-100 px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 w-36 text-left">Sabor</th>
+                <th className="sticky left-0 z-20 bg-slate-100 px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 w-36 text-left"><LocalizedText text={"Sabor"} /></th>
                 {esDiario ? (
                   <>
                     {[1,2,3,4,5,6,7].map(n => (
-                      <th key={n} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[60px]">Total Línea {n}</th>
+                      <th key={n} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[60px]"><LocalizedText text={"Total Línea"} /> {n}</th>
                     ))}
-                    <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200 min-w-[60px]">Total</th>
+                    <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200 min-w-[60px]"><LocalizedText text={"Total"} /></th>
                   </>
                 ) : (
                   <>
                     {[1,2,3,4,5,6,7].map(n => (
-                      <th key={n} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[60px]">Línea {n}</th>
+                      <th key={n} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[60px]"><LocalizedText text={"Línea"} /> {n}</th>
                     ))}
-                    <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200 min-w-[50px]">Total</th>
+                    <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200 min-w-[50px]"><LocalizedText text={"Total"} /></th>
                   </>
                 )}
               </tr>
@@ -100,7 +101,7 @@ export function PlanificadasPorDiaTable({ datosPorDia, fecha, turno }: Planifica
                 );
               })}
               <tr className="bg-slate-100 font-black">
-                <td className="sticky left-0 z-20 bg-slate-100 px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-r border-b border-slate-200">Totales</td>
+                <td className="sticky left-0 z-20 bg-slate-100 px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-r border-b border-slate-200"><LocalizedText text={"Totales"} /></td>
                 {esDiario ? (
                   <>
                     {[1,2,3,4,5,6,7].map(linea => (

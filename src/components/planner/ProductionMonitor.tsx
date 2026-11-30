@@ -1,7 +1,8 @@
 
 "use client";
 
-import { useMemo } from 'react';
+
+import { LocalizedText } from '@/components/LanguageProvider';import { useMemo } from 'react';
 import { Progress } from '@/components/ui/progress';
 import { AlertCircle, Clock, Zap } from 'lucide-react';
 import { getWeeklyLimitMinutes } from '@/lib/planner-utils';
@@ -23,7 +24,7 @@ export function ProductionMonitor({ plannedMinutes, variant = 'default' }: Produ
         <div className="flex justify-between items-end">
           <div className="flex items-center gap-2">
             <Zap className={cn("h-4 w-4", isOverLimit ? "text-destructive" : "text-primary")} />
-            <span className="text-xs font-bold text-slate-700">Ocupación</span>
+            <span className="text-xs font-bold text-slate-700"><LocalizedText text={"Ocupación"} /></span>
           </div>
           <span className={cn("text-xs font-bold", isOverLimit ? "text-destructive" : "text-slate-500")}>
             {Math.round(percentage)}%
@@ -31,7 +32,7 @@ export function ProductionMonitor({ plannedMinutes, variant = 'default' }: Produ
         </div>
         <Progress value={percentage} className={cn("h-1.5", isOverLimit && "[&>div]:bg-destructive")} />
         <p className="text-[10px] text-slate-400 font-medium text-center">
-          {Math.floor(plannedMinutes / 60)}h planificadas de 155.5h
+          {Math.floor(plannedMinutes / 60)}<LocalizedText text={"h planificadas de 155.5h"} />
         </p>
       </div>
     );
@@ -53,9 +54,9 @@ export function ProductionMonitor({ plannedMinutes, variant = 'default' }: Produ
             {isOverLimit ? <AlertCircle className="h-6 w-6" /> : <Clock className="h-6 w-6" />}
           </div>
           <div>
-            <h3 className="text-base font-headline font-bold text-slate-900">Capacidad Operativa</h3>
+            <h3 className="text-base font-headline font-bold text-slate-900"><LocalizedText text={"Capacidad Operativa"} /></h3>
             <p className="text-xs text-slate-500 font-medium">
-              Semana en curso (Lun 07:00 - Dom 18:30)
+              <LocalizedText text={"Semana en curso (Lun 07:00 - Dom 18:30)"} />
             </p>
           </div>
         </div>
@@ -63,16 +64,16 @@ export function ProductionMonitor({ plannedMinutes, variant = 'default' }: Produ
         <div className="flex-1 w-full md:max-w-md">
           <div className="flex justify-between text-xs font-bold mb-2 uppercase tracking-wider">
             <span className={isOverLimit ? "text-destructive" : "text-slate-400"}>
-              {Math.floor(plannedMinutes / 60)}h {plannedMinutes % 60}m Programados
+              {Math.floor(plannedMinutes / 60)}<LocalizedText text={"h"} /> {plannedMinutes % 60}<LocalizedText text={"m Programados"} />
             </span>
-            <span className="text-slate-400">Máx: 155h 30m</span>
+            <span className="text-slate-400"><LocalizedText text={"Máx: 155h 30m"} /></span>
           </div>
           <Progress value={percentage} className={cn("h-3", isOverLimit && "[&>div]:bg-destructive")} />
         </div>
 
         {isOverLimit && (
           <div className="flex items-center gap-2 text-destructive font-black text-xs bg-destructive/10 px-4 py-2 rounded-full border border-destructive/20">
-            SOBRECAPACIDAD
+            <LocalizedText text={"SOBRECAPACIDAD"} />
           </div>
         )}
       </div>

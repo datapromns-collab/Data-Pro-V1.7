@@ -1,6 +1,7 @@
 "use client";
 
-import Image from 'next/image';
+
+import { LocalizedText , useLanguage } from '@/components/LanguageProvider';import Image from 'next/image';
 import { ScheduledTask } from '@/lib/types';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { format, getISOWeek, addDays } from 'date-fns';
@@ -40,6 +41,7 @@ interface RequirementReportProps {
 }
 
 export function RequirementReport({ tasks, weekStartDate, recipes, packagingRecipes }: RequirementReportProps) {
+  const { dateLocale , translate} = useLanguage();
   const weekNumber = getISOWeek(weekStartDate);
   const weekEnd = addDays(weekStartDate, 7);
   const glupLogo = PlaceHolderImages.find(img => img.id === 'glup-logo');
@@ -202,16 +204,16 @@ export function RequirementReport({ tasks, weekStartDate, recipes, packagingReci
     <div className="bg-white p-8 max-w-[210mm] mx-auto print:pt-[5mm] print:px-8 print:pb-8 print:max-w-none">
       <div className="mb-6 border-b-2 border-primary pb-4 flex justify-between items-center">
         <div className="flex-1">
-          <h1 className="text-2xl font-headline font-bold text-slate-900 leading-tight">Reporte de Requerimiento</h1>
-          <p className="text-primary font-black text-sm uppercase tracking-widest">Gestión de Materiales e Insumos</p>
+          <h1 className="text-2xl font-headline font-bold text-slate-900 leading-tight"><LocalizedText text={"Reporte de Requerimiento"} /></h1>
+          <p className="text-primary font-black text-sm uppercase tracking-widest"><LocalizedText text={"Gestión de Materiales e Insumos"} /></p>
         </div>
         <div className="flex-1 flex justify-center">
-          {glupLogo && <Image src={glupLogo.imageUrl} alt="Logo" width={140} height={50} className="object-contain" />}
+          {glupLogo && <Image src={glupLogo.imageUrl} alt={translate("Logo")} width={140} height={50} className="object-contain" />}
         </div>
         <div className="flex-1 text-right">
-          <p className="text-[10px] font-black text-primary uppercase tracking-widest mb-1">CONFIDENCIAL - PLANTA</p>
-          <p className="text-[11px] text-slate-500 font-bold uppercase">Semana {weekNumber}</p>
-          <p className="text-[10px] text-slate-400 font-medium italic">{format(weekStartDate, "dd 'de' MMMM yyyy", { locale: es })}</p>
+          <p className="text-[10px] font-black text-primary uppercase tracking-widest mb-1"><LocalizedText text={"CONFIDENCIAL - PLANTA"} /></p>
+          <p className="text-[11px] text-slate-500 font-bold uppercase"><LocalizedText text={"Semana"} /> {weekNumber}</p>
+          <p className="text-[10px] text-slate-400 font-medium italic">{format(weekStartDate, "dd 'de' MMMM yyyy", { locale: dateLocale })}</p>
         </div>
       </div>
 
@@ -220,13 +222,13 @@ export function RequirementReport({ tasks, weekStartDate, recipes, packagingReci
           {renderSectionHeader("I. Sección Empaque - Preformas", "primary")}
           <div className="rounded border border-slate-200 overflow-hidden">
             <Table>
-              <TableHeader><TableRow className="bg-slate-50 h-8"><TableHead className="py-1 font-bold text-slate-700 text-xs">Código SAP</TableHead><TableHead className="py-1 font-bold text-slate-700 text-xs">Descripción</TableHead><TableHead className="py-1 text-right font-bold text-slate-700 text-xs">Requerido</TableHead></TableRow></TableHeader>
+              <TableHeader><TableRow className="bg-slate-50 h-8"><TableHead className="py-1 font-bold text-slate-700 text-xs"><LocalizedText text={"Código SAP"} /></TableHead><TableHead className="py-1 font-bold text-slate-700 text-xs"><LocalizedText text={"Descripción"} /></TableHead><TableHead className="py-1 text-right font-bold text-slate-700 text-xs"><LocalizedText text={"Requerido"} /></TableHead></TableRow></TableHeader>
               <TableBody>
                 {PREFORMS_DATA.map((item, index) => (
                   <TableRow key={`${item.code}-${index}`} className="border-b last:border-0 h-8">
                     <TableCell className="py-1 font-mono text-[10px] font-bold text-primary">{item.code}</TableCell>
                     <TableCell className="py-1 text-[11px] font-medium text-slate-800">{item.description}</TableCell>
-                    <TableCell className="py-1 text-right font-black text-slate-900 bg-slate-50/30 text-[11px]">{getCalculatedValue(item.code).toLocaleString('es-ES')} UND</TableCell>
+                    <TableCell className="py-1 text-right font-black text-slate-900 bg-slate-50/30 text-[11px]">{getCalculatedValue(item.code).toLocaleString('es-ES')} <LocalizedText text={"UND"} /></TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -238,13 +240,13 @@ export function RequirementReport({ tasks, weekStartDate, recipes, packagingReci
           {renderSectionHeader("II. Sección Tapas", "slate-500")}
           <div className="rounded border border-slate-200 overflow-hidden">
             <Table>
-              <TableHeader><TableRow className="bg-slate-50 h-8"><TableHead className="py-1 font-bold text-slate-700 text-xs">Código SAP</TableHead><TableHead className="py-1 font-bold text-slate-700 text-xs">Descripción</TableHead><TableHead className="py-1 text-right font-bold text-slate-700 text-xs">Cantidad Requerida</TableHead></TableRow></TableHeader>
+              <TableHeader><TableRow className="bg-slate-50 h-8"><TableHead className="py-1 font-bold text-slate-700 text-xs"><LocalizedText text={"Código SAP"} /></TableHead><TableHead className="py-1 font-bold text-slate-700 text-xs"><LocalizedText text={"Descripción"} /></TableHead><TableHead className="py-1 text-right font-bold text-slate-700 text-xs"><LocalizedText text={"Cantidad Requerida"} /></TableHead></TableRow></TableHeader>
               <TableBody>
                 {CAPS_DATA.map((item, idx) => (
                   <TableRow key={`${item.code}-${idx}`} className="border-b last:border-0 h-8">
                     <TableCell className="py-1 font-mono text-[10px] font-bold text-primary">{item.code.replace(/(_N|_2)$/, '')}</TableCell>
                     <TableCell className="py-1 text-[11px] font-medium text-slate-800">{item.description}</TableCell>
-                    <TableCell className="py-1 text-right font-black text-slate-900 bg-slate-50/30 text-[11px]">{getCalculatedValue(item.code).toLocaleString('es-ES')} UND</TableCell>
+                    <TableCell className="py-1 text-right font-black text-slate-900 bg-slate-50/30 text-[11px]">{getCalculatedValue(item.code).toLocaleString('es-ES')} <LocalizedText text={"UND"} /></TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -256,7 +258,7 @@ export function RequirementReport({ tasks, weekStartDate, recipes, packagingReci
           {renderSectionHeader("III. Sección Plásticos", "indigo-500")}
           <div className="rounded border border-slate-200 overflow-hidden">
             <Table>
-              <TableHeader><TableRow className="bg-slate-50 h-8"><TableHead className="py-1 font-bold text-slate-700 text-xs">Código SAP</TableHead><TableHead className="py-1 font-bold text-slate-700 text-xs">Descripción</TableHead><TableHead className="py-1 text-right font-bold text-slate-700 text-xs">Cantidad Requerida</TableHead></TableRow></TableHeader>
+              <TableHeader><TableRow className="bg-slate-50 h-8"><TableHead className="py-1 font-bold text-slate-700 text-xs"><LocalizedText text={"Código SAP"} /></TableHead><TableHead className="py-1 font-bold text-slate-700 text-xs"><LocalizedText text={"Descripción"} /></TableHead><TableHead className="py-1 text-right font-bold text-slate-700 text-xs"><LocalizedText text={"Cantidad Requerida"} /></TableHead></TableRow></TableHeader>
               <TableBody>
                 {PLASTICS_DATA.map((item, idx) => ('isHeader' in item && item.isHeader) ? (
                   <TableRow key={`header-${idx}`} className="bg-slate-100/30 h-6"><TableCell colSpan={3} className="py-1 text-center font-bold text-slate-500 text-[10px] uppercase tracking-widest">{item.description}</TableCell></TableRow>
@@ -264,7 +266,7 @@ export function RequirementReport({ tasks, weekStartDate, recipes, packagingReci
                   <TableRow key={`${(item as any).code}-${idx}`} className="border-b last:border-0 h-8">
                     <TableCell className="py-1 font-mono text-[10px] font-bold text-primary">{(item as any).code}</TableCell>
                     <TableCell className="py-1 text-[11px] font-medium text-slate-800">{(item as any).description}</TableCell>
-                    <TableCell className="py-1 text-right font-black text-slate-900 bg-slate-50/30 text-[11px]">{getCalculatedValue((item as any).code).toLocaleString('es-ES')} KG</TableCell>
+                    <TableCell className="py-1 text-right font-black text-slate-900 bg-slate-50/30 text-[11px]">{getCalculatedValue((item as any).code).toLocaleString('es-ES')} <LocalizedText text={"KG"} /></TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -276,13 +278,13 @@ export function RequirementReport({ tasks, weekStartDate, recipes, packagingReci
           {renderSectionHeader("IV. Sección Adhesivos", "emerald-600")}
           <div className="rounded border border-slate-200 overflow-hidden">
             <Table>
-              <TableHeader><TableRow className="bg-slate-50 h-8"><TableHead className="py-1 font-bold text-slate-700 text-xs">Código SAP</TableHead><TableHead className="py-1 font-bold text-slate-700 text-xs">Descripción</TableHead><TableHead className="py-1 text-right font-bold text-slate-700 text-xs">Requerido</TableHead></TableRow></TableHeader>
+              <TableHeader><TableRow className="bg-slate-50 h-8"><TableHead className="py-1 font-bold text-slate-700 text-xs"><LocalizedText text={"Código SAP"} /></TableHead><TableHead className="py-1 font-bold text-slate-700 text-xs"><LocalizedText text={"Descripción"} /></TableHead><TableHead className="py-1 text-right font-bold text-slate-700 text-xs"><LocalizedText text={"Requerido"} /></TableHead></TableRow></TableHeader>
               <TableBody>
                 {ADHESIVE_DATA.map((item, idx) => (
                   <TableRow key={`${item.code}-${idx}`} className="border-b last:border-0 h-8">
                     <TableCell className="py-1 font-mono text-[10px] font-bold text-primary">{item.code}</TableCell>
                     <TableCell className="py-1 text-[11px] font-medium text-slate-800">{item.description}</TableCell>
-                    <TableCell className="py-1 text-right font-black text-slate-900 bg-slate-50/30 text-[11px]">{getCalculatedValue(item.code).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 6 })} KG</TableCell>
+                    <TableCell className="py-1 text-right font-black text-slate-900 bg-slate-50/30 text-[11px]">{getCalculatedValue(item.code).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 6 })} <LocalizedText text={"KG"} /></TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -308,7 +310,7 @@ export function RequirementReport({ tasks, weekStartDate, recipes, packagingReci
                         <TableCell className="py-1 px-3 font-mono text-[9px] font-bold text-primary">{item.code}</TableCell>
                         <TableCell className="py-1 px-3 text-[10px] font-medium text-slate-800 truncate max-w-[150px]">{item.description}</TableCell>
                         <TableCell className="py-1 px-3 text-right font-black text-slate-900 bg-slate-50/30 text-[10px]">
-                          {getCalculatedValue(item.code).toLocaleString('es-ES')} KG
+                          {getCalculatedValue(item.code).toLocaleString('es-ES')} <LocalizedText text={"KG"} />
                         </TableCell>
                       </TableRow>
                     ))}
@@ -328,7 +330,7 @@ export function RequirementReport({ tasks, weekStartDate, recipes, packagingReci
                   <TableRow key={`${item.code}-${index}`} className="h-10">
                     <TableCell className="font-mono text-[11px] font-bold text-emerald-600 w-[150px]">{item.code}</TableCell>
                     <TableCell className="text-[12px] font-medium text-slate-800">{item.description}</TableCell>
-                    <TableCell className="text-right font-black text-slate-900 bg-slate-50/30 text-[12px] w-[200px]">{getCalculatedValue(item.code).toLocaleString('es-ES')} KG</TableCell>
+                    <TableCell className="text-right font-black text-slate-900 bg-slate-50/30 text-[12px] w-[200px]">{getCalculatedValue(item.code).toLocaleString('es-ES')} <LocalizedText text={"KG"} /></TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -340,28 +342,28 @@ export function RequirementReport({ tasks, weekStartDate, recipes, packagingReci
           {renderSectionHeader("VII. Materia Prima - Concentrados", "emerald-600")}
           <div className="grid grid-cols-2 gap-4">
             <div className="border rounded overflow-hidden">
-              <div className="bg-slate-50 px-3 py-1.5 border-b"><p className="text-[10px] font-black text-slate-500 uppercase">Refrescos</p></div>
+              <div className="bg-slate-50 px-3 py-1.5 border-b"><p className="text-[10px] font-black text-slate-500 uppercase"><LocalizedText text={"Refrescos"} /></p></div>
               <Table>
                 <TableBody>
                   {CONCENTRATES_SOFT_DRINKS.map((item, index) => (
                     <TableRow key={`${item.code}-${index}`} className="border-b last:border-0 h-8">
                       <TableCell className="py-1 px-3 font-mono text-[10px] font-bold text-emerald-600">{item.code}</TableCell>
                       <TableCell className="py-1 px-3 text-[10px] font-medium text-slate-800 truncate max-w-[150px]">{item.description}</TableCell>
-                      <TableCell className="py-1 px-3 text-right font-black text-slate-900 bg-slate-50/30 text-[10px]">{getCalculatedValue(item.code).toLocaleString('es-ES')} LTS</TableCell>
+                      <TableCell className="py-1 px-3 text-right font-black text-slate-900 bg-slate-50/30 text-[10px]">{getCalculatedValue(item.code).toLocaleString('es-ES')} <LocalizedText text={"LTS"} /></TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
               </Table>
             </div>
             <div className="border rounded overflow-hidden">
-              <div className="bg-slate-50 px-3 py-1.5 border-b"><p className="text-[10px] font-black text-slate-500 uppercase">Jugos</p></div>
+              <div className="bg-slate-50 px-3 py-1.5 border-b"><p className="text-[10px] font-black text-slate-500 uppercase"><LocalizedText text={"Jugos"} /></p></div>
               <Table>
                 <TableBody>
                   {CONCENTRATES_JUICES.map((item, index) => (
                     <TableRow key={`${item.code}-${index}`} className="border-b last:border-0 h-8">
                       <TableCell className="py-1 px-3 font-mono text-[10px] font-bold text-emerald-600">{item.code}</TableCell>
                       <TableCell className="py-1 px-3 text-[10px] font-medium text-slate-800 truncate max-w-[150px]">{item.description}</TableCell>
-                      <TableCell className="py-1 px-3 text-right font-black text-slate-900 bg-slate-50/30 text-[10px]">{getCalculatedValue(item.code).toLocaleString('es-ES')} KG</TableCell>
+                      <TableCell className="py-1 px-3 text-right font-black text-slate-900 bg-slate-50/30 text-[10px]">{getCalculatedValue(item.code).toLocaleString('es-ES')} <LocalizedText text={"KG"} /></TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -374,13 +376,13 @@ export function RequirementReport({ tasks, weekStartDate, recipes, packagingReci
           {renderSectionHeader("VIII. Materia Prima - Sólidos", "emerald-700")}
           <div className="rounded border border-slate-200 overflow-hidden">
             <Table>
-              <TableHeader><TableRow className="bg-slate-50 h-8"><TableHead className="py-1 font-bold text-slate-700 text-xs">Código SAP</TableHead><TableHead className="py-1 font-bold text-slate-700 text-xs">Descripción</TableHead><TableHead className="py-1 text-right font-bold text-slate-700 text-xs">Requerido</TableHead></TableRow></TableHeader>
+              <TableHeader><TableRow className="bg-slate-50 h-8"><TableHead className="py-1 font-bold text-slate-700 text-xs"><LocalizedText text={"Código SAP"} /></TableHead><TableHead className="py-1 font-bold text-slate-700 text-xs"><LocalizedText text={"Descripción"} /></TableHead><TableHead className="py-1 text-right font-bold text-slate-700 text-xs"><LocalizedText text={"Requerido"} /></TableHead></TableRow></TableHeader>
               <TableBody>
                 {SOLIDS_DATA.map((item, index) => (
                   <TableRow key={`${item.code}-${index}`} className="border-b last:border-0 h-8">
                     <TableCell className="py-1 font-mono text-[10px] font-bold text-emerald-600">{item.code}</TableCell>
                     <TableCell className="py-1 text-[11px] font-medium text-slate-800">{item.description}</TableCell>
-                    <TableCell className="py-1 text-right font-black text-slate-900 bg-slate-50/30 text-[11px]">{getCalculatedValue(item.code).toLocaleString('es-ES')} KG</TableCell>
+                    <TableCell className="py-1 text-right font-black text-slate-900 bg-slate-50/30 text-[11px]">{getCalculatedValue(item.code).toLocaleString('es-ES')} <LocalizedText text={"KG"} /></TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -411,9 +413,9 @@ export function RequirementReport({ tasks, weekStartDate, recipes, packagingReci
             <Table>
               <TableHeader>
                 <TableRow className="bg-slate-50 h-8">
-                  <TableHead className="py-1 font-bold text-slate-700 text-xs">Código SAP</TableHead>
-                  <TableHead className="py-1 font-bold text-slate-700 text-xs">Descripción</TableHead>
-                  <TableHead className="py-1 text-right font-bold text-slate-700 text-xs">Cantidad</TableHead>
+                  <TableHead className="py-1 font-bold text-slate-700 text-xs"><LocalizedText text={"Código SAP"} /></TableHead>
+                  <TableHead className="py-1 font-bold text-slate-700 text-xs"><LocalizedText text={"Descripción"} /></TableHead>
+                  <TableHead className="py-1 text-right font-bold text-slate-700 text-xs"><LocalizedText text={"Cantidad"} /></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -435,11 +437,11 @@ export function RequirementReport({ tasks, weekStartDate, recipes, packagingReci
             <Table>
               <TableHeader>
                 <TableRow className="bg-slate-50 h-8">
-                  <TableHead className="py-1 font-bold text-slate-700 text-xs">Producto</TableHead>
-                  <TableHead className="py-1 font-bold text-slate-700 text-xs">Presentación</TableHead>
-                  <TableHead className="py-1 text-right font-bold text-slate-700 text-xs">Cantidad Planificada</TableHead>
-                  <TableHead className="py-1 text-right font-bold text-slate-700 text-xs">Factor Empaque</TableHead>
-                  <TableHead className="py-1 text-right font-bold text-slate-700 text-xs">Total Empaque Requerido</TableHead>
+                  <TableHead className="py-1 font-bold text-slate-700 text-xs"><LocalizedText text={"Producto"} /></TableHead>
+                  <TableHead className="py-1 font-bold text-slate-700 text-xs"><LocalizedText text={"Presentación"} /></TableHead>
+                  <TableHead className="py-1 text-right font-bold text-slate-700 text-xs"><LocalizedText text={"Cantidad Planificada"} /></TableHead>
+                  <TableHead className="py-1 text-right font-bold text-slate-700 text-xs"><LocalizedText text={"Factor Empaque"} /></TableHead>
+                  <TableHead className="py-1 text-right font-bold text-slate-700 text-xs"><LocalizedText text={"Total Empaque Requerido"} /></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -463,7 +465,7 @@ export function RequirementReport({ tasks, weekStartDate, recipes, packagingReci
                     <TableRow key={`calc-${idx}`} className="border-b last:border-0 h-8">
                       <TableCell className="py-1 text-[11px] font-medium text-slate-800">{task.name}</TableCell>
                       <TableCell className="py-1 text-[11px] text-slate-600">{pres}</TableCell>
-                      <TableCell className="py-1 text-right font-black text-slate-900 bg-slate-50/30 text-[11px]">{qty.toLocaleString('es-ES')} cajas</TableCell>
+                      <TableCell className="py-1 text-right font-black text-slate-900 bg-slate-50/30 text-[11px]">{qty.toLocaleString('es-ES')} <LocalizedText text={"cajas"} /></TableCell>
                       <TableCell className="py-1 text-right font-black text-slate-900 bg-slate-50/30 text-[11px]">{factor > 0 ? `x${factor}` : '-'}</TableCell>
                       <TableCell className="py-1 text-right font-black text-slate-900 bg-slate-50/30 text-[11px]">{factor > 0 ? (qty * factor).toLocaleString('es-ES') : '-'}</TableCell>
                     </TableRow>
@@ -472,7 +474,7 @@ export function RequirementReport({ tasks, weekStartDate, recipes, packagingReci
                 {tasks.filter(t => t.endTime > weekStartDate && t.startTime < weekEnd && t.quantity > 0).length === 0 && (
                   <TableRow>
                     <TableCell colSpan={5} className="text-center text-slate-400 py-4 font-bold text-[11px]">
-                      No hay producción planificada en el rango de fechas seleccionado
+                      <LocalizedText text={"No hay producción planificada en el rango de fechas seleccionado"} />
                     </TableCell>
                   </TableRow>
                 )}
@@ -483,8 +485,8 @@ export function RequirementReport({ tasks, weekStartDate, recipes, packagingReci
       </div>
 
       <div className="mt-12 pt-4 border-t border-slate-200 flex justify-between items-center text-[9px] text-slate-400 font-black uppercase tracking-widest">
-        <span>Data Pro - Sistema de Requerimiento de Producción</span>
-        <span>Generado: {format(new Date(), "dd/MM/yyyy HH:mm:ss")}</span>
+        <span><LocalizedText text={"Data Pro - Sistema de Requerimiento de Producción"} /></span>
+        <span><LocalizedText text={"Generado:"} /> {format(new Date(), "dd/MM/yyyy HH:mm:ss")}</span>
       </div>
     </div>
   );

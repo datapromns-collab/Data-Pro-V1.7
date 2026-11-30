@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+
+import { LocalizedText , useLanguage } from '@/components/LanguageProvider';import React, { useEffect, useMemo, useRef, useState } from 'react';
 import ExcelJS from 'exceljs';
 import { BarChart3, CalendarDays, ChevronDown, Trash2, TrendingUp, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -184,6 +185,7 @@ export function VentasModule({
   selectedMonth,
   selectedDate,
 }: VentasModuleProps) {
+  const { translate } = useLanguage();
   const currentDate = new Date();
   const [mes, setMes] = useState(selectedMonth?.getMonth() ?? currentDate.getMonth());
   const [anio, setAnio] = useState(selectedMonth?.getFullYear() ?? currentDate.getFullYear());
@@ -763,10 +765,10 @@ export function VentasModule({
       <table className="w-full min-w-[700px] border-collapse text-left text-sm">
         <thead>
           <tr className="border-b-2 border-slate-900 bg-white">
-            <th className="w-[125px] border-r border-slate-300 px-2 py-2 font-bold text-slate-900">Artículo</th>
-            <th className="border-r border-slate-300 px-2 py-2 font-bold text-slate-900">Denominación</th>
-            <th className="w-[115px] border-r border-slate-300 px-2 py-2 text-center font-bold text-slate-900">Presentación</th>
-            <th className="w-[135px] px-2 py-2 font-bold text-slate-900">Pronóstico</th>
+            <th className="w-[125px] border-r border-slate-300 px-2 py-2 font-bold text-slate-900"><LocalizedText text={"Artículo"} /></th>
+            <th className="border-r border-slate-300 px-2 py-2 font-bold text-slate-900"><LocalizedText text={"Denominación"} /></th>
+            <th className="w-[115px] border-r border-slate-300 px-2 py-2 text-center font-bold text-slate-900"><LocalizedText text={"Presentación"} /></th>
+            <th className="w-[135px] px-2 py-2 font-bold text-slate-900"><LocalizedText text={"Pronóstico"} /></th>
           </tr>
         </thead>
         <tbody>
@@ -801,7 +803,7 @@ export function VentasModule({
             )}
           >
             <TrendingUp className="h-3.5 w-3.5" />
-            Pronóstico de ventas
+            <LocalizedText text={"Pronóstico de ventas"} />
           </button>
           <button
             type="button"
@@ -812,14 +814,14 @@ export function VentasModule({
             )}
           >
             <BarChart3 className="h-3.5 w-3.5" />
-            Análisis
+            <LocalizedText text={"Análisis"} />
           </button>
         </div>
 
         <div className="flex items-center gap-2 self-start md:self-auto">
           <div className="relative">
             <select
-              aria-label="Seleccionar mes"
+              aria-label={translate("Seleccionar mes")}
               value={mes}
               onChange={(event) => setMes(Number(event.target.value))}
               className="appearance-none rounded-full border border-slate-200 bg-white px-4 py-2.5 pr-9 text-[11px] font-black uppercase tracking-[0.18em] text-slate-700 shadow-sm outline-none"
@@ -833,7 +835,7 @@ export function VentasModule({
 
           <div className="relative">
             <select
-              aria-label="Seleccionar año"
+              aria-label={translate("Seleccionar año")}
               value={anio}
               onChange={(event) => setAnio(Number(event.target.value))}
               className="appearance-none rounded-full border border-slate-200 bg-white px-4 py-2.5 pr-9 text-[11px] font-black uppercase tracking-[0.18em] text-slate-700 shadow-sm outline-none"
@@ -857,7 +859,7 @@ export function VentasModule({
               className="h-9 rounded-full bg-blue-600 px-5 text-[10px] font-black uppercase tracking-widest text-white shadow-sm transition-none hover:bg-blue-700 active:scale-95"
             >
               <Upload className="mr-1.5 h-3.5 w-3.5" />
-              Cargar
+              <LocalizedText text={"Cargar"} />
             </Button>
             <input
               ref={uploadRef}
@@ -885,10 +887,10 @@ export function VentasModule({
                   <table className="w-full min-w-[700px] border-collapse text-left text-sm">
                     <thead>
                       <tr className="border-b-2 border-slate-900 bg-white">
-                        <th className="w-[125px] border-r border-slate-300 px-2 py-2 font-bold text-slate-900">Artículo</th>
-                        <th className="border-r border-slate-300 px-2 py-2 font-bold text-slate-900">Denominación</th>
-                        <th className="w-[115px] border-r border-slate-300 px-2 py-2 text-center font-bold text-slate-900">Presentación</th>
-                        <th className="w-[135px] px-2 py-2 font-bold text-slate-900">Pronóstico</th>
+                        <th className="w-[125px] border-r border-slate-300 px-2 py-2 font-bold text-slate-900"><LocalizedText text={"Artículo"} /></th>
+                        <th className="border-r border-slate-300 px-2 py-2 font-bold text-slate-900"><LocalizedText text={"Denominación"} /></th>
+                        <th className="w-[115px] border-r border-slate-300 px-2 py-2 text-center font-bold text-slate-900"><LocalizedText text={"Presentación"} /></th>
+                        <th className="w-[135px] px-2 py-2 font-bold text-slate-900"><LocalizedText text={"Pronóstico"} /></th>
                       </tr>
                     </thead>
                     <tbody>
@@ -948,9 +950,9 @@ export function VentasModule({
               </label>
               {periodoAnalisis === 'semana' && (
                 <label className="pointer-events-auto flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-600">
-                  <span>Semana</span>
+                  <span><LocalizedText text={"Semana"} /></span>
                   <select
-                    aria-label="Seleccionar semana del mes"
+                    aria-label={translate("Seleccionar semana del mes")}
                     value={semanaActiva}
                     onChange={(event) => {
                       setSemanaSeleccionada(event.target.value);
@@ -982,7 +984,7 @@ export function VentasModule({
                     className="h-9 rounded-full bg-blue-600 px-5 text-[10px] font-black uppercase tracking-widest text-white shadow-sm transition-none hover:bg-blue-700 active:scale-95"
                   >
                     <Upload className="mr-1.5 h-3.5 w-3.5" />
-                    Cargar stock del día
+                    <LocalizedText text={"Cargar stock del día"} />
                   </Button>
                   <input
                     ref={inventarioDiarioUploadRef}
@@ -998,7 +1000,7 @@ export function VentasModule({
                     className="h-9 rounded-full bg-emerald-600 px-5 text-[10px] font-black uppercase tracking-widest text-white shadow-sm transition-none hover:bg-emerald-700 active:scale-95"
                   >
                     <Upload className="mr-1.5 h-3.5 w-3.5" />
-                    Cargar entradas externas
+                    <LocalizedText text={"Cargar entradas externas"} />
                   </Button>
                   <input
                     ref={entradasExternasUploadRef}
@@ -1020,7 +1022,7 @@ export function VentasModule({
                     className="h-9 rounded-full px-4 text-[10px] font-black uppercase tracking-widest shadow-sm transition-none active:scale-95"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
-                    Eliminar entradas del día
+                    <LocalizedText text={"Eliminar entradas del día"} />
                   </Button>
                 </>
               )}
@@ -1056,7 +1058,7 @@ export function VentasModule({
           )}
           {periodoAnalisis === 'dia' && !esDiaVenta(fechaAnalisis) && (
             <p className="rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm font-semibold text-sky-800">
-              Domingo no es día de venta. La producción registrada este día sí se considera en los totales de semana y mes.
+              <LocalizedText text={"Domingo no es día de venta. La producción registrada este día sí se considera en los totales de semana y mes."} />
             </p>
           )}
 
@@ -1119,12 +1121,12 @@ export function VentasModule({
 
           {!inventarioDiarioStore.isLoaded || !inventarioInicialStore.isLoaded || !ordenesSapLoaded ? (
             <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800">
-              Cargando fuentes compartidas de inventario y producción SAP…
+              <LocalizedText text={"Cargando fuentes compartidas de inventario y producción SAP…"} />
             </p>
           ) : null}
           {(inventarioDiarioStore.loadError || inventarioInicialStore.loadError) && (
             <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800">
-              No se pudieron cargar todos los datos desde la base compartida. Los datos mostrados podrían estar desactualizados.
+              <LocalizedText text={"No se pudieron cargar todos los datos desde la base compartida. Los datos mostrados podrían estar desactualizados."} />
               {' '}{inventarioDiarioStore.loadError || inventarioInicialStore.loadError}
             </p>
           )}
@@ -1133,26 +1135,26 @@ export function VentasModule({
             <table className={`w-full ${periodoAnalisis === 'promedio' ? 'min-w-[700px]' : 'min-w-[1170px]'} border-collapse text-left text-sm`}>
               <thead className="sticky top-0 bg-slate-100">
                 <tr>
-                  <th className="border-b border-slate-200 px-3 py-3 text-xs font-black uppercase tracking-wide text-slate-600">Período</th>
-                  <th className="border-b border-slate-200 px-3 py-3 text-xs font-black uppercase tracking-wide text-slate-600">Artículo</th>
-                  <th className="border-b border-slate-200 px-3 py-3 text-xs font-black uppercase tracking-wide text-slate-600">Producto</th>
+                  <th className="border-b border-slate-200 px-3 py-3 text-xs font-black uppercase tracking-wide text-slate-600"><LocalizedText text={"Período"} /></th>
+                  <th className="border-b border-slate-200 px-3 py-3 text-xs font-black uppercase tracking-wide text-slate-600"><LocalizedText text={"Artículo"} /></th>
+                  <th className="border-b border-slate-200 px-3 py-3 text-xs font-black uppercase tracking-wide text-slate-600"><LocalizedText text={"Producto"} /></th>
                   {periodoAnalisis !== 'promedio' && (
                     <>
-                      <th className="border-b border-slate-200 px-3 py-3 text-right text-xs font-black uppercase tracking-wide text-slate-600">Inv. inicial</th>
-                      <th className="border-b border-slate-200 px-3 py-3 text-right text-xs font-black uppercase tracking-wide text-slate-600">Producción</th>
-                      <th className="border-b border-slate-200 px-3 py-3 text-right text-xs font-black uppercase tracking-wide text-emerald-700">Entradas externas</th>
+                      <th className="border-b border-slate-200 px-3 py-3 text-right text-xs font-black uppercase tracking-wide text-slate-600"><LocalizedText text={"Inv. inicial"} /></th>
+                      <th className="border-b border-slate-200 px-3 py-3 text-right text-xs font-black uppercase tracking-wide text-slate-600"><LocalizedText text={"Producción"} /></th>
+                      <th className="border-b border-slate-200 px-3 py-3 text-right text-xs font-black uppercase tracking-wide text-emerald-700"><LocalizedText text={"Entradas externas"} /></th>
                     </>
                   )}
                   <th className="border-b border-slate-200 px-3 py-3 text-right text-xs font-black uppercase tracking-wide text-slate-600">
                     {periodoAnalisis === 'promedio' ? 'Promedio ventas diarias (Cajas)' : 'Ventas estimadas (Cajas)'}
                   </th>
                   <th className="border-b border-slate-200 px-3 py-3 text-right text-xs font-black uppercase tracking-wide text-slate-600">
-                    Paletas
+                    <LocalizedText text={"Paletas"} />
                   </th>
                   {periodoAnalisis !== 'promedio' && (
                     <>
-                      <th className="border-b border-slate-200 px-3 py-3 text-right text-xs font-black uppercase tracking-wide text-slate-600">Inv. final</th>
-                      <th className="border-b border-slate-200 px-3 py-3 text-center text-xs font-black uppercase tracking-wide text-slate-600">Cobertura</th>
+                      <th className="border-b border-slate-200 px-3 py-3 text-right text-xs font-black uppercase tracking-wide text-slate-600"><LocalizedText text={"Inv. final"} /></th>
+                      <th className="border-b border-slate-200 px-3 py-3 text-center text-xs font-black uppercase tracking-wide text-slate-600"><LocalizedText text={"Cobertura"} /></th>
                     </>
                   )}
                   {periodoAnalisis !== 'dia' && (
@@ -1231,7 +1233,7 @@ export function VentasModule({
                           colSpan={columnCount}
                           className="border-y-2 border-slate-700 bg-slate-700 px-3 py-1.5 text-left text-[10px] font-black uppercase tracking-widest text-white"
                         >
-                          Presentación {row.presentacion}
+                          <LocalizedText text={"Presentación"} /> {row.presentacion}
                         </td>
                       </tr>
                     )}
@@ -1282,7 +1284,7 @@ export function VentasModule({
                               className="w-28 rounded-md border border-amber-300 bg-amber-50 px-2 py-1 text-right text-xs font-bold text-amber-950 outline-none focus:ring-2 focus:ring-amber-300"
                             />
                             <span className="text-[9px] text-amber-700">
-                              Apertura {selectedAdjustmentDate}
+                              <LocalizedText text={"Apertura"} /> {selectedAdjustmentDate}
                             </span>
                           </div>
                         ) : (
@@ -1356,7 +1358,7 @@ export function VentasModule({
           )}
           {produccionNoAsignada > 0 && (
             <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-              Hay {new Intl.NumberFormat('es-VE').format(produccionNoAsignada)} cajas de producción SAP que no se pudieron asignar
+              <LocalizedText text={"Hay"} /> {new Intl.NumberFormat('es-VE').format(produccionNoAsignada)} cajas de producción SAP que no se pudieron asignar
               a un SKU Prodt de las tablas actuales (sabores/presentaciones sin equivalencia); no se incluyen en el análisis por artículo.
             </p>
           )}

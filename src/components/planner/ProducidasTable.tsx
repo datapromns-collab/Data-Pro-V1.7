@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+
+import { LocalizedText } from '@/components/LanguageProvider';import { useState } from "react";
 import { PRODUCT_LIST } from "@/lib/planner-utils";
 import { LINEAS, nuevaTabla, type ProducidasTabla } from "@/lib/producidas-utils";
 
@@ -51,11 +52,11 @@ export default function ProducidasTable({
           <table className="w-full border-collapse text-center">
             <thead>
               <tr className="bg-slate-100">
-                <th className="sticky left-0 z-20 bg-slate-100 px-2 sm:px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 w-36 text-left">Sabor</th>
+                <th className="sticky left-0 z-20 bg-slate-100 px-2 sm:px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 w-36 text-left"><LocalizedText text={"Sabor"} /></th>
                 {LINEAS.map((n) => (
-                  <th key={n} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[50px] sm:min-w-[60px]">L{n}</th>
+                  <th key={n} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[50px] sm:min-w-[60px]"><LocalizedText text={"L"} />{n}</th>
                 ))}
-                <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200 min-w-[40px] sm:min-w-[50px]">Tot</th>
+                <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200 min-w-[40px] sm:min-w-[50px]"><LocalizedText text={"Tot"} /></th>
               </tr>
             </thead>
             <tbody>
@@ -78,7 +79,7 @@ export default function ProducidasTable({
                 </tr>
               ))}
               <tr className="bg-slate-100 font-black">
-                <td className="sticky left-0 z-20 bg-slate-100 px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-r border-b border-slate-200">Totales</td>
+                <td className="sticky left-0 z-20 bg-slate-100 px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-r border-b border-slate-200"><LocalizedText text={"Totales"} /></td>
                 {LINEAS.map((linea) => (
                   <td key={linea} className="px-1 py-1.5 text-[10px] font-black text-slate-900 border-r border-b border-slate-200 text-center tabular-nums">{totalLinea(linea)}</td>
                 ))}

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from 'react';
+
+import { LocalizedText , useLanguage } from '@/components/LanguageProvider';import { useEffect, useMemo, useState } from 'react';
 import { format } from 'date-fns';
 import { FileDown } from 'lucide-react';
 import jsPDF from 'jspdf';
@@ -93,6 +94,7 @@ export function ProcesosRechazosDesperdicios({
   readOnly?: boolean;
   sectionPermissions?: Record<ProcessSection, 'none' | 'read' | 'write'>;
 }) {
+  const { translate } = useLanguage();
   const store = useRemoteCollection<ProcessRecords>('procesos-rechazos-desperdicios', EMPTY_PROCESS_RECORDS);
   const [section, setSection] = useState<ProcessSection>('rechazos');
   const [date, setDate] = useState(() => format(new Date(), 'yyyy-MM-dd'));
@@ -361,7 +363,7 @@ export function ProcesosRechazosDesperdicios({
   return (
     <section className="flex-1 min-h-0 overflow-auto rounded-[2rem] bg-white p-4">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-sm font-black uppercase tracking-widest text-slate-800">Rechazos y desperdicios</h2>
+        <h2 className="text-sm font-black uppercase tracking-widest text-slate-800"><LocalizedText text={"Rechazos y desperdicios"} /></h2>
         <input
           type="date"
           value={date}
@@ -373,7 +375,7 @@ export function ProcesosRechazosDesperdicios({
             }
           }}
           disabled={editing}
-          aria-label="Fecha de registro"
+          aria-label={translate("Fecha de registro")}
           className="pointer-events-auto h-9 rounded-full border border-slate-200 bg-white px-3 text-left text-[10px] font-bold uppercase tracking-widest disabled:opacity-60"
         />
       </div>
@@ -406,15 +408,15 @@ export function ProcesosRechazosDesperdicios({
       </div>
       {visibleSections.length === 0 && (
         <p className="mb-4 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs font-semibold text-slate-500">
-          No tienes acceso a las subsecciones de Rechazos y desperdicios.
+          <LocalizedText text={"No tienes acceso a las subsecciones de Rechazos y desperdicios."} />
         </p>
       )}
 
       {store.loadError && <p role="alert" className="mb-3 text-xs font-bold text-red-600">{store.loadError}</p>}
       {store.syncError && <p role="alert" className="mb-3 text-xs font-bold text-red-600">{store.syncError}</p>}
       {saveError && <p role="alert" className="mb-3 text-xs font-bold text-red-600">{saveError}</p>}
-      {saveStatus === 'saved' && <p role="status" className="mb-3 text-xs font-bold text-emerald-700">Datos guardados en la base compartida.</p>}
-      {pdfStatus === 'error' && <p role="alert" className="mb-3 text-xs font-bold text-red-600">No se pudo generar el PDF. Verifica que el logo esté disponible e inténtalo de nuevo.</p>}
+      {saveStatus === 'saved' && <p role="status" className="mb-3 text-xs font-bold text-emerald-700"><LocalizedText text={"Datos guardados en la base compartida."} /></p>}
+      {pdfStatus === 'error' && <p role="alert" className="mb-3 text-xs font-bold text-red-600"><LocalizedText text={"No se pudo generar el PDF. Verifica que el logo esté disponible e inténtalo de nuevo."} /></p>}
 
       {visibleSections.length > 0 && (
       <div className="overflow-x-auto rounded-2xl border border-slate-200">
@@ -440,13 +442,13 @@ export function ProcesosRechazosDesperdicios({
                   type="button"
                   onClick={() => setDraftRows((current) => [...current, createEmptyRow()])}
                   className="h-8 w-8 rounded-full bg-slate-100 text-lg font-bold text-slate-800"
-                  aria-label="Agregar fila"
-                  title="Agregar fila"
+                  aria-label={translate("Agregar fila")}
+                  title={translate("Agregar fila")}
                 >
                   +
                 </button>
                 <button type="button" onClick={cancelEdit} className="rounded-full bg-slate-100 px-4 py-2 text-[10px] font-black uppercase tracking-widest text-slate-700">
-                  Cancelar
+                  <LocalizedText text={"Cancelar"} />
                 </button>
                 <button type="button" onClick={() => void saveRows()} disabled={saveStatus === 'saving'} className={`rounded-full px-4 py-2 text-[10px] font-black uppercase tracking-widest disabled:opacity-50 ${sectionColor}`}>
                   {saveStatus === 'saving' ? 'Guardando…' : 'Guardar'}
@@ -468,20 +470,20 @@ export function ProcesosRechazosDesperdicios({
         <table className="w-full border-collapse text-left text-xs">
           <thead>
             <tr className={sectionColor}>
-              <th className="w-16 px-3 py-3 text-center font-black uppercase tracking-widest">N°</th>
-              <th className="w-24 px-3 py-3 font-black uppercase tracking-widest">Línea</th>
-              <th className="w-48 px-3 py-3 font-black uppercase tracking-widest">Código</th>
-              <th className="px-3 py-3 font-black uppercase tracking-widest">Material</th>
-              <th className="w-36 px-3 py-3 text-center font-black uppercase tracking-widest">Cantidad</th>
-              <th className="w-24 px-3 py-3 text-center font-black uppercase tracking-widest">UM</th>
-              {editing && <th className="w-24 px-3 py-3 text-center font-black uppercase tracking-widest">Acción</th>}
+              <th className="w-16 px-3 py-3 text-center font-black uppercase tracking-widest"><LocalizedText text={"N°"} /></th>
+              <th className="w-24 px-3 py-3 font-black uppercase tracking-widest"><LocalizedText text={"Línea"} /></th>
+              <th className="w-48 px-3 py-3 font-black uppercase tracking-widest"><LocalizedText text={"Código"} /></th>
+              <th className="px-3 py-3 font-black uppercase tracking-widest"><LocalizedText text={"Material"} /></th>
+              <th className="w-36 px-3 py-3 text-center font-black uppercase tracking-widest"><LocalizedText text={"Cantidad"} /></th>
+              <th className="w-24 px-3 py-3 text-center font-black uppercase tracking-widest"><LocalizedText text={"UM"} /></th>
+              {editing && <th className="w-24 px-3 py-3 text-center font-black uppercase tracking-widest"><LocalizedText text={"Acción"} /></th>}
             </tr>
           </thead>
           <tbody>
             {visibleRows.map((row, index) => (
               <tr key={row.id} className="border-b border-slate-200 last:border-b-0">
                 <td className="px-3 py-2 text-center font-bold text-slate-600">{index + 1}</td>
-                <td className="px-3 py-2 font-black text-slate-700">T</td>
+                <td className="px-3 py-2 font-black text-slate-700"><LocalizedText text={"T"} /></td>
                 <td className="px-3 py-2">
                   {editing ? (
                     <>
@@ -491,7 +493,7 @@ export function ProcesosRechazosDesperdicios({
                         className="w-full rounded-md border border-slate-200 bg-white px-2 py-1.5 text-[10px] font-bold"
                         aria-label={`Código de material fila ${index + 1}`}
                       >
-                        <option value="">Seleccionar material</option>
+                        <option value=""><LocalizedText text={"Seleccionar material"} /></option>
                         {PROCESS_MATERIALS.map((item) => (
                           <option key={item.code} value={item.code}>{item.code} · {item.material}</option>
                         ))}
@@ -529,18 +531,18 @@ export function ProcesosRechazosDesperdicios({
                       className="rounded-full px-3 py-1 text-[10px] font-bold text-red-600 hover:bg-red-50"
                       aria-label={`Eliminar fila ${index + 1}`}
                     >
-                      Quitar
+                      <LocalizedText text={"Quitar"} />
                     </button>
                   </td>
                 )}
               </tr>
             ))}
             {visibleRows.length === 0 && (
-              <tr><td colSpan={editing ? 7 : 6} className="px-4 py-8 text-center text-xs font-bold uppercase tracking-widest text-slate-400">Sin registros para esta fecha.</td></tr>
+              <tr><td colSpan={editing ? 7 : 6} className="px-4 py-8 text-center text-xs font-bold uppercase tracking-widest text-slate-400"><LocalizedText text={"Sin registros para esta fecha."} /></td></tr>
             )}
           </tbody>
         </table>
-        {!store.isLoaded && <p className="px-4 py-2 text-[10px] font-bold text-slate-500">Cargando datos compartidos…</p>}
+        {!store.isLoaded && <p className="px-4 py-2 text-[10px] font-bold text-slate-500"><LocalizedText text={"Cargando datos compartidos…"} /></p>}
       </div>
       )}
     </section>

@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo } from 'react';
+
+import { LocalizedText , useLanguage } from '@/components/LanguageProvider';import { useMemo } from 'react';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { format, startOfDay, addDays, setHours, setMinutes, getISOWeek } from 'date-fns';
@@ -21,6 +22,7 @@ interface ComplianceReportProps {
 const LINES = ["1", "2", "3", "4", "5", "6", "7", "8"];
 
 export function ComplianceReport({ tasks, realProduction, realProductionAuto, weekStartDate, title = 'Reporte de Cumplimiento', subtitle = 'resumen cumplimiento semanal', weekLabel }: ComplianceReportProps) {
+  const { dateLocale , translate} = useLanguage();
   const glupLogo = PlaceHolderImages.find(img => img.id === 'glup-logo');
   const weekDays = useMemo(() => getWeekDays(weekStartDate), [weekStartDate]);
   const weekNumber = useMemo(() => getISOWeek(new Date(weekStartDate)), [weekStartDate]);
@@ -70,14 +72,14 @@ export function ComplianceReport({ tasks, realProduction, realProductionAuto, we
   const renderHeader = (subtitle: string, lineLabel?: string) => (
     <div className="mb-2 border-b-2 border-slate-900 pb-1 flex justify-between items-center shrink-0">
       <div className="flex-1">
-        <h1 className="text-xl font-headline font-black text-slate-900 leading-none uppercase tracking-tight">Reporte de Cumplimiento</h1>
+        <h1 className="text-xl font-headline font-black text-slate-900 leading-none uppercase tracking-tight"><LocalizedText text={"Reporte de Cumplimiento"} /></h1>
         <p className="text-primary font-black text-[10px] uppercase tracking-widest mt-0.5">{subtitle}</p>
       </div>
       <div className="flex-1 flex justify-center">
-        {glupLogo && <Image src={glupLogo.imageUrl} alt="Logo" width={110} height={40} className="object-contain" />}
+        {glupLogo && <Image src={glupLogo.imageUrl} alt={translate("Logo")} width={110} height={40} className="object-contain" />}
       </div>
       <div className="flex-1 text-right">
-        <p className="text-[7px] font-black text-slate-400 uppercase tracking-[0.2em] mb-0.5">Confidencial - Planta</p>
+        <p className="text-[7px] font-black text-slate-400 uppercase tracking-[0.2em] mb-0.5"><LocalizedText text={"Confidencial - Planta"} /></p>
         <p className="text-xl font-black text-slate-900 uppercase leading-none">{lineLabel || 'VISTA GENERAL'}</p>
       </div>
     </div>
@@ -86,11 +88,11 @@ export function ComplianceReport({ tasks, realProduction, realProductionAuto, we
   const renderFooter = (pageInfo: string) => (
     <div className="mt-2 flex justify-between items-end border-t border-slate-200 pt-1 text-[7px] font-black text-slate-400 uppercase tracking-widest shrink-0">
       <div className="space-y-0.5">
-        <p>SISTEMA DE GESTIÓN DE PLANTA - {pageInfo}</p>
-        <p>EMITIDO: {format(new Date(), 'dd/MM/yyyy HH:mm', { locale: es })}</p>
+        <p><LocalizedText text={"SISTEMA DE GESTIÓN DE PLANTA -"} /> {pageInfo}</p>
+        <p><LocalizedText text={"EMITIDO:"} /> {format(new Date(), 'dd/MM/yyyy HH:mm', { locale: dateLocale })}</p>
       </div>
       <div className="text-right">
-        <p>MULTINACIONAL DE SABORES</p>
+        <p><LocalizedText text={"MULTINACIONAL DE SABORES"} /></p>
       </div>
     </div>
   );
@@ -102,23 +104,23 @@ export function ComplianceReport({ tasks, realProduction, realProductionAuto, we
         {renderHeader(finalSubtitle)}
 
         <div className="flex-1 flex flex-col items-center justify-start pt-8">
-          <h2 className="text-xs font-black text-slate-900 mb-2 uppercase tracking-widest border-b border-slate-200 pb-0.5">Cumplimiento de Líneas</h2>
+          <h2 className="text-xs font-black text-slate-900 mb-2 uppercase tracking-widest border-b border-slate-200 pb-0.5"><LocalizedText text={"Cumplimiento de Líneas"} /></h2>
           <div className="w-full max-w-2xl border border-slate-900 overflow-hidden rounded-sm shadow-sm">
             <table className="w-full border-collapse text-[9.5pt]">
               <thead>
                 <tr className="bg-[#4a7ebb] text-white font-black uppercase h-9">
-                  <th className="px-4 py-0 border border-slate-900 text-left">LÍNEAS</th>
-                  <th className="px-4 py-0 border border-slate-900 text-right">PLANIFICADO</th>
-                       <th className="px-4 py-0 border border-slate-900 text-right">PRODUCCIÓN</th>
-                       <th className="px-4 py-0 border border-slate-900 text-right">FALTANTE</th>
-                       <th className="px-4 py-0 border border-slate-900 text-right">CUMPLIMIENTO</th>
+                  <th className="px-4 py-0 border border-slate-900 text-left"><LocalizedText text={"LÍNEAS"} /></th>
+                  <th className="px-4 py-0 border border-slate-900 text-right"><LocalizedText text={"PLANIFICADO"} /></th>
+                       <th className="px-4 py-0 border border-slate-900 text-right"><LocalizedText text={"PRODUCCIÓN"} /></th>
+                       <th className="px-4 py-0 border border-slate-900 text-right"><LocalizedText text={"FALTANTE"} /></th>
+                       <th className="px-4 py-0 border border-slate-900 text-right"><LocalizedText text={"CUMPLIMIENTO"} /></th>
                 </tr>
               </thead>
                <tbody className="bg-[#dce6f1]">
                  {summaryData.map((data, idx) => (
                    <tr key={idx} className="font-bold text-slate-900 h-9 border-b border-slate-900/10 last:border-b-0">
                      <td className="px-4 py-0 border-r border-slate-900 font-black">
-                       Línea {data.lineId}
+                       <LocalizedText text={"Línea"} /> {data.lineId}
                      </td>
                      <td className="px-4 py-0 border-r border-slate-900 text-right tabular-nums">
                        {data.planned > 0 ? Math.round(data.planned).toLocaleString('es-ES') : '—'}
@@ -138,7 +140,7 @@ export function ComplianceReport({ tasks, realProduction, realProductionAuto, we
                    </tr>
                  ))}
                  <tr className="font-black text-slate-900 h-9 bg-[#b8cce4]">
-                   <td className="px-4 py-0 border-r border-slate-900 uppercase">TOTAL PLANTA</td>
+                   <td className="px-4 py-0 border-r border-slate-900 uppercase"><LocalizedText text={"TOTAL PLANTA"} /></td>
                    <td className="px-4 py-0 border-r border-slate-900 text-right tabular-nums">
                      {Math.round(summaryData.reduce((a, b) => a + b.planned, 0)).toLocaleString('es-ES')}
                    </td>
@@ -181,17 +183,17 @@ export function ComplianceReport({ tasks, realProduction, realProductionAuto, we
             {renderHeader('Planificado vs Producción Real', `LÍNEA ${lineId}`)}
 
             <div className="flex-1 flex flex-col items-center justify-start pt-8">
-              <h2 className="text-xs font-black text-slate-900 mb-2 uppercase tracking-widest border-b border-slate-200 pb-0.5">Detalle Diario de Operación</h2>
+              <h2 className="text-xs font-black text-slate-900 mb-2 uppercase tracking-widest border-b border-slate-200 pb-0.5"><LocalizedText text={"Detalle Diario de Operación"} /></h2>
               <div className="w-full max-w-3xl border border-slate-900 overflow-hidden rounded-sm shadow-sm">
                 <table className="w-full border-collapse text-[9pt]">
                   <thead>
                     <tr className="bg-[#4a7ebb] text-white font-black uppercase h-9">
-                      <th className="px-4 py-0 border border-slate-900 text-left">FECHA</th>
-                      <th className="px-4 py-0 border border-slate-900 text-left">DÍAS</th>
-                      <th className="px-4 py-0 border border-slate-900 text-right">PLANIFICADO</th>
-                   <th className="px-4 py-0 border border-slate-900 text-right">PRODUCCIÓN</th>
-                   <th className="px-4 py-0 border border-slate-900 text-right">FALTANTE</th>
-                   <th className="px-4 py-0 border border-slate-900 text-right">CUMPLIMIENTO</th>
+                      <th className="px-4 py-0 border border-slate-900 text-left"><LocalizedText text={"FECHA"} /></th>
+                      <th className="px-4 py-0 border border-slate-900 text-left"><LocalizedText text={"DÍAS"} /></th>
+                      <th className="px-4 py-0 border border-slate-900 text-right"><LocalizedText text={"PLANIFICADO"} /></th>
+                   <th className="px-4 py-0 border border-slate-900 text-right"><LocalizedText text={"PRODUCCIÓN"} /></th>
+                   <th className="px-4 py-0 border border-slate-900 text-right"><LocalizedText text={"FALTANTE"} /></th>
+                   <th className="px-4 py-0 border border-slate-900 text-right"><LocalizedText text={"CUMPLIMIENTO"} /></th>
                     </tr>
                   </thead>
                   <tbody className="bg-[#dce6f1]">
@@ -201,7 +203,7 @@ export function ComplianceReport({ tasks, realProduction, realProductionAuto, we
                           {format(stat.day, 'dd/MM/yyyy')}
                         </td>
                         <td className="px-4 py-0 border-r border-slate-900 uppercase text-[8pt]">
-                          {format(stat.day, 'EEEE', { locale: es })}
+                          {format(stat.day, 'EEEE', { locale: dateLocale })}
                         </td>
                         <td className="px-4 py-0 border-r border-slate-900 text-right tabular-nums bg-white/10">
                           {stat.planned > 0 ? Math.round(stat.planned).toLocaleString('es-ES') : '—'}
@@ -223,7 +225,7 @@ export function ComplianceReport({ tasks, realProduction, realProductionAuto, we
                   </tbody>
                    <tfoot className="bg-[#b8cce4] font-black text-slate-900 border-t border-slate-900">
                      <tr className="h-9">
-                       <td colSpan={2} className="px-4 py-0 border-r border-slate-900 uppercase">TOTAL SEMANA</td>
+                       <td colSpan={2} className="px-4 py-0 border-r border-slate-900 uppercase"><LocalizedText text={"TOTAL SEMANA"} /></td>
                        <td className="px-4 py-0 border-r border-slate-900 text-right tabular-nums">
                          {Math.round(dailyStats.reduce((a, b) => a + b.planned, 0)).toLocaleString('es-ES')}
                        </td>

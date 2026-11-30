@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from 'react';
+
+import { LocalizedText , useLanguage } from '@/components/LanguageProvider';import { useMemo, useState } from 'react';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { FileDown } from 'lucide-react';
@@ -30,6 +31,7 @@ interface OrdenesReporteResumenMensualProps {
 }
 
 export function OrdenesReporteResumenMensual({ reportMonthDate }: OrdenesReporteResumenMensualProps) {
+  const { dateLocale } = useLanguage();
   const { ordenes, loadError } = useOrdenesSap();
   const seguimiento = useSeguimientoResumenOptimizado();
   const [subsection, setSubsection] = useState<ResumenMensualSubsection>('resumen-por-sabor');
@@ -262,7 +264,7 @@ export function OrdenesReporteResumenMensual({ reportMonthDate }: OrdenesReporte
       import('jspdf'),
       import('jspdf-autotable'),
     ]);
-    const period = format(new Date(year, month - 1, 1), 'MMMM yyyy', { locale: es }).toUpperCase();
+    const period = format(new Date(year, month - 1, 1), 'MMMM yyyy', { locale: dateLocale }).toUpperCase();
     let title: string;
     let filename: string;
     let head: string[][];
@@ -401,7 +403,7 @@ export function OrdenesReporteResumenMensual({ reportMonthDate }: OrdenesReporte
         </div>
         <div className="flex items-center justify-end gap-2">
           <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">
-            {format(new Date(year, month - 1, 1), 'MMMM yyyy', { locale: es }).toUpperCase()}
+            {format(new Date(year, month - 1, 1), 'MMMM yyyy', { locale: dateLocale }).toUpperCase()}
           </span>
           <Button
             size="sm"
@@ -409,7 +411,7 @@ export function OrdenesReporteResumenMensual({ reportMonthDate }: OrdenesReporte
             className="h-8 flex-shrink-0 gap-1.5 rounded-full bg-blue-600 pl-3 pr-4 text-[9px] font-black uppercase tracking-widest text-white shadow-sm hover:bg-blue-700"
           >
             <FileDown className="h-3 w-3" />
-            Exportar PDF
+            <LocalizedText text={"Exportar PDF"} />
           </Button>
         </div>
       </div>
@@ -451,7 +453,7 @@ export function OrdenesReporteResumenMensual({ reportMonthDate }: OrdenesReporte
               </table>
             </div>
             <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-4">
-              <h3 className="mb-2 text-[10px] font-black uppercase tracking-widest text-slate-500">Tendencia de pérdida por sabor</h3>
+              <h3 className="mb-2 text-[10px] font-black uppercase tracking-widest text-slate-500"><LocalizedText text={"Tendencia de pérdida por sabor"} /></h3>
               {flavorPareto.length > 0 ? (
                 <div style={{ height: 320 }}>
                   <ResponsiveContainer width="100%" height="100%">
@@ -466,7 +468,7 @@ export function OrdenesReporteResumenMensual({ reportMonthDate }: OrdenesReporte
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
-              ) : <p className="py-8 text-center text-[10px] text-slate-500">No hay datos suficientes para mostrar la gráfica</p>}
+              ) : <p className="py-8 text-center text-[10px] text-slate-500"><LocalizedText text={"No hay datos suficientes para mostrar la gráfica"} /></p>}
             </div>
           </>
         )}
@@ -485,7 +487,7 @@ export function OrdenesReporteResumenMensual({ reportMonthDate }: OrdenesReporte
                 <tbody>
                   {byLine.items.map((item) => (
                     <tr key={item.linea} className="even:bg-slate-50/60">
-                      <td className="whitespace-nowrap border-b border-r border-slate-100 px-2 py-1 text-[10px] font-bold text-slate-700">L{item.linea}</td>
+                      <td className="whitespace-nowrap border-b border-r border-slate-100 px-2 py-1 text-[10px] font-bold text-slate-700"><LocalizedText text={"L"} />{item.linea}</td>
                       <td className="border-b border-r border-slate-100 px-2 py-1 text-[10px] font-bold text-slate-700">{formatNumber(item.requerido)}</td>
                       <td className="border-b border-r border-slate-100 px-2 py-1 text-[10px] font-bold text-slate-700">{formatNumber(item.real)}</td>
                       <td className="border-b border-r border-slate-100 px-2 py-1 text-[10px] font-bold text-slate-700">{formatNumber(item.diff)}</td>
@@ -503,7 +505,7 @@ export function OrdenesReporteResumenMensual({ reportMonthDate }: OrdenesReporte
               </table>
             </div>
             <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-4">
-              <h3 className="mb-2 text-[10px] font-black uppercase tracking-widest text-slate-500">Tendencia de pérdida por línea</h3>
+              <h3 className="mb-2 text-[10px] font-black uppercase tracking-widest text-slate-500"><LocalizedText text={"Tendencia de pérdida por línea"} /></h3>
               {linePareto.length > 0 ? (
                 <div style={{ height: 320 }}>
                   <ResponsiveContainer width="100%" height="100%">
@@ -518,7 +520,7 @@ export function OrdenesReporteResumenMensual({ reportMonthDate }: OrdenesReporte
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
-              ) : <p className="py-8 text-center text-[10px] text-slate-500">No hay datos suficientes para mostrar la gráfica</p>}
+              ) : <p className="py-8 text-center text-[10px] text-slate-500"><LocalizedText text={"No hay datos suficientes para mostrar la gráfica"} /></p>}
             </div>
           </>
         )}
@@ -526,7 +528,7 @@ export function OrdenesReporteResumenMensual({ reportMonthDate }: OrdenesReporte
         {subsection === 'sabor-por-linea' && (
           <>
             <div className="mb-4 flex flex-wrap items-center gap-2">
-              <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">Filtrar por línea:</span>
+              <span className="text-[10px] font-black uppercase tracking-widest text-slate-500"><LocalizedText text={"Filtrar por línea:"} /></span>
               <div className="inline-flex flex-wrap items-center gap-1 rounded-full border border-slate-200 bg-slate-100/50 p-1">
                 {[1, 2, 3, 4, 5, 6, 7].map((line) => (
                   <button
@@ -536,7 +538,7 @@ export function OrdenesReporteResumenMensual({ reportMonthDate }: OrdenesReporte
                     onClick={() => setSelectedLine(line)}
                     className={`rounded-full px-4 py-2 text-[10px] font-bold uppercase tracking-widest transition-none ${selectedLine === line ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                   >
-                    Línea {line}
+                    <LocalizedText text={"Línea"} /> {line}
                   </button>
                 ))}
               </div>
@@ -554,7 +556,7 @@ export function OrdenesReporteResumenMensual({ reportMonthDate }: OrdenesReporte
                   {byFlavorLine.items.length === 0 ? (
                     <tr>
                       <td colSpan={5} className="px-3 py-10 text-[10px] font-bold uppercase tracking-widest text-slate-400">
-                        Sin registros para la línea {selectedLine} en este mes
+                        <LocalizedText text={"Sin registros para la línea"} /> {selectedLine} <LocalizedText text={"en este mes"} />
                       </td>
                     </tr>
                   ) : (
@@ -581,7 +583,7 @@ export function OrdenesReporteResumenMensual({ reportMonthDate }: OrdenesReporte
               </table>
             </div>
             <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-4">
-              <h3 className="mb-2 text-[10px] font-black uppercase tracking-widest text-slate-500">Tendencia de pérdida por sabor - Línea {selectedLine}</h3>
+              <h3 className="mb-2 text-[10px] font-black uppercase tracking-widest text-slate-500"><LocalizedText text={"Tendencia de pérdida por sabor - Línea"} /> {selectedLine}</h3>
               {flavorLinePareto.length > 0 ? (
                 <div style={{ height: 320 }}>
                   <ResponsiveContainer width="100%" height="100%">
@@ -596,7 +598,7 @@ export function OrdenesReporteResumenMensual({ reportMonthDate }: OrdenesReporte
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
-              ) : <p className="py-8 text-center text-[10px] text-slate-500">No hay datos suficientes para mostrar la gráfica</p>}
+              ) : <p className="py-8 text-center text-[10px] text-slate-500"><LocalizedText text={"No hay datos suficientes para mostrar la gráfica"} /></p>}
             </div>
           </>
         )}
@@ -614,7 +616,7 @@ export function OrdenesReporteResumenMensual({ reportMonthDate }: OrdenesReporte
                 </thead>
                 <tbody>
                   {sugarPerformance.items.length === 0 ? (
-                    <tr><td colSpan={5} className="px-3 py-10 text-[10px] font-bold uppercase tracking-widest text-slate-400">Sin registros para este mes</td></tr>
+                    <tr><td colSpan={5} className="px-3 py-10 text-[10px] font-bold uppercase tracking-widest text-slate-400"><LocalizedText text={"Sin registros para este mes"} /></td></tr>
                   ) : sugarPerformance.items.map((item) => (
                     <tr key={item.sabor} className="even:bg-slate-50/60">
                       <td className="whitespace-nowrap border-b border-r border-slate-100 px-2 py-1 text-[10px] font-bold text-slate-700">{item.sabor}</td>
@@ -628,7 +630,7 @@ export function OrdenesReporteResumenMensual({ reportMonthDate }: OrdenesReporte
                 {sugarPerformance.items.length > 0 && (
                   <tfoot>
                     <tr className="bg-slate-100">
-                      <td className="border-r border-t-2 border-slate-200 px-2 py-1.5 text-center text-[10px] font-black text-slate-700">TOTAL</td>
+                      <td className="border-r border-t-2 border-slate-200 px-2 py-1.5 text-center text-[10px] font-black text-slate-700"><LocalizedText text={"TOTAL"} /></td>
                       <td className="border-r border-t-2 border-slate-200 px-2 py-1.5 text-[10px] font-black text-slate-700">{formatNumber(sugarPerformance.total.requerido)}</td>
                       <td className="border-r border-t-2 border-slate-200 px-2 py-1.5 text-[10px] font-black text-slate-700">{formatNumber(sugarPerformance.total.real)}</td>
                       <td className="border-r border-t-2 border-slate-200 px-2 py-1.5 text-[10px] font-black text-slate-700">{formatNumber(sugarPerformance.total.diferencia)}</td>
@@ -639,7 +641,7 @@ export function OrdenesReporteResumenMensual({ reportMonthDate }: OrdenesReporte
               </table>
             </div>
             <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-4">
-              <h3 className="mb-2 text-[10px] font-black uppercase tracking-widest text-slate-500">Azúcar por diferencia de jarabe terminado por sabor</h3>
+              <h3 className="mb-2 text-[10px] font-black uppercase tracking-widest text-slate-500"><LocalizedText text={"Azúcar por diferencia de jarabe terminado por sabor"} /></h3>
               {sugarPareto.length > 0 ? (
                 <div style={{ height: 320 }}>
                   <ResponsiveContainer width="100%" height="100%">
@@ -654,7 +656,7 @@ export function OrdenesReporteResumenMensual({ reportMonthDate }: OrdenesReporte
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
-              ) : <p className="py-8 text-center text-[10px] text-slate-500">No hay datos con factores de azúcar para mostrar la gráfica</p>}
+              ) : <p className="py-8 text-center text-[10px] text-slate-500"><LocalizedText text={"No hay datos con factores de azúcar para mostrar la gráfica"} /></p>}
             </div>
           </>
         )}

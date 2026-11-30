@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+
+import { LocalizedText , useLanguage } from '@/components/LanguageProvider';import React, { useState, useMemo } from 'react';
 import { Card } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Input } from '@/components/ui/input';
@@ -103,6 +104,7 @@ export function RawMaterialModule({
   onPrintReport,
   onPrintDailyReport
 }: RawMaterialModuleProps) {
+  const { dateLocale, translate } = useLanguage();
   const [workingDate, setWorkingDate] = useState<Date>(new Date());
   const weekDays = useMemo(() => getWeekDays(weekStartDate), [weekStartDate]);
   const dateKeys = useMemo(() => weekDays.map(d => format(d, 'yyyy-MM-dd')), [weekDays]);
@@ -217,9 +219,9 @@ export function RawMaterialModule({
       <Table>
         <TableHeader>
           <TableRow className="bg-[#4a7ebb] hover:bg-[#4a7ebb] border-none h-10">
-            <TableHead className="text-white font-black text-[10px] uppercase pl-6">Código SAP</TableHead>
-            <TableHead className="text-white font-black text-[10px] uppercase">Descripción</TableHead>
-            <TableHead className="text-white font-black text-[10px] uppercase text-right pr-6">Cantidad ({type === 'initial' ? 'Inicial' : 'Final'})</TableHead>
+            <TableHead className="text-white font-black text-[10px] uppercase pl-6"><LocalizedText text={"Código SAP"} /></TableHead>
+            <TableHead className="text-white font-black text-[10px] uppercase"><LocalizedText text={"Descripción"} /></TableHead>
+            <TableHead className="text-white font-black text-[10px] uppercase text-right pr-6"><LocalizedText text={"Cantidad ("} />{type === 'initial' ? 'Inicial' : 'Final'})</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -234,7 +236,7 @@ export function RawMaterialModule({
                     value={rawMaterialStock[mat.code]?.[type] || ''}
                     onChange={(e) => onUpdateStock(mat.code, type, parseFloat(e.target.value) || 0)}
                     className="w-32 h-9 text-right font-black text-sm rounded-xl border-slate-100 bg-slate-50 focus:bg-white"
-                    placeholder="0.00"
+                    placeholder={translate("0.00")}
                   />
                   <span className="text-[9px] font-black text-slate-400 uppercase w-6">{(mat as any).unit || 'KG'}</span>
                 </div>
@@ -251,8 +253,8 @@ export function RawMaterialModule({
       <Table>
         <TableHeader>
           <TableRow className={cn("border-none h-10", type === 'initial' ? "bg-indigo-600 hover:bg-indigo-600" : "bg-purple-600 hover:bg-purple-600")}>
-            <TableHead className="text-white font-black text-[10px] uppercase pl-6">Sabor / Producto</TableHead>
-            <TableHead className="text-white font-black text-[10px] uppercase text-right pr-6">UBB {type === 'initial' ? 'Inicial' : 'Final'} en Tanques</TableHead>
+            <TableHead className="text-white font-black text-[10px] uppercase pl-6"><LocalizedText text={"Sabor / Producto"} /></TableHead>
+            <TableHead className="text-white font-black text-[10px] uppercase text-right pr-6"><LocalizedText text={"UBB"} /> {type === 'initial' ? 'Inicial' : 'Final'} <LocalizedText text={"en Tanques"} /></TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -271,9 +273,9 @@ export function RawMaterialModule({
                       else onUpdateFinalUBB(flavor, val);
                     }}
                     className={cn("w-32 h-9 text-right font-black text-sm rounded-xl border-slate-100 focus:bg-white", type === 'initial' ? "bg-indigo-50/30" : "bg-purple-50/30")}
-                    placeholder="0.00"
+                    placeholder={translate("0.00")}
                   />
-                  <span className={cn("text-[9px] font-black uppercase w-8", type === 'initial' ? "text-indigo-400" : "text-purple-400")}>UBB</span>
+                  <span className={cn("text-[9px] font-black uppercase w-8", type === 'initial' ? "text-indigo-400" : "text-purple-400")}><LocalizedText text={"UBB"} /></span>
                 </div>
               </TableCell>
             </TableRow>
@@ -287,19 +289,19 @@ export function RawMaterialModule({
     <Card className="border-slate-200 rounded-3xl overflow-hidden bg-white shadow-sm overflow-x-auto">
       <div className="bg-slate-50 p-4 border-b">
          <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2">
-           <Truck className="h-4 w-4 text-primary" /> Esta tabla se llena automáticamente desde la sección Diario
+           <Truck className="h-4 w-4 text-primary" /> <LocalizedText text={"Esta tabla se llena automáticamente desde la sección Diario"} />
          </p>
       </div>
       <Table>
         <TableHeader>
           <TableRow className="bg-[#4a7ebb] hover:bg-[#4a7ebb] border-none h-10">
-            <TableHead className="text-white font-black text-[10px] uppercase pl-6 min-w-[200px]">Material</TableHead>
+            <TableHead className="text-white font-black text-[10px] uppercase pl-6 min-w-[200px]"><LocalizedText text={"Material"} /></TableHead>
             {weekDays.map((day, i) => (
               <TableHead key={i} className="text-white font-black text-[10px] uppercase text-center min-w-[100px]">
                 {DAYS_NAMES[i]} <br/> <span className="opacity-70 text-[8px]">{format(day, 'dd/MM')}</span>
               </TableHead>
             ))}
-            <TableHead className="text-white font-black text-[10px] uppercase text-center pr-6">Total</TableHead>
+            <TableHead className="text-white font-black text-[10px] uppercase text-center pr-6"><LocalizedText text={"Total"} /></TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -321,7 +323,7 @@ export function RawMaterialModule({
                       value={rawMaterialStock[mat.code]?.receptions?.[key] || ''}
                       onChange={(e) => onUpdateReception(mat.code, key, parseFloat(e.target.value) || 0)}
                       className="w-full h-8 text-center font-bold text-[10px] rounded-lg border-transparent bg-slate-50 focus:border-primary/20 focus:bg-white"
-                      placeholder="0"
+                      placeholder={translate("0")}
                     />
                   </TableCell>
                 ))}
@@ -340,19 +342,19 @@ export function RawMaterialModule({
     <Card className="border-slate-200 rounded-3xl overflow-hidden bg-white shadow-sm overflow-x-auto">
       <div className="bg-emerald-50 p-4 border-b">
          <p className="text-[10px] font-black text-emerald-700 uppercase tracking-widest flex items-center gap-2">
-           <Zap className="h-4 w-4 text-emerald-500" /> Registro Automatizado: Refleja el consumo diario calculado en la sección Diario.
+           <Zap className="h-4 w-4 text-emerald-500" /> <LocalizedText text={"Registro Automatizado: Refleja el consumo diario calculado en la sección Diario."} />
          </p>
       </div>
       <Table>
         <TableHeader>
           <TableRow className="bg-[#10b981] hover:bg-[#10b981] border-none h-10">
-            <TableHead className="text-white font-black text-[10px] uppercase pl-6 min-w-[200px]">Producto (Sabor)</TableHead>
+            <TableHead className="text-white font-black text-[10px] uppercase pl-6 min-w-[200px]"><LocalizedText text={"Producto (Sabor)"} /></TableHead>
             {weekDays.map((day, i) => (
               <TableHead key={i} className="text-white font-black text-[10px] uppercase text-center min-w-[100px]">
                 {DAYS_NAMES[i]} <br/> <span className="opacity-70 text-[8px]">{format(day, 'dd/MM')}</span>
               </TableHead>
             ))}
-            <TableHead className="text-white font-black text-[10px] uppercase text-center pr-6">Total UBB</TableHead>
+            <TableHead className="text-white font-black text-[10px] uppercase text-center pr-6"><LocalizedText text={"Total UBB"} /></TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -393,12 +395,12 @@ export function RawMaterialModule({
             <Box className="h-6 w-6 text-white" />
           </div>
           <div>
-            <h2 className="text-2xl font-headline font-black text-slate-900 uppercase">Control de Materia Prima</h2>
-            <p className="text-sm text-slate-500 font-bold uppercase tracking-widest mt-0.5">Gestión de Inventarios y Consumos</p>
+            <h2 className="text-2xl font-headline font-black text-slate-900 uppercase"><LocalizedText text={"Control de Materia Prima"} /></h2>
+            <p className="text-sm text-slate-500 font-bold uppercase tracking-widest mt-0.5"><LocalizedText text={"Gestión de Inventarios y Consumos"} /></p>
           </div>
         </div>
         <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 px-4 py-1.5 font-black uppercase text-[10px]">
-          Semana {format(weekStartDate, 'I')} - {format(weekStartDate, "dd 'de' MMM", { locale: es })}
+          <LocalizedText text={"Semana"} /> {format(weekStartDate, 'I')} - {format(weekStartDate, "dd 'de' MMM", { locale: dateLocale })}
         </Badge>
       </div>
 
@@ -406,10 +408,10 @@ export function RawMaterialModule({
         <div className="flex items-center bg-slate-100/50 p-1 rounded-full h-11 border border-slate-200 w-fit mb-6 no-print">
           <TabsList className="bg-transparent h-auto p-0">
             <TabsTrigger value="daily-main" className={tabsTriggerClass}>
-              <ListTodo className="h-3.5 w-3.5" /> Diario
+              <ListTodo className="h-3.5 w-3.5" /> <LocalizedText text={"Diario"} />
             </TabsTrigger>
             <TabsTrigger value="weekly-main" className={tabsTriggerClass}>
-              <CalendarDays className="h-3.5 w-3.5" /> Semanal
+              <CalendarDays className="h-3.5 w-3.5" /> <LocalizedText text={"Semanal"} />
             </TabsTrigger>
           </TabsList>
         </div>
@@ -420,24 +422,24 @@ export function RawMaterialModule({
               <div className="flex items-center bg-slate-100/50 p-1 rounded-full h-11 border border-slate-200 w-fit no-print">
                 <TabsList className="bg-transparent h-auto p-0">
                   <TabsTrigger value="daily-inventory" className={tabsTriggerClass}>
-                    <Warehouse className="h-3.5 w-3.5" /> Inventario
+                    <Warehouse className="h-3.5 w-3.5" /> <LocalizedText text={"Inventario"} />
                   </TabsTrigger>
                   <TabsTrigger value="daily-ubb" className={tabsTriggerClass}>
-                    <Beaker className="h-3.5 w-3.5" /> Consumo de UBB
+                    <Beaker className="h-3.5 w-3.5" /> <LocalizedText text={"Consumo de UBB"} />
                   </TabsTrigger>
                   <TabsTrigger value="daily-summary" className={tabsTriggerClass}>
-                    <BarChart3 className="h-3.5 w-3.5" /> Resumen
+                    <BarChart3 className="h-3.5 w-3.5" /> <LocalizedText text={"Resumen"} />
                   </TabsTrigger>
                 </TabsList>
               </div>
 
               <div className="flex items-center gap-3 bg-white p-2 rounded-2xl border border-slate-200 shadow-sm">
-                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-2">Día de Trabajo:</span>
+                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-2"><LocalizedText text={"Día de Trabajo:"} /></span>
                 <Popover>
                   <PopoverTrigger asChild>
                     <Button variant="outline" className="pointer-events-auto h-10 justify-start text-left font-bold bg-slate-50 border-slate-100 shadow-none hover:bg-slate-100 transition-none rounded-xl px-4 active:scale-95">
                       <CalendarIcon className="mr-2 h-4 w-4 text-primary" />
-                      {format(workingDate, "EEEE dd 'de' MMMM", { locale: es })}
+                      {format(workingDate, "EEEE dd 'de' MMMM", { locale: dateLocale })}
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent className="w-auto p-0" align="end">
@@ -445,7 +447,7 @@ export function RawMaterialModule({
                       mode="single" 
                       selected={workingDate} 
                       onSelect={(date) => date && setWorkingDate(date)} 
-                      locale={es} 
+                      locale={dateLocale} 
                     />
                   </PopoverContent>
                 </Popover>
@@ -459,10 +461,10 @@ export function RawMaterialModule({
                      <div className="bg-white/10 p-2 rounded-xl">
                        <Warehouse className="h-5 w-5 text-white" />
                      </div>
-                     <h3 className="text-white font-black uppercase text-sm tracking-widest">Inventario Diario - {format(workingDate, "dd/MM/yyyy")}</h3>
+                     <h3 className="text-white font-black uppercase text-sm tracking-widest"><LocalizedText text={"Inventario Diario -"} /> {format(workingDate, "dd/MM/yyyy")}</h3>
                    </div>
                    <Badge className="bg-white/10 text-white border-none uppercase text-[9px] font-black px-4 py-1.5 rounded-full">
-                     Cálculo Automático
+                     <LocalizedText text={"Cálculo Automático"} />
                    </Badge>
                 </div>
                 
@@ -470,12 +472,12 @@ export function RawMaterialModule({
                   <Table>
                     <TableHeader>
                       <TableRow className="bg-slate-50 hover:bg-slate-50 border-b border-slate-200 h-10">
-                        <TableHead className="pl-8 text-[10px] font-black text-slate-400 uppercase min-w-[220px]">Componente / Material</TableHead>
-                        <TableHead className="text-right text-[10px] font-black text-slate-500 uppercase w-[120px]">Inv. Inicial</TableHead>
-                        <TableHead className="text-right text-[10px] font-black text-indigo-600 uppercase w-[120px]">Recepción</TableHead>
-                        <TableHead className="text-right text-[10px] font-black text-primary uppercase bg-primary/5 w-[140px]">Disponible</TableHead>
-                        <TableHead className="text-right text-[10px] font-black text-slate-500 uppercase w-[120px]">Inv. Final</TableHead>
-                        <TableHead className="text-right text-[10px] font-black text-emerald-600 uppercase bg-emerald-50/30 w-[140px] pr-8">Consumo Físico</TableHead>
+                        <TableHead className="pl-8 text-[10px] font-black text-slate-400 uppercase min-w-[220px]"><LocalizedText text={"Componente / Material"} /></TableHead>
+                        <TableHead className="text-right text-[10px] font-black text-slate-500 uppercase w-[120px]"><LocalizedText text={"Inv. Inicial"} /></TableHead>
+                        <TableHead className="text-right text-[10px] font-black text-indigo-600 uppercase w-[120px]"><LocalizedText text={"Recepción"} /></TableHead>
+                        <TableHead className="text-right text-[10px] font-black text-primary uppercase bg-primary/5 w-[140px]"><LocalizedText text={"Disponible"} /></TableHead>
+                        <TableHead className="text-right text-[10px] font-black text-slate-500 uppercase w-[120px]"><LocalizedText text={"Inv. Final"} /></TableHead>
+                        <TableHead className="text-right text-[10px] font-black text-emerald-600 uppercase bg-emerald-50/30 w-[140px] pr-8"><LocalizedText text={"Consumo Físico"} /></TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -512,7 +514,7 @@ export function RawMaterialModule({
                                     value={initial || ''}
                                     onChange={(e) => onUpdateDailyInitial(mat.code, currentWorkingDateKey, parseFloat(e.target.value) || 0)}
                                     className="h-9 text-right font-black text-xs border-none bg-slate-50/50 focus:bg-white rounded-xl"
-                                    placeholder="0.00"
+                                    placeholder={translate("0.00")}
                                   />
                                 </TableCell>
                                 <TableCell className="p-1">
@@ -521,7 +523,7 @@ export function RawMaterialModule({
                                     value={reception || ''}
                                     onChange={(e) => onUpdateReception(mat.code, currentWorkingDateKey, parseFloat(e.target.value) || 0)}
                                     className="h-9 text-right font-black text-xs border-none bg-indigo-50/30 focus:bg-white rounded-xl text-indigo-700"
-                                    placeholder="0.00"
+                                    placeholder={translate("0.00")}
                                   />
                                 </TableCell>
                                 <TableCell className="text-right font-black text-primary tabular-nums text-sm bg-primary/5">
@@ -533,7 +535,7 @@ export function RawMaterialModule({
                                     value={final || ''}
                                     onChange={(e) => onUpdateDailyFinal(mat.code, currentWorkingDateKey, parseFloat(e.target.value) || 0)}
                                     className="h-9 text-right font-black text-xs border-none bg-slate-50/50 focus:bg-white rounded-xl"
-                                    placeholder="0.00"
+                                    placeholder={translate("0.00")}
                                   />
                                 </TableCell>
                                 <TableCell className="text-right pr-8 font-black text-emerald-600 tabular-nums text-[15px] bg-emerald-50/20">
@@ -557,10 +559,10 @@ export function RawMaterialModule({
                      <div className="bg-white/10 p-2 rounded-xl">
                        <Beaker className="h-5 w-5 text-white" />
                      </div>
-                     <h3 className="text-white font-black uppercase text-sm tracking-widest">Control de UBB Diario - {format(workingDate, "dd/MM/yyyy")}</h3>
+                     <h3 className="text-white font-black uppercase text-sm tracking-widest"><LocalizedText text={"Control de UBB Diario -"} /> {format(workingDate, "dd/MM/yyyy")}</h3>
                    </div>
                    <Badge className="bg-indigo-500/20 text-indigo-200 border-none uppercase text-[9px] font-black px-4 py-1.5 rounded-full">
-                     Balance de Tanques
+                     <LocalizedText text={"Balance de Tanques"} />
                    </Badge>
                 </div>
                 
@@ -568,12 +570,12 @@ export function RawMaterialModule({
                   <Table>
                     <TableHeader>
                       <TableRow className="bg-slate-50 hover:bg-slate-50 border-b border-slate-200 h-10">
-                        <TableHead className="pl-8 text-[10px] font-black text-slate-400 uppercase min-w-[220px]">Sabor / Producto</TableHead>
-                        <TableHead className="text-right text-[10px] font-black text-slate-500 uppercase w-[120px]">UBB Inicial</TableHead>
-                        <TableHead className="text-right text-[10px] font-black text-indigo-600 uppercase w-[120px]">Preparado</TableHead>
-                        <TableHead className="text-right text-[10px] font-black text-primary uppercase bg-primary/5 w-[140px]">Disponible</TableHead>
-                        <TableHead className="text-right text-[10px] font-black text-slate-500 uppercase w-[120px]">UBB Final</TableHead>
-                        <TableHead className="text-right text-[10px] font-black text-emerald-600 uppercase bg-emerald-50/30 w-[140px] pr-8">Consumo</TableHead>
+                        <TableHead className="pl-8 text-[10px] font-black text-slate-400 uppercase min-w-[220px]"><LocalizedText text={"Sabor / Producto"} /></TableHead>
+                        <TableHead className="text-right text-[10px] font-black text-slate-500 uppercase w-[120px]"><LocalizedText text={"UBB Inicial"} /></TableHead>
+                        <TableHead className="text-right text-[10px] font-black text-indigo-600 uppercase w-[120px]"><LocalizedText text={"Preparado"} /></TableHead>
+                        <TableHead className="text-right text-[10px] font-black text-primary uppercase bg-primary/5 w-[140px]"><LocalizedText text={"Disponible"} /></TableHead>
+                        <TableHead className="text-right text-[10px] font-black text-slate-500 uppercase w-[120px]"><LocalizedText text={"UBB Final"} /></TableHead>
+                        <TableHead className="text-right text-[10px] font-black text-emerald-600 uppercase bg-emerald-50/30 w-[140px] pr-8"><LocalizedText text={"Consumo"} /></TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -597,7 +599,7 @@ export function RawMaterialModule({
                                 value={initial || ''}
                                 onChange={(e) => onUpdateInitialUBBDaily?.(flavor, currentWorkingDateKey, parseFloat(e.target.value) || 0)}
                                 className="h-9 text-right font-black text-xs border-none bg-slate-50/50 focus:bg-white rounded-xl"
-                                placeholder="0.00"
+                                placeholder={translate("0.00")}
                               />
                             </TableCell>
                             <TableCell className="p-1">
@@ -607,7 +609,7 @@ export function RawMaterialModule({
                                 value={prepared || ''}
                                 onChange={(e) => onUpdateManualUBB(flavor, currentWorkingDateKey, parseFloat(e.target.value) || 0)}
                                 className="h-9 text-right font-black text-xs border-none bg-indigo-50/30 focus:bg-white rounded-xl text-indigo-700"
-                                placeholder="0.00"
+                                placeholder={translate("0.00")}
                               />
                             </TableCell>
                             <TableCell className="text-right font-black text-primary tabular-nums text-sm bg-primary/5">
@@ -620,7 +622,7 @@ export function RawMaterialModule({
                                 value={final || ''}
                                 onChange={(e) => onUpdateFinalUBBDaily?.(flavor, currentWorkingDateKey, parseFloat(e.target.value) || 0)}
                                 className="h-9 text-right font-black text-xs border-none bg-slate-50/50 focus:bg-white rounded-xl"
-                                placeholder="0.00"
+                                placeholder={translate("0.00")}
                               />
                             </TableCell>
                             <TableCell className="text-right pr-8 font-black text-emerald-600 tabular-nums text-[15px] bg-emerald-50/20">
@@ -642,7 +644,7 @@ export function RawMaterialModule({
                   variant="outline" 
                   className="pointer-events-auto gap-2 font-black text-[10px] uppercase tracking-widest text-primary border-primary/20 hover:bg-primary/5 h-10 px-6 rounded-xl shadow-sm active:scale-95 transition-none"
                 >
-                  <FileDown className="h-4 w-4" /> Exportar Reporte Diario
+                  <FileDown className="h-4 w-4" /> <LocalizedText text={"Exportar Reporte Diario"} />
                 </Button>
               </div>
 
@@ -650,10 +652,10 @@ export function RawMaterialModule({
                 <div className="bg-[#0c1a3d] p-4 flex items-center justify-between">
                   <div className="flex items-center gap-2 text-white">
                     <TrendingUp className="h-5 w-5" />
-                    <h3 className="font-black text-sm uppercase tracking-widest">Resumen de Balance Diario: Físico vs Teórico</h3>
+                    <h3 className="font-black text-sm uppercase tracking-widest"><LocalizedText text={"Resumen de Balance Diario: Físico vs Teórico"} /></h3>
                   </div>
                   <Badge className="bg-white/10 text-white border-none uppercase text-[9px] font-black px-3 py-1">
-                    {format(workingDate, "dd 'de' MMMM", { locale: es })}
+                    {format(workingDate, "dd 'de' MMMM", { locale: dateLocale })}
                   </Badge>
                 </div>
                 
@@ -661,16 +663,16 @@ export function RawMaterialModule({
                   <Table>
                     <TableHeader>
                       <TableRow className="bg-slate-50 border-b border-slate-100 hover:bg-slate-50">
-                        <TableHead className="text-[10px] font-black text-slate-400 uppercase pl-6 min-w-[180px]">Material</TableHead>
-                        <TableHead className="text-right text-[10px] font-black text-slate-400 uppercase">I. Inicial</TableHead>
-                        <TableHead className="text-right text-[10px] font-black text-indigo-600 uppercase bg-indigo-50/30">I. en Tanques</TableHead>
-                        <TableHead className="text-right text-[10px] font-black text-slate-400 uppercase">Recepciones</TableHead>
-                        <TableHead className="text-right text-[10px] font-black text-slate-400 uppercase">I. Final</TableHead>
-                        <TableHead className="text-right text-[10px] font-black text-purple-600 uppercase bg-purple-50/30">F. en Tanques</TableHead>
-                        <TableHead className="text-right text-[10px] font-black text-emerald-600 uppercase bg-emerald-50/30">Consumo Físico</TableHead>
-                        <TableHead className="text-right text-[10px] font-black text-primary uppercase bg-primary/5">Consumo Teórico</TableHead>
-                        <TableHead className="text-right text-[10px] font-black text-slate-400 uppercase">Diferencia</TableHead>
-                        <TableHead className="text-right text-[10px] font-black text-slate-400 uppercase pr-6">Variación %</TableHead>
+                        <TableHead className="text-[10px] font-black text-slate-400 uppercase pl-6 min-w-[180px]"><LocalizedText text={"Material"} /></TableHead>
+                        <TableHead className="text-right text-[10px] font-black text-slate-400 uppercase"><LocalizedText text={"I. Inicial"} /></TableHead>
+                        <TableHead className="text-right text-[10px] font-black text-indigo-600 uppercase bg-indigo-50/30"><LocalizedText text={"I. en Tanques"} /></TableHead>
+                        <TableHead className="text-right text-[10px] font-black text-slate-400 uppercase"><LocalizedText text={"Recepciones"} /></TableHead>
+                        <TableHead className="text-right text-[10px] font-black text-slate-400 uppercase"><LocalizedText text={"I. Final"} /></TableHead>
+                        <TableHead className="text-right text-[10px] font-black text-purple-600 uppercase bg-purple-50/30"><LocalizedText text={"F. en Tanques"} /></TableHead>
+                        <TableHead className="text-right text-[10px] font-black text-emerald-600 uppercase bg-emerald-50/30"><LocalizedText text={"Consumo Físico"} /></TableHead>
+                        <TableHead className="text-right text-[10px] font-black text-primary uppercase bg-primary/5"><LocalizedText text={"Consumo Teórico"} /></TableHead>
+                        <TableHead className="text-right text-[10px] font-black text-slate-400 uppercase"><LocalizedText text={"Diferencia"} /></TableHead>
+                        <TableHead className="text-right text-[10px] font-black text-slate-400 uppercase pr-6"><LocalizedText text={"Variación %"} /></TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -721,19 +723,19 @@ export function RawMaterialModule({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 no-print">
                 <Card className="p-6 border-slate-200 rounded-3xl bg-slate-50/50 border-dashed border-2">
                   <h4 className="text-xs font-black text-slate-900 uppercase tracking-widest mb-4 flex items-center gap-2">
-                    <ClipboardCheck className="h-4 w-4 text-emerald-600" /> Nota sobre Balance de Cierre
+                    <ClipboardCheck className="h-4 w-4 text-emerald-600" /> <LocalizedText text={"Nota sobre Balance de Cierre"} />
                   </h4>
                   <p className="text-[11px] font-bold text-slate-600 leading-relaxed uppercase">
-                    La columna <span className="text-purple-600 font-black">F. en Tanques</span> representa la materia prima contenida en la bebida preparada que queda en planta al final de la jornada. Este valor se resta de las existencias para determinar el consumo neto del periodo.
+                    <LocalizedText text={"La columna"} /> <span className="text-purple-600 font-black"><LocalizedText text={"F. en Tanques"} /></span> <LocalizedText text={"representa la materia prima contenida en la bebida preparada que queda en planta al final de la jornada. Este valor se resta de las existencias para determinar el consumo neto del periodo."} />
                   </p>
                 </Card>
 
                 <Card className="p-6 border-slate-200 rounded-3xl bg-amber-50/50 border-amber-100 border-2">
                   <h4 className="text-xs font-black text-amber-900 uppercase tracking-widest mb-4 flex items-center gap-2">
-                    <AlertTriangle className="h-4 w-4 text-amber-600" /> Análisis de Variación
+                    <AlertTriangle className="h-4 w-4 text-amber-600" /> <LocalizedText text={"Análisis de Variación"} />
                   </h4>
                   <p className="text-[11px] font-bold text-amber-800 leading-relaxed uppercase">
-                    Variaciones superiores al 10% se resaltan en rojo para indicar posibles mermas, errores en pesaje o fallas en el registro de inventario físico.
+                    <LocalizedText text={"Variaciones superiores al 10% se resaltan en rojo para indicar posibles mermas, errores en pesaje o fallas en el registro de inventario físico."} />
                   </p>
                 </Card>
               </div>
@@ -746,25 +748,25 @@ export function RawMaterialModule({
             <div className="flex items-center bg-slate-100/50 p-1 rounded-full h-11 border border-slate-200 w-fit no-print">
               <TabsList className="bg-transparent h-auto p-0">
                 <TabsTrigger value="initial" className={tabsTriggerClass}>
-                  <Warehouse className="h-3.5 w-3.5" /> Inventario Inicial
+                  <Warehouse className="h-3.5 w-3.5" /> <LocalizedText text={"Inventario Inicial"} />
                 </TabsTrigger>
                 <TabsTrigger value="initial-tanks" className={tabsTriggerClass}>
-                  <Beaker className="h-3.5 w-3.5" /> UBB Inicial
+                  <Beaker className="h-3.5 w-3.5" /> <LocalizedText text={"UBB Inicial"} />
                 </TabsTrigger>
                 <TabsTrigger value="reception" className={tabsTriggerClass}>
-                  <Truck className="h-3.5 w-3.5" /> Recepción
+                  <Truck className="h-3.5 w-3.5" /> <LocalizedText text={"Recepción"} />
                 </TabsTrigger>
                 <TabsTrigger value="final" className={tabsTriggerClass}>
-                  <ClipboardCheck className="h-3.5 w-3.5" /> Inventario Final
+                  <ClipboardCheck className="h-3.5 w-3.5" /> <LocalizedText text={"Inventario Final"} />
                 </TabsTrigger>
                 <TabsTrigger value="final-tanks" className={tabsTriggerClass}>
-                  <Beaker className="h-3.5 w-3.5" /> UBB Final
+                  <Beaker className="h-3.5 w-3.5" /> <LocalizedText text={"UBB Final"} />
                 </TabsTrigger>
                 <TabsTrigger value="daily" className={tabsTriggerClass}>
-                  <FlaskConical className="h-3.5 w-3.5" /> Registro Producción (UBB)
+                  <FlaskConical className="h-3.5 w-3.5" /> <LocalizedText text={"Registro Producción (UBB)"} />
                 </TabsTrigger>
                 <TabsTrigger value="summary" className={tabsTriggerClass}>
-                  <BarChart3 className="h-3.5 w-3.5" /> Resumen Comparativo
+                  <BarChart3 className="h-3.5 w-3.5" /> <LocalizedText text={"Resumen Comparativo"} />
                 </TabsTrigger>
               </TabsList>
             </div>
@@ -800,7 +802,7 @@ export function RawMaterialModule({
                   variant="outline" 
                   className="pointer-events-auto gap-2 font-black text-[10px] uppercase tracking-widest text-primary border-primary/20 hover:bg-primary/5 h-10 px-6 rounded-xl shadow-sm active:scale-95 transition-none"
                 >
-                  <FileDown className="h-4 w-4" /> Exportar Reporte PDF
+                  <FileDown className="h-4 w-4" /> <LocalizedText text={"Exportar Reporte PDF"} />
                 </Button>
               </div>
 
@@ -808,10 +810,10 @@ export function RawMaterialModule({
                 <div className="bg-[#0c1a3d] p-4 flex items-center justify-between">
                   <div className="flex items-center gap-2 text-white">
                     <TrendingUp className="h-5 w-5" />
-                    <h3 className="font-black text-sm uppercase tracking-widest">Balance de Materia Prima: Físico vs Teórico</h3>
+                    <h3 className="font-black text-sm uppercase tracking-widest"><LocalizedText text={"Balance de Materia Prima: Físico vs Teórico"} /></h3>
                   </div>
                   <Badge className="bg-white/10 text-white border-none uppercase text-[9px] font-black px-3 py-1">
-                    Totales Semanales
+                    <LocalizedText text={"Totales Semanales"} />
                   </Badge>
                 </div>
                 
@@ -819,16 +821,16 @@ export function RawMaterialModule({
                   <Table>
                     <TableHeader>
                       <TableRow className="bg-slate-50 border-b border-slate-100 hover:bg-slate-50">
-                        <TableHead className="text-[10px] font-black text-slate-400 uppercase pl-6 min-w-[180px]">Material</TableHead>
-                        <TableHead className="text-right text-[10px] font-black text-slate-400 uppercase">I. Inicial</TableHead>
-                        <TableHead className="text-right text-[10px] font-black text-indigo-600 uppercase bg-indigo-50/30">I. en Tanques</TableHead>
-                        <TableHead className="text-right text-[10px] font-black text-slate-400 uppercase">Recepciones</TableHead>
-                        <TableHead className="text-right text-[10px] font-black text-slate-400 uppercase">I. Final</TableHead>
-                        <TableHead className="text-right text-[10px] font-black text-purple-600 uppercase bg-purple-50/30">F. en Tanques</TableHead>
-                        <TableHead className="text-right text-[10px] font-black text-emerald-600 uppercase bg-emerald-50/30">Consumo Físico</TableHead>
-                        <TableHead className="text-right text-[10px] font-black text-primary uppercase bg-primary/5">Consumo Teórico</TableHead>
-                        <TableHead className="text-right text-[10px] font-black text-slate-400 uppercase">Diferencia</TableHead>
-                        <TableHead className="text-right text-[10px] font-black text-slate-400 uppercase pr-6">Variación %</TableHead>
+                        <TableHead className="text-[10px] font-black text-slate-400 uppercase pl-6 min-w-[180px]"><LocalizedText text={"Material"} /></TableHead>
+                        <TableHead className="text-right text-[10px] font-black text-slate-400 uppercase"><LocalizedText text={"I. Inicial"} /></TableHead>
+                        <TableHead className="text-right text-[10px] font-black text-indigo-600 uppercase bg-indigo-50/30"><LocalizedText text={"I. en Tanques"} /></TableHead>
+                        <TableHead className="text-right text-[10px] font-black text-slate-400 uppercase"><LocalizedText text={"Recepciones"} /></TableHead>
+                        <TableHead className="text-right text-[10px] font-black text-slate-400 uppercase"><LocalizedText text={"I. Final"} /></TableHead>
+                        <TableHead className="text-right text-[10px] font-black text-purple-600 uppercase bg-purple-50/30"><LocalizedText text={"F. en Tanques"} /></TableHead>
+                        <TableHead className="text-right text-[10px] font-black text-emerald-600 uppercase bg-emerald-50/30"><LocalizedText text={"Consumo Físico"} /></TableHead>
+                        <TableHead className="text-right text-[10px] font-black text-primary uppercase bg-primary/5"><LocalizedText text={"Consumo Teórico"} /></TableHead>
+                        <TableHead className="text-right text-[10px] font-black text-slate-400 uppercase"><LocalizedText text={"Diferencia"} /></TableHead>
+                        <TableHead className="text-right text-[10px] font-black text-slate-400 uppercase pr-6"><LocalizedText text={"Variación %"} /></TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -883,19 +885,19 @@ export function RawMaterialModule({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 no-print">
                 <Card className="p-6 border-slate-200 rounded-3xl bg-slate-50/50 border-dashed border-2">
                   <h4 className="text-xs font-black text-slate-900 uppercase tracking-widest mb-4 flex items-center gap-2">
-                    <ClipboardCheck className="h-4 w-4 text-emerald-600" /> Nota sobre Balance de Cierre
+                    <ClipboardCheck className="h-4 w-4 text-emerald-600" /> <LocalizedText text={"Nota sobre Balance de Cierre"} />
                   </h4>
                   <p className="text-[11px] font-bold text-slate-600 leading-relaxed uppercase">
-                    La columna <span className="text-purple-600 font-black">F. en Tanques</span> representa la materia prima contenida en la bebida preparada que queda en planta al final de la semana. Este valor se resta de las existencias para determinar el consumo neto del periodo.
+                    <LocalizedText text={"La columna"} /> <span className="text-purple-600 font-black"><LocalizedText text={"F. en Tanques"} /></span> <LocalizedText text={"representa la materia prima contenida en la bebida preparada que queda en planta al final de la semana. Este valor se resta de las existencias para determinar el consumo neto del periodo."} />
                   </p>
                 </Card>
 
                 <Card className="p-6 border-slate-200 rounded-3xl bg-amber-50/50 border-amber-100 border-2">
                   <h4 className="text-xs font-black text-amber-900 uppercase tracking-widest mb-4 flex items-center gap-2">
-                    <AlertTriangle className="h-4 w-4 text-amber-600" /> Análisis de Variación
+                    <AlertTriangle className="h-4 w-4 text-amber-600" /> <LocalizedText text={"Análisis de Variación"} />
                   </h4>
                   <p className="text-[11px] font-bold text-amber-800 leading-relaxed uppercase">
-                    Variaciones superiores al 10% se resaltan en rojo para indicar posibles mermas, errores en pesaje o fallas en el registro de inventario físico.
+                    <LocalizedText text={"Variaciones superiores al 10% se resaltan en rojo para indicar posibles mermas, errores en pesaje o fallas en el registro de inventario físico."} />
                   </p>
                 </Card>
               </div>

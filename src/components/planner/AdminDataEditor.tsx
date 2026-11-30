@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+
+import { LocalizedText , useLanguage } from '@/components/LanguageProvider';import { useEffect, useState } from 'react';
 import { RefreshCw, Save } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -14,6 +15,7 @@ const PLANNER_BLOCKS = [
 ];
 
 export function AdminDataEditor() {
+  const { translate } = useLanguage();
   const [collections, setCollections] = useState<string[]>([]);
   const [path, setPath] = useState(PLANNER_BLOCKS[0].path);
   const [block, setBlock] = useState<DataBlock | null>(null);
@@ -105,7 +107,7 @@ export function AdminDataEditor() {
   return (
     <section className="mx-auto flex h-full min-h-[600px] max-w-[1600px] flex-col gap-4 p-4">
       <header>
-        <h1 className="text-xl font-black uppercase text-slate-900">Editor central de datos</h1>
+        <h1 className="text-xl font-black uppercase text-slate-900"><LocalizedText text={"Editor central de datos"} /></h1>
         <p className="mt-1 text-sm text-slate-600">
           Consola administrativa para consultar y editar las fórmulas y los registros compartidos por módulo.
           Los cambios se guardan directamente en la base de datos.
@@ -114,7 +116,7 @@ export function AdminDataEditor() {
 
       <div className="flex flex-wrap items-center gap-3">
         <label className="flex min-w-72 flex-1 flex-col gap-1 text-xs font-bold text-slate-600">
-          Bloque o tabla
+          <LocalizedText text={"Bloque o tabla"} />
           <select
             value={path}
             onChange={(event) => setPath(event.target.value)}
@@ -133,7 +135,7 @@ export function AdminDataEditor() {
           </select>
         </label>
         <Button type="button" variant="outline" onClick={() => void loadBlock(path)} disabled={status === 'loading' || status === 'saving'}>
-          <RefreshCw className="mr-2 h-4 w-4" /> Recargar
+          <RefreshCw className="mr-2 h-4 w-4" /> <LocalizedText text={"Recargar"} />
         </Button>
         <Button type="button" onClick={() => void saveBlock()} disabled={!block || status === 'loading' || status === 'saving'}>
           <Save className="mr-2 h-4 w-4" /> {status === 'saving' ? 'Guardando…' : 'Guardar'}
@@ -152,7 +154,7 @@ export function AdminDataEditor() {
       )}
 
       <textarea
-        aria-label="Contenido JSON del bloque seleccionado"
+        aria-label={translate("Contenido JSON del bloque seleccionado")}
         value={draft}
         onChange={(event) => setDraft(event.target.value)}
         disabled={!block || status === 'loading' || status === 'saving'}

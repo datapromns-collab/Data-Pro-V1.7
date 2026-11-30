@@ -1,3 +1,4 @@
+import { LocalizedText , useLanguage } from '@/components/LanguageProvider';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { ProductionLine, StopEvent } from "@/lib/hpv2-types";
 import { LineStatusIndicator } from "./line-status-indicator";
@@ -15,6 +16,7 @@ interface LineCardProps {
 }
 
 export function LineCard({ line, lastStop, onRegisterStop }: LineCardProps) {
+  const { dateLocale } = useLanguage();
   return (
     <Card className="hover:shadow-md transition-shadow duration-200 border-none shadow-sm bg-white overflow-hidden">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -28,16 +30,16 @@ export function LineCard({ line, lastStop, onRegisterStop }: LineCardProps) {
               <Info className="w-4 h-4" />
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Última Parada</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"><LocalizedText text={"Última Parada"} /></p>
               {lastStop ? (
                 <div className="mt-1">
                   <p className="text-sm font-medium text-foreground">{lastStop.reason}</p>
                   <p className="text-xs text-muted-foreground mt-0.5">
-                    {format(new Date(lastStop.startTime), "PPp", { locale: es })}
+                    {format(new Date(lastStop.startTime), "PPp", { locale: dateLocale })}
                   </p>
                 </div>
               ) : (
-                <p className="text-sm text-muted-foreground mt-1 italic">Sin registros recientes</p>
+                <p className="text-sm text-muted-foreground mt-1 italic"><LocalizedText text={"Sin registros recientes"} /></p>
               )}
             </div>
           </div>
@@ -47,7 +49,7 @@ export function LineCard({ line, lastStop, onRegisterStop }: LineCardProps) {
               <Clock className="w-4 h-4" />
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Duración</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"><LocalizedText text={"Duración"} /></p>
               <p className="text-sm font-medium text-foreground">
                 {lastStop ? 
                   `${Math.round((new Date(lastStop.endTime).getTime() - new Date(lastStop.startTime).getTime()) / 60000)} min` 
@@ -66,7 +68,7 @@ export function LineCard({ line, lastStop, onRegisterStop }: LineCardProps) {
         />
         <Link href={`/lines/${line.id}`} className="w-full">
           <Button variant="ghost" size="sm" className="w-full text-primary hover:text-primary hover:bg-background">
-            Ver Detalles <ChevronRight className="ml-1 w-4 h-4" />
+            <LocalizedText text={"Ver Detalles"} /> <ChevronRight className="ml-1 w-4 h-4" />
           </Button>
         </Link>
       </CardFooter>

@@ -1,6 +1,7 @@
 "use client";
 
-import { Fragment, useEffect, useMemo, useState } from 'react';
+
+import { LocalizedText , useLanguage } from '@/components/LanguageProvider';import { Fragment, useEffect, useMemo, useState } from 'react';
 import { addDays, eachDayOfInterval, endOfMonth, format, startOfMonth, startOfWeek } from 'date-fns';
 import { useRemoteCollection } from '@/hooks/use-remote-collection';
 
@@ -173,6 +174,7 @@ export function ProcesosInventarioMateriaPrima({
   readOnly?: boolean;
   viewPermissions?: InventoryViewPermissions;
 }) {
+  const { translate } = useLanguage();
   const store = useRemoteCollection<InventoryData>('procesos-inventario-materia-prima', EMPTY_INVENTORY);
   const [date, setDate] = useState(() => format(new Date(), 'yyyy-MM-dd'));
   const [shift, setShift] = useState<InventoryView>('diurno');
@@ -299,13 +301,13 @@ export function ProcesosInventarioMateriaPrima({
     </div>
     {view === 'diario' && visibleShifts.length === 0 ? (
       <p className="flex-1 rounded-xl border border-dashed border-slate-200 bg-white p-6 text-center text-xs font-semibold text-slate-500">
-        No tienes acceso a los turnos del inventario diario.
+        <LocalizedText text={"No tienes acceso a los turnos del inventario diario."} />
       </p>
     ) : (
     <section className="flex-1 min-h-0 overflow-auto rounded-2xl bg-slate-50/70 p-3">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3">
         <div>
-          <h2 className="text-xs font-black uppercase tracking-widest text-slate-800">Inv Materia prima</h2>
+          <h2 className="text-xs font-black uppercase tracking-widest text-slate-800"><LocalizedText text={"Inv Materia prima"} /></h2>
           <p className="mt-1 text-[9px] font-bold uppercase tracking-widest text-slate-400">
             {view === 'diario' ? 'Inventario diario por fecha' : view === 'semanal' ? 'Inventario semanal por período' : 'Inventario mensual por período'}
           </p>
@@ -315,14 +317,14 @@ export function ProcesosInventarioMateriaPrima({
             type="date"
             value={date}
             onChange={(event) => event.target.value && setDate(event.target.value)}
-            aria-label="Fecha del inventario"
+            aria-label={translate("Fecha del inventario")}
             className="pointer-events-auto h-8 rounded-full border border-slate-200 bg-white px-3 text-left text-[10px] font-bold uppercase tracking-widest shadow-sm"
           />
         )}
         {view === 'semanal' && (
           <div className="flex flex-wrap items-center gap-3">
             <label className="flex items-center gap-2 text-[9px] font-black uppercase tracking-widest text-slate-500">
-              Fecha de semana
+              <LocalizedText text={"Fecha de semana"} />
               <input
                 type="date"
                 value={format(weeklyDate, 'yyyy-MM-dd')}
@@ -335,7 +337,7 @@ export function ProcesosInventarioMateriaPrima({
               />
             </label>
             <label className="flex items-center gap-2 text-[9px] font-black uppercase tracking-widest text-slate-500">
-              Mes
+              <LocalizedText text={"Mes"} />
               <input
                 type="month"
                 value={weeklyMonth}
@@ -347,7 +349,7 @@ export function ProcesosInventarioMateriaPrima({
         )}
         {view === 'mensual' && (
           <label className="flex items-center gap-2 text-[9px] font-black uppercase tracking-widest text-slate-500">
-            Mes y año
+            <LocalizedText text={"Mes y año"} />
             <input
               type="month"
               value={monthlyMonth}
@@ -360,8 +362,8 @@ export function ProcesosInventarioMateriaPrima({
 
       {store.loadError && <p role="alert" className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-600">{store.loadError}</p>}
       {store.syncError && <p role="alert" className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-600">{store.syncError}</p>}
-      {!store.isLoaded && !store.loadError && <p role="status" className="mb-3 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-500">Cargando inventario…</p>}
-      {store.hasPendingChanges && <p role="status" className="mb-3 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-bold text-sky-700">Sincronizando cambios con la base compartida…</p>}
+      {!store.isLoaded && !store.loadError && <p role="status" className="mb-3 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-500"><LocalizedText text={"Cargando inventario…"} /></p>}
+      {store.hasPendingChanges && <p role="status" className="mb-3 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-bold text-sky-700"><LocalizedText text={"Sincronizando cambios con la base compartida…"} /></p>}
 
       <div className="space-y-3">
         {INVENTORY_GROUPS.map((group) => (
@@ -392,22 +394,22 @@ export function ProcesosInventarioMateriaPrima({
               </colgroup>
               <thead>
                 <tr className="bg-slate-100/90 text-slate-700">
-                  <th rowSpan={group.title === 'Concentrados GLUP' ? 2 : undefined} className="border border-slate-200 px-2 py-1.5 font-black uppercase tracking-wide">Código</th>
-                  <th rowSpan={group.title === 'Concentrados GLUP' ? 2 : undefined} className="border border-slate-200 px-2 py-1.5 font-black uppercase tracking-wide">Descripción</th>
+                  <th rowSpan={group.title === 'Concentrados GLUP' ? 2 : undefined} className="border border-slate-200 px-2 py-1.5 font-black uppercase tracking-wide"><LocalizedText text={"Código"} /></th>
+                  <th rowSpan={group.title === 'Concentrados GLUP' ? 2 : undefined} className="border border-slate-200 px-2 py-1.5 font-black uppercase tracking-wide"><LocalizedText text={"Descripción"} /></th>
                   <th rowSpan={group.title === 'Concentrados GLUP' ? 2 : undefined} className="border border-slate-200 px-2 py-1.5 font-black uppercase tracking-wide">{group.detailHeading}</th>
                   {group.title === 'Concentrados GLUP' ? (
                     <>
-                      <th colSpan={2} className="border border-slate-200 px-1 py-1.5 text-center font-black uppercase tracking-wide">Inv inicial</th>
-                      <th colSpan={2} className="border border-slate-200 px-1 py-1.5 text-center font-black uppercase tracking-wide">Recepción</th>
-                      <th colSpan={2} className="border border-slate-200 px-1 py-1.5 text-center font-black uppercase tracking-wide">Inv final</th>
-                      <th rowSpan={2} className="border border-slate-200 px-1 py-1.5 text-center font-black uppercase tracking-wide">Consumo</th>
+                      <th colSpan={2} className="border border-slate-200 px-1 py-1.5 text-center font-black uppercase tracking-wide"><LocalizedText text={"Inv inicial"} /></th>
+                      <th colSpan={2} className="border border-slate-200 px-1 py-1.5 text-center font-black uppercase tracking-wide"><LocalizedText text={"Recepción"} /></th>
+                      <th colSpan={2} className="border border-slate-200 px-1 py-1.5 text-center font-black uppercase tracking-wide"><LocalizedText text={"Inv final"} /></th>
+                      <th rowSpan={2} className="border border-slate-200 px-1 py-1.5 text-center font-black uppercase tracking-wide"><LocalizedText text={"Consumo"} /></th>
                     </>
                   ) : (
                     <>
-                      <th className="border border-slate-200 px-1 py-1.5 text-center font-black uppercase tracking-wide">Inv inicial</th>
-                      <th className="border border-slate-200 px-1 py-1.5 text-center font-black uppercase tracking-wide">Recepción</th>
-                      <th className="border border-slate-200 px-1 py-1.5 text-center font-black uppercase tracking-wide">Inv final</th>
-                      <th className="border border-slate-200 px-1 py-1.5 text-center font-black uppercase tracking-wide">Consumo</th>
+                      <th className="border border-slate-200 px-1 py-1.5 text-center font-black uppercase tracking-wide"><LocalizedText text={"Inv inicial"} /></th>
+                      <th className="border border-slate-200 px-1 py-1.5 text-center font-black uppercase tracking-wide"><LocalizedText text={"Recepción"} /></th>
+                      <th className="border border-slate-200 px-1 py-1.5 text-center font-black uppercase tracking-wide"><LocalizedText text={"Inv final"} /></th>
+                      <th className="border border-slate-200 px-1 py-1.5 text-center font-black uppercase tracking-wide"><LocalizedText text={"Consumo"} /></th>
                     </>
                   )}
                 </tr>
@@ -415,8 +417,8 @@ export function ProcesosInventarioMateriaPrima({
                   <tr className="bg-slate-100/90 text-slate-700">
                     {(['Inv inicial', 'Recepción', 'Inv final'] as const).map((heading) => (
                       <Fragment key={heading}>
-                        <th className="border border-slate-200 px-1 py-1 text-center font-black uppercase tracking-wide">UBB</th>
-                        <th className="border border-slate-200 px-1 py-1 text-center font-black uppercase tracking-wide">Litros</th>
+                        <th className="border border-slate-200 px-1 py-1 text-center font-black uppercase tracking-wide"><LocalizedText text={"UBB"} /></th>
+                        <th className="border border-slate-200 px-1 py-1 text-center font-black uppercase tracking-wide"><LocalizedText text={"Litros"} /></th>
                       </Fragment>
                     ))}
                   </tr>

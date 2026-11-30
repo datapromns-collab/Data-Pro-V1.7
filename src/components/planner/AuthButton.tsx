@@ -1,13 +1,15 @@
 
 'use client';
 
-import { Button } from '@/components/ui/button';
+
+import { LocalizedText , useLanguage } from '@/components/LanguageProvider';import { Button } from '@/components/ui/button';
 import { useAuth, useUser } from '@/lib/firebase';
 import { GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth';
 import { LogIn, LogOut, User as UserIcon, ShieldCheck } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 export function AuthButton() {
+  const { translate } = useLanguage();
   const auth = useAuth();
   const { user } = useUser();
   const { toast } = useToast();
@@ -57,7 +59,7 @@ export function AuthButton() {
           </p>
           <div className="flex items-center gap-1">
             <ShieldCheck className="h-3 w-3 text-emerald-500" />
-            <span className="text-[9px] text-slate-400 uppercase font-black tracking-widest">Sincronizado</span>
+            <span className="text-[9px] text-slate-400 uppercase font-black tracking-widest"><LocalizedText text={"Sincronizado"} /></span>
           </div>
         </div>
         <Button 
@@ -65,7 +67,7 @@ export function AuthButton() {
           size="icon" 
           onClick={handleLogout} 
           className="h-8 w-8 text-slate-400 hover:text-destructive hover:bg-destructive/5 transition-all"
-          title="Cerrar Sesión"
+          title={translate("Cerrar Sesión")}
         >
           <LogOut className="h-4 w-4" />
         </Button>
@@ -81,7 +83,7 @@ export function AuthButton() {
       className="w-full gap-2 font-bold border-primary/20 text-primary hover:bg-primary/5 rounded-xl h-12 transition-all"
     >
       <LogIn className="h-4 w-4" />
-      Sincronizar con Google
+      <LocalizedText text={"Sincronizar con Google"} />
     </Button>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
-import { Input } from "@/components/ui/input";
+
+import { useLanguage } from '@/components/LanguageProvider';import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 type Edits = Record<string, Record<string, string>>;
@@ -24,12 +25,13 @@ export default function OrdenTrabajoCelda({
   opciones?: string[];
   className?: string;
 }) {
+  const { translate } = useLanguage();
   const value = edits[id]?.[campo] ?? (valor ?? "");
   if (tipo === "select") {
     return (
       <Select value={value ? String(value) : undefined} onValueChange={(v) => onActualizar(id, campo, v)}>
         <SelectTrigger className={`h-8 text-[10px] w-full bg-white border-slate-200 focus:bg-sky-50 ${className}`}>
-          <SelectValue placeholder="—" />
+          <SelectValue placeholder={translate("—")} />
         </SelectTrigger>
         <SelectContent>
           {(opciones || []).map((op) => (

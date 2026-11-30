@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+
+import { LocalizedText , useLanguage } from '@/components/LanguageProvider';import { useMemo, useState, type ReactNode } from "react";
 import { addDays, endOfMonth, format, startOfMonth, startOfWeek } from "date-fns";
 import { es } from "date-fns/locale";
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -185,6 +186,7 @@ function Grafica({ data, bars, height = 260 }: { data: Array<Record<string, stri
 }
 
 export default function PlantaReporteResumen({ informesOperacionales, tasks, lineSpeeds, lineSpeedHistory, ordenesSap }: Props) {
+  const { dateLocale } = useLanguage();
   const [periodo, setPeriodo] = useState<PeriodoReporte>("dia");
   const [fecha, setFecha] = useState(() => new Date());
   const { inicio, fin } = useMemo(() => getFechasPeriodo(fecha, periodo), [fecha, periodo]);
@@ -273,10 +275,10 @@ export default function PlantaReporteResumen({ informesOperacionales, tasks, lin
     ausentismo: redondear(horasParada(row.ausentismo)),
   }));
   const etiquetaPeriodo = periodo === "dia"
-    ? format(fecha, "dd 'de' MMMM yyyy", { locale: es })
+    ? format(fecha, "dd 'de' MMMM yyyy", { locale: dateLocale })
     : periodo === "semana"
-      ? `${format(inicio, "dd MMM", { locale: es })} – ${format(fin, "dd MMM yyyy", { locale: es })}`
-      : format(fecha, "MMMM yyyy", { locale: es });
+      ? `${format(inicio, "dd MMM", { locale: dateLocale })} – ${format(fin, "dd MMM yyyy", { locale: dateLocale })}`
+      : format(fecha, "MMMM yyyy", { locale: dateLocale });
   const cifrasProduccion = (value: number) => redondear(value).toLocaleString("es-MX");
   const tablaParadas = (key: "averia" | "operacional" | "electrica" | "adecuaciones" | "ausentismo") =>
     [
@@ -288,15 +290,15 @@ export default function PlantaReporteResumen({ informesOperacionales, tasks, lin
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3">
         <label className="flex items-center gap-2 text-[10px] font-black uppercase text-slate-500">
-          Período
+          <LocalizedText text={"Período"} />
           <select value={periodo} onChange={(event) => setPeriodo(event.target.value as PeriodoReporte)} className="h-9 rounded-full border border-slate-200 bg-white px-3 text-xs font-bold text-slate-700 pointer-events-auto">
-            <option value="dia">Día</option>
-            <option value="semana">Semana</option>
-            <option value="mes">Mes</option>
+            <option value="dia"><LocalizedText text={"Día"} /></option>
+            <option value="semana"><LocalizedText text={"Semana"} /></option>
+            <option value="mes"><LocalizedText text={"Mes"} /></option>
           </select>
         </label>
         <label className="flex items-center gap-2 text-[10px] font-black uppercase text-slate-500">
-          Fecha de referencia
+          <LocalizedText text={"Fecha de referencia"} />
           <input type="date" value={format(fecha, "yyyy-MM-dd")} onChange={(event) => {
             if (!event.target.value) return;
             const [year, month, day] = event.target.value.split("-").map(Number);
@@ -312,7 +314,7 @@ export default function PlantaReporteResumen({ informesOperacionales, tasks, lin
           { nombre: "Total", planificado: cifrasProduccion(datos.total.planificado), alcance: cifrasProduccion(datos.total.alcance), cumplimiento: `${datos.total.planificado > 0 ? cifrasProduccion(datos.total.alcance / datos.total.planificado * 100) : "0"}%` },
         ]} columnas={[{ key: "nombre", label: "Línea" }, { key: "planificado", label: "Planificado (cajas)" }, { key: "alcance", label: "Alcance (cajas)" }, { key: "cumplimiento", label: "Cumplimiento" }]} />
         <Grafica data={porLinea} bars={[{ key: "planificado", label: "Planificado" }, { key: "alcance", label: "Alcance" }]} />
-        <p className="mt-2 text-right text-xs font-bold text-slate-600">Cumplimiento total: {datos.total.planificado > 0 ? cifrasProduccion(datos.total.alcance / datos.total.planificado * 100) : "0"}%</p>
+        <p className="mt-2 text-right text-xs font-bold text-slate-600"><LocalizedText text={"Cumplimiento total:"} /> {datos.total.planificado > 0 ? cifrasProduccion(datos.total.alcance / datos.total.planificado * 100) : "0"}%</p>
       </TarjetaGrafica>
 
       <TarjetaGrafica titulo="2. Capacidad según disponibilidad real vs. alcance">
@@ -321,7 +323,7 @@ export default function PlantaReporteResumen({ informesOperacionales, tasks, lin
           { nombre: "Total", disponibilidad: `${cifrasProduccion(datos.rows.reduce((total, row) => total + row.disponibilidadHoras, 0))} h`, capacidad: cifrasProduccion(datos.total.capacidad), alcance: cifrasProduccion(datos.total.alcance), cumplimiento: `${datos.total.capacidad > 0 ? cifrasProduccion(datos.total.alcance / datos.total.capacidad * 100) : "0"}%` },
         ]} columnas={[{ key: "nombre", label: "Línea" }, { key: "disponibilidad", label: "Disponibilidad real" }, { key: "capacidad", label: "Cajas/h × horas" }, { key: "alcance", label: "Alcance (cajas)" }, { key: "cumplimiento", label: "% de capacidad alcanzada" }]} />
         <Grafica data={porLinea} bars={[{ key: "capacidad", label: "Capacidad disponible" }, { key: "alcance", label: "Alcance" }]} />
-        <p className="mt-2 text-right text-xs font-bold text-slate-600">Alcance / capacidad total: {datos.total.capacidad > 0 ? cifrasProduccion(datos.total.alcance / datos.total.capacidad * 100) : "0"}%</p>
+        <p className="mt-2 text-right text-xs font-bold text-slate-600"><LocalizedText text={"Alcance / capacidad total:"} /> {datos.total.capacidad > 0 ? cifrasProduccion(datos.total.alcance / datos.total.capacidad * 100) : "0"}%</p>
       </TarjetaGrafica>
 
       {([
@@ -331,7 +333,7 @@ export default function PlantaReporteResumen({ informesOperacionales, tasks, lin
         <TarjetaGrafica key={key} titulo={`${title} (horas)`}>
           <Tabla filas={tablaParadas(key)} columnas={[{ key: "nombre", label: "Línea" }, { key: "horas", label: "Horas" }]} />
           <Grafica data={porLinea} bars={[{ key, label: "Horas" }]} />
-          <h4 className="mb-2 mt-5 text-[10px] font-black uppercase text-slate-600">Desglose por línea y equipo</h4>
+          <h4 className="mb-2 mt-5 text-[10px] font-black uppercase text-slate-600"><LocalizedText text={"Desglose por línea y equipo"} /></h4>
           <Tabla filas={equipment.map((row) => ({ nombre: row.nombre, horas: row.horas }))} columnas={[{ key: "nombre", label: "Línea · Equipo" }, { key: "horas", label: "Horas" }]} />
           {equipment.length > 0 && <Grafica data={equipment.map((row) => ({ ...row }))} bars={[{ key: "horas", label: "Horas" }]} height={300} />}
         </TarjetaGrafica>

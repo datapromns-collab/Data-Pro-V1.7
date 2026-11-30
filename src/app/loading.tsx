@@ -1,7 +1,9 @@
+import { LocalizedText , useLanguage } from '@/components/LanguageProvider';
 export default function Loading() {
+  const { translate } = useLanguage();
   return (
     <main
-      aria-label="Cargando Data Pro"
+      aria-label={translate("Cargando Data Pro")}
       aria-busy="true"
       className="fixed inset-0 flex overflow-hidden bg-[#f8fafc] text-slate-700"
     >
@@ -31,7 +33,7 @@ export default function Loading() {
               <div key={index} className="h-28 animate-pulse rounded-2xl border border-slate-200 bg-white" />
             ))}
           </div>
-          <p className="text-center text-sm font-semibold text-slate-500">Preparando tus vistas y datos…</p>
+          <p className="text-center text-sm font-semibold text-slate-500"><LocalizedText text={"Preparando tus vistas y datos…"} /></p>
         </div>
       </section>
     </main>

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from 'react';
+
+import { LocalizedText } from '@/components/LanguageProvider';import { useState } from 'react';
 import Image from 'next/image';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
@@ -56,7 +57,7 @@ export function ProfileImageViewer({
           <DialogHeader className="pr-8 text-left">
             <DialogTitle>{name}</DialogTitle>
             <DialogDescription className="text-slate-300">
-              Foto de perfil · solo visualización
+              <LocalizedText text={"Foto de perfil · solo visualización"} />
             </DialogDescription>
           </DialogHeader>
           <div className="relative flex max-h-[72vh] min-h-48 w-full items-center justify-center overflow-hidden rounded-xl bg-black/40">

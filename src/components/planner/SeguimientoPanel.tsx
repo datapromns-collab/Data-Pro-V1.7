@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
+
+import { LocalizedText } from '@/components/LanguageProvider';import { useState, useEffect } from "react";
 import { Factory, Tags } from "lucide-react";
 import EnfardadoraPanel from "@/components/seguimiento/EnfardadoraPanel";
 import EtiquetadoraPanel from "@/components/seguimiento/EtiquetadoraPanel";
@@ -42,12 +43,12 @@ export default function SeguimientoPanel({ onVistaChange, readOnly = false, allo
         <div className="pointer-events-auto flex items-center bg-slate-100/50 p-1 rounded-full h-11 border border-slate-200 w-fit">
           {mostrarEnfardadora && (
             <button onClick={() => setVista("enfardadora")} className={botonClass(vista === "enfardadora")}>
-              <Factory className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Enfardadora</span>
+              <Factory className="h-3.5 w-3.5" /> <span className="hidden sm:inline"><LocalizedText text={"Enfardadora"} /></span>
             </button>
           )}
           {mostrarEtiquetadora && (
             <button onClick={() => setVista("etiquetadora")} className={botonClass(vista === "etiquetadora")}>
-              <Tags className="h-3.5 w-3.5" /> <span className="hidden sm:inline">Etiquetadora</span>
+              <Tags className="h-3.5 w-3.5" /> <span className="hidden sm:inline"><LocalizedText text={"Etiquetadora"} /></span>
             </button>
           )}
         </div>
@@ -55,7 +56,7 @@ export default function SeguimientoPanel({ onVistaChange, readOnly = false, allo
 
       {readOnly && (
         <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 text-[10px] font-black uppercase tracking-widest w-fit">
-          Solo Lectura
+          <LocalizedText text={"Solo Lectura"} />
         </div>
       )}
 

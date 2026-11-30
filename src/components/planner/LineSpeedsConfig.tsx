@@ -1,7 +1,8 @@
 
 "use client";
 
-import { useEffect, useState } from 'react';
+
+import { LocalizedText , useLanguage } from '@/components/LanguageProvider';import { useEffect, useState } from 'react';
 import { format } from 'date-fns';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -20,6 +21,7 @@ interface LineSpeedsConfigProps {
 const LINES = ["Línea 1", "Línea 2", "Línea 3", "Línea 4", "Línea 5", "Línea 6", "Línea 7", "Línea 8"];
 
 export function LineSpeedsConfig({ lineSpeeds, lineSpeedHistory, onSaveSpeeds, readOnly = false }: LineSpeedsConfigProps) {
+  const { translate } = useLanguage();
   const [selectedDate, setSelectedDate] = useState(() => format(new Date(), 'yyyy-MM-dd'));
   const [draftSpeeds, setDraftSpeeds] = useState(lineSpeeds);
   const [isSaving, setIsSaving] = useState(false);
@@ -56,14 +58,14 @@ export function LineSpeedsConfig({ lineSpeeds, lineSpeedHistory, onSaveSpeeds, r
       {readOnly && (
         <div className="bg-amber-50 border border-amber-100 p-4 rounded-2xl flex items-center gap-3 animate-in fade-in slide-in-from-top-2">
           <ShieldAlert className="h-5 w-5 text-amber-500" />
-          <p className="text-sm font-bold text-amber-700">Vista de solo lectura. No tienes permisos para modificar las velocidades de las líneas.</p>
+          <p className="text-sm font-bold text-amber-700"><LocalizedText text={"Vista de solo lectura. No tienes permisos para modificar las velocidades de las líneas."} /></p>
         </div>
       )}
       <Card className="flex flex-col gap-4 rounded-3xl border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-2">
           <Label htmlFor="line-speed-effective-date" className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-slate-500">
             <CalendarDays className="h-4 w-4" />
-            Fecha desde la que aplica
+            <LocalizedText text={"Fecha desde la que aplica"} />
           </Label>
           <Input
             id="line-speed-effective-date"
@@ -73,7 +75,7 @@ export function LineSpeedsConfig({ lineSpeeds, lineSpeedHistory, onSaveSpeeds, r
             disabled={readOnly || isSaving}
             className="w-full sm:w-56"
           />
-          <p className="text-xs text-slate-500">Las velocidades guardadas aplican desde esta fecha hasta el siguiente cambio.</p>
+          <p className="text-xs text-slate-500"><LocalizedText text={"Las velocidades guardadas aplican desde esta fecha hasta el siguiente cambio."} /></p>
         </div>
         <div className="flex flex-col items-start gap-2 sm:items-end">
           <Button onClick={handleSave} disabled={readOnly || isSaving} className="gap-2">
@@ -97,7 +99,7 @@ export function LineSpeedsConfig({ lineSpeeds, lineSpeedHistory, onSaveSpeeds, r
               </div>
               <div className="space-y-2">
                 <Label className="text-xs font-black text-slate-400 uppercase tracking-widest ml-1">
-                  Cajas / Hora
+                  <LocalizedText text={"Cajas / Hora"} />
                 </Label>
                 <Input
                   type="number"
@@ -105,10 +107,10 @@ export function LineSpeedsConfig({ lineSpeeds, lineSpeedHistory, onSaveSpeeds, r
                   onChange={(e) => setDraftSpeeds((previous) => ({ ...previous, [lineId]: Number(e.target.value) }))}
                   disabled={readOnly}
                   className="font-black text-2xl h-14 bg-slate-50 border-slate-100 rounded-xl focus:bg-white focus:border-primary transition-all disabled:opacity-50 disabled:bg-slate-50"
-                  placeholder="0"
+                  placeholder={translate("0")}
                 />
                 <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest leading-relaxed">
-                  Referencia automática para nuevas tareas en esta línea.
+                  <LocalizedText text={"Referencia automática para nuevas tareas en esta línea."} />
                 </p>
               </div>
             </Card>

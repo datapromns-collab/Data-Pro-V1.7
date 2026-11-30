@@ -79,7 +79,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { WeeklyData } from '@/lib/json-db';
 import { ScheduledTask } from '@/lib/types';
 import { format, getISOWeek, getISOWeekYear, addDays, addMonths, subMonths, startOfWeek, startOfMonth, endOfMonth, eachDayOfInterval, startOfDay, endOfDay } from 'date-fns';
-import { es } from 'date-fns/locale';
+import { enUS, es, zhCN } from 'date-fns/locale';
+import { LocalizedText, useLanguage } from '@/components/LanguageProvider';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 
@@ -93,7 +94,7 @@ const obtenerInicioSemanaISO = (clave: string) => {
 
 const lazyModule = <Props,>(loader: () => Promise<React.ComponentType<Props>>) =>
   dynamic<Props>(() => loader().then((Component) => ({ default: Component })), {
-    loading: () => <div className="p-6 text-center text-xs font-bold text-slate-500">Cargando módulo...</div>,
+    loading: () => <div className="p-6 text-center text-xs font-bold text-slate-500"><LocalizedText text={"Cargando módulo..."} /></div>,
   });
 const ProducidasTable = lazyModule(() => import('@/components/planner/ProducidasTable').then((module) => module.default));
 const ProductionGantt = lazyModule(() => import('@/components/planner/ProductionGantt').then((module) => module.ProductionGantt));
@@ -399,6 +400,9 @@ const mockOrdenesTrabajo: any[] = [
 ];
 
 export default function PlannerPage() {
+  const { language, setLanguage, translate } = useLanguage();
+  const translateUI = translate;
+  const dateLocale = language === 'en' ? enUS : language === 'zh' ? zhCN : es;
   const [activeModule, setActiveModule] = useState('planning');
   const [activeTab, setActiveTab] = useState('gantt');
   const [insumosSubTab, setInsumosSubTab] = useState('co2');
@@ -977,7 +981,7 @@ export default function PlannerPage() {
               setConsumoLineasMonth(startOfMonth(date));
               setConsumoLineasWeekStart(startOfWeek(date, { weekStartsOn: 1 }));
             }
-            return { ...row, fecha: value, dia: date ? format(date, 'EEEE', { locale: es }) : '' };
+            return { ...row, fecha: value, dia: date ? format(date, 'EEEE', { locale: dateLocale }) : '' };
           }
           return { ...row, [field]: value };
         }),
@@ -1099,11 +1103,11 @@ export default function PlannerPage() {
         <table className="w-full min-w-[900px] border-collapse text-[11px]">
           <thead>
             <tr className="bg-[#5b9bd5] text-white">
-              <th className="border border-slate-300 px-2 py-1.5 text-left font-black uppercase">Sabores</th>
+              <th className="border border-slate-300 px-2 py-1.5 text-left font-black uppercase"><LocalizedText text={"Sabores"} /></th>
               {Array.from({ length: 7 }, (_, index) => (
-                <th key={index} className="border border-slate-300 px-2 py-1.5 text-center font-black uppercase">Línea {index + 1} (L)</th>
+                <th key={index} className="border border-slate-300 px-2 py-1.5 text-center font-black uppercase"><LocalizedText text={"Línea"} /> {index + 1} <LocalizedText text={"(L)"} /></th>
               ))}
-              <th className="border border-slate-300 px-2 py-1.5 text-center font-black uppercase">Total (L)</th>
+              <th className="border border-slate-300 px-2 py-1.5 text-center font-black uppercase"><LocalizedText text={"Total (L)"} /></th>
             </tr>
           </thead>
           <tbody>
@@ -1124,7 +1128,7 @@ export default function PlannerPage() {
               );
             })}
             <tr className="bg-[#5b9bd5] font-black text-white">
-              <td className="border border-slate-300 px-2 py-1.5">Total</td>
+              <td className="border border-slate-300 px-2 py-1.5"><LocalizedText text={"Total"} /></td>
               {lineTotals.map((value, lineIndex) => (
                 <td key={lineIndex} className="border border-slate-300 px-2 py-1.5 text-right tabular-nums">{formatConsumoLitros(value)}</td>
               ))}
@@ -1147,11 +1151,11 @@ export default function PlannerPage() {
         <table className="w-full min-w-[900px] border-collapse text-[11px]">
           <thead>
             <tr className="bg-[#5b9bd5] text-white">
-              <th className="border border-slate-300 px-2 py-1.5 text-left font-black uppercase">Sabores</th>
+              <th className="border border-slate-300 px-2 py-1.5 text-left font-black uppercase"><LocalizedText text={"Sabores"} /></th>
               {Array.from({ length: 7 }, (_, index) => (
-                <th key={index} className="border border-slate-300 px-2 py-1.5 text-center font-black uppercase">Línea {index + 1}</th>
+                <th key={index} className="border border-slate-300 px-2 py-1.5 text-center font-black uppercase"><LocalizedText text={"Línea"} /> {index + 1}</th>
               ))}
-              <th className="border border-slate-300 px-2 py-1.5 text-center font-black uppercase">Total</th>
+              <th className="border border-slate-300 px-2 py-1.5 text-center font-black uppercase"><LocalizedText text={"Total"} /></th>
             </tr>
           </thead>
           <tbody>
@@ -1172,7 +1176,7 @@ export default function PlannerPage() {
               );
             })}
             <tr className="bg-[#5b9bd5] font-black text-white">
-              <td className="border border-slate-300 px-2 py-1.5">Total</td>
+              <td className="border border-slate-300 px-2 py-1.5"><LocalizedText text={"Total"} /></td>
               {lineTotals.map((value, lineIndex) => (
                 <td key={lineIndex} className="border border-slate-300 px-2 py-1.5 text-right tabular-nums">
                   {formatConsumoUbb(value)}
@@ -1873,7 +1877,7 @@ export default function PlannerPage() {
     const finMes = endOfMonth(inicioMes);
     const diasMes = eachDayOfInterval({ start: inicioMes, end: finMes });
     const workbook = new ExcelJS.Workbook();
-    const worksheet = workbook.addWorksheet(`CO2 ${format(baseDate, 'MMMM', { locale: es }).toUpperCase()}`);
+    const worksheet = workbook.addWorksheet(`CO2 ${format(baseDate, 'MMMM', { locale: dateLocale }).toUpperCase()}`);
     worksheet.columns = [
       { header: 'FECHA', key: 'fecha', width: 12 },
       { header: 'DIA', key: 'dia', width: 12 },
@@ -1893,7 +1897,7 @@ export default function PlannerPage() {
       const consumido = getMttoCo2ConsumptionForDate(fechaStr);
       const vp = calcularKgCo2ParaFecha(fechaStr);
       const rendimiento = consumido > 0 && vp > 0 ? (consumido / vp) : 0;
-      const diaNombre = format(dia, 'EEEE', { locale: es }).toUpperCase();
+      const diaNombre = format(dia, 'EEEE', { locale: dateLocale }).toUpperCase();
       totalConsumido += consumido;
       totalVP += vp;
       const row = worksheet.addRow({
@@ -1939,7 +1943,7 @@ export default function PlannerPage() {
     const finMes = endOfMonth(inicioMes);
     const diasMes = eachDayOfInterval({ start: inicioMes, end: finMes });
     const workbook = new ExcelJS.Workbook();
-    const worksheet = workbook.addWorksheet(`AGUA ${format(baseDate, 'MMMM', { locale: es }).toUpperCase()}`);
+    const worksheet = workbook.addWorksheet(`AGUA ${format(baseDate, 'MMMM', { locale: dateLocale }).toUpperCase()}`);
     worksheet.columns = [
       { header: 'FECHA', key: 'fecha', width: 12 },
       { header: 'DIA', key: 'dia', width: 12 },
@@ -1959,7 +1963,7 @@ export default function PlannerPage() {
                                                                                             const consumido = getAguaConsumoNumber(fechaStr);
       const vp = calcularLitrosAguaParaFecha(fechaStr);
       const rendimiento = consumido > 0 && vp > 0 ? formatAguaDisplay(consumido / vp) : '0,00';
-      const diaNombre = format(dia, 'EEEE', { locale: es }).toUpperCase();
+      const diaNombre = format(dia, 'EEEE', { locale: dateLocale }).toUpperCase();
       totalConsumido += consumido;
       totalVP += vp;
       const row = worksheet.addRow({
@@ -2009,14 +2013,14 @@ export default function PlannerPage() {
     const diasMes = eachDayOfInterval({ start: inicioMes, end: finMes });
     const doc = new jsPDF() as any;
     doc.setFontSize(16);
-    doc.text(`CO2 - ${format(baseDate, 'MMMM', { locale: es }).toUpperCase()} ${anioSeleccionado}`, 14, 15);
+    doc.text(`CO2 - ${format(baseDate, 'MMMM', { locale: dateLocale }).toUpperCase()} ${anioSeleccionado}`, 14, 15);
     doc.setFontSize(10);
     const rows = diasMes.map((dia) => {
       const fechaStr = format(dia, 'yyyy-MM-dd');
       const consumido = getMttoCo2ConsumptionForDate(fechaStr);
       const vp = calcularKgCo2ParaFecha(fechaStr);
       const rendimiento = consumido > 0 && vp > 0 ? (consumido / vp) : 0;
-      const diaNombre = format(dia, 'EEEE', { locale: es }).toUpperCase();
+      const diaNombre = format(dia, 'EEEE', { locale: dateLocale }).toUpperCase();
       return [
         format(dia, 'dd/MM/yyyy'),
         diaNombre,
@@ -2067,14 +2071,14 @@ export default function PlannerPage() {
     const diasMes = eachDayOfInterval({ start: inicioMes, end: finMes });
     const doc = new jsPDF() as any;
     doc.setFontSize(16);
-    doc.text(`AGUA - ${format(baseDate, 'MMMM', { locale: es }).toUpperCase()} ${anioSeleccionado}`, 14, 15);
+    doc.text(`AGUA - ${format(baseDate, 'MMMM', { locale: dateLocale }).toUpperCase()} ${anioSeleccionado}`, 14, 15);
     doc.setFontSize(10);
     const rows = diasMes.map((dia) => {
       const fechaStr = format(dia, 'yyyy-MM-dd');
       const consumido = getAguaConsumoNumber(fechaStr);
       const vp = calcularLitrosAguaParaFecha(fechaStr);
       const rendimiento = consumido > 0 && vp > 0 ? formatAguaDisplay(consumido / vp) : '0,00';
-      const diaNombre = format(dia, 'EEEE', { locale: es }).toUpperCase();
+      const diaNombre = format(dia, 'EEEE', { locale: dateLocale }).toUpperCase();
       return [
         format(dia, 'dd/MM/yyyy'),
         diaNombre,
@@ -2131,7 +2135,7 @@ export default function PlannerPage() {
       const consumido = getAguaConsumoNumber(fechaStr);
       const vp = calcularLitrosAguaParaFecha(fechaStr);
       const rendimiento = consumido > 0 && vp > 0 ? formatAguaDisplay(consumido / vp) : '0,00';
-      const diaNombre = format(dia, 'EEEE', { locale: es }).toUpperCase();
+      const diaNombre = format(dia, 'EEEE', { locale: dateLocale }).toUpperCase();
       return [
         format(dia, 'dd/MM/yyyy'),
         diaNombre,
@@ -3507,7 +3511,7 @@ export default function PlannerPage() {
       const vp = calcularLitrosAguaParaFecha(dateStr);
       const rendimiento = consumido > 0 && vp > 0 ? Number((consumido / vp).toFixed(2)) : 0;
       return {
-        dia: format(day, 'EEEE', { locale: es }).toUpperCase().slice(0, 3),
+        dia: format(day, 'EEEE', { locale: dateLocale }).toUpperCase().slice(0, 3),
         fisico: isFinite(consumido) ? consumido : 0,
         teorico: vp || 0,
         rendimiento: rendimiento || 0,
@@ -3546,7 +3550,7 @@ export default function PlannerPage() {
     worksheet.columns = [
       { header: 'DESCRIPCIÓN', key: 'descripcion', width: 35 },
       ...days.map((day) => ({
-        header: format(day, 'EEEE d/M/yy', { locale: es }).toUpperCase(),
+        header: format(day, 'EEEE d/M/yy', { locale: dateLocale }).toUpperCase(),
         key: format(day, 'yyyy-MM-dd'),
         width: 16,
       })),
@@ -4224,9 +4228,9 @@ export default function PlannerPage() {
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-50">
         <div className="flex flex-col items-center gap-4 rounded-2xl bg-white px-8 py-7 shadow-sm">
-          <Image src="/icox-v1.png" alt="Data Pro" width={48} height={48} className="h-12 w-12 object-contain" />
+          <Image src="/icox-v1.png" alt={translate("Data Pro")} width={48} height={48} className="h-12 w-12 object-contain" />
           <div className="h-5 w-5 animate-spin rounded-full border-2 border-slate-200 border-t-blue-600" />
-          <p className="text-sm font-semibold text-slate-600">Preparando tu vista…</p>
+          <p className="text-sm font-semibold text-slate-600"><LocalizedText text={"Preparando tu vista…"} /></p>
         </div>
       </div>
     );
@@ -4263,12 +4267,12 @@ export default function PlannerPage() {
         <Sidebar className="border-r border-slate-200 bg-white no-print">
           <div className="p-6">
             <div className="flex items-center gap-3">
-              <Image src="/icox-v1.png" alt="Data Pro" width={36} height={36} className="h-9 w-9 object-contain" />
+              <Image src="/icox-v1.png" alt={translate("Data Pro")} width={36} height={36} className="h-9 w-9 object-contain" />
               <div className="flex flex-col">
                 <h1 className="text-xl font-headline font-bold text-slate-900 tracking-tight leading-none uppercase">
-                  Data Pro
+                  <LocalizedText text={"Data Pro"} />
                 </h1>
-                <span className="text-[10px] font-black text-slate-300 uppercase tracking-[0.2em] mt-1.5 leading-none">Pro Edition</span>
+                <span className="text-[10px] font-black text-slate-300 uppercase tracking-[0.2em] mt-1.5 leading-none"><LocalizedText text={"Pro Edition"} /></span>
               </div>
             </div>
           </div>
@@ -4417,7 +4421,7 @@ export default function PlannerPage() {
                         <div className={iconContainerClass(activeModule === 'mtto')}>
                           <Wrench className="h-4 w-4" />
                         </div>
-                        <span className="uppercase text-[10px] font-black tracking-tight">MTTO</span>
+                        <span className="uppercase text-[10px] font-black tracking-tight"><LocalizedText text={"MTTO"} /></span>
                       </Button>
                       )}
 
@@ -4544,12 +4548,32 @@ export default function PlannerPage() {
                   </div>
                 </div>
               </div>
+              <div className="space-y-1 px-2">
+                <label htmlFor="app-language" className="text-[9px] font-black uppercase tracking-widest text-slate-400">
+                  {translate('Idioma')}
+                </label>
+                <Select
+                  value={language}
+                  onValueChange={(value) => {
+                    if (value === 'es' || value === 'en' || value === 'zh') setLanguage(value);
+                  }}
+                >
+                  <SelectTrigger id="app-language" className="h-10 rounded-xl border-slate-200 bg-white text-xs font-bold">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="es">{translate('Español')}</SelectItem>
+                    <SelectItem value="en">{translate('Inglés')}</SelectItem>
+                    <SelectItem value="zh">{translate('Chino')}</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
               <Button 
                 variant="ghost" 
                 onClick={logout} 
                 className="w-full gap-2 text-slate-500 font-bold uppercase text-[10px] tracking-widest hover:bg-slate-100 hover:text-slate-900 transition-none rounded-xl h-12 active:scale-100 active:transform-none"
               >
-                <LogOut className="h-4 w-4" /> Cerrar Sesión
+                <LogOut className="h-4 w-4" /> {translate('Cerrar Sesión')}
               </Button>
             </div>
           </SidebarContent>
@@ -4578,22 +4602,22 @@ export default function PlannerPage() {
                    activeModule === 'seguimiento' ? "px-8 py-2 bg-purple-100 text-purple-700" :
                    activeModule === 'ordenes-sap' ? "px-8 py-2 bg-sky-100 text-sky-700" : "bg-emerald-50 text-emerald-600"
               )}>
-                {activeModule === 'management' ? 'MÓDULO DE GESTIÓN' :
-                 activeModule === 'recipes' ? 'MÓDULO DE RECETAS' :
-                 activeModule === 'raw-materials' ? 'MÓDULO DE MATERIA PRIMA' :
-                 activeModule === 'jarabes' ? 'MÓDULO DE JARABES' :
-                 activeModule === 'planta' ? 'MÓDULO DE PLANTA' :
-                 activeModule === 'produccion' ? 'MÓDULO DE PRODUCCIÓN' :
-                    activeModule === 'procesos' ? 'MÓDULO DE PROCESOS' :
-                   activeModule === 'calidad' ? 'MÓDULO DE CALIDAD' :
-                   activeModule === 'mtto' ? 'MÓDULO DE MTTO' :
-                   activeModule === 'insumos' ? 'MÓDULO DE REPORTES' :
-                    activeModule === 'logistica' ? 'MÓDULO DE LOGÍSTICA' :
-                  activeModule === 'ventas' ? 'MÓDULO DE VENTAS' :
-                  activeModule === 'purchasing' ? 'MÓDULO DE COMPRAS' :
-                   activeModule === 'ordenes-sap' ? 'MÓDULO DE ORDENES SAP' :
-                   activeModule === 'seguimiento' ? `MÓDULO DE SEGUIMIENTO - ${seguimientoVista === 'etiquetadora' ? 'ETIQUETADORA' : 'ENFARDADORA'}` :
-                   activeModule === 'permissions' ? 'MÓDULO DE PERMISOS' : 'MÓDULO DE PLANIFICACIÓN'}
+                {activeModule === 'management' ? translate("MÓDULO DE GESTIÓN") :
+                 activeModule === 'recipes' ? translate("MÓDULO DE RECETAS") :
+                 activeModule === 'raw-materials' ? translate("MÓDULO DE MATERIA PRIMA") :
+                 activeModule === 'jarabes' ? translate("MÓDULO DE JARABES") :
+                 activeModule === 'planta' ? translate("MÓDULO DE PLANTA") :
+                 activeModule === 'produccion' ? translate("MÓDULO DE PRODUCCIÓN") :
+                    activeModule === 'procesos' ? translate("MÓDULO DE PROCESOS") :
+                   activeModule === 'calidad' ? translate("MÓDULO DE CALIDAD") :
+                   activeModule === 'mtto' ? translate("MÓDULO DE MTTO") :
+                   activeModule === 'insumos' ? translate("MÓDULO DE REPORTES") :
+                    activeModule === 'logistica' ? translate("MÓDULO DE LOGÍSTICA") :
+                  activeModule === 'ventas' ? translate("MÓDULO DE VENTAS") :
+                  activeModule === 'purchasing' ? translate("MÓDULO DE COMPRAS") :
+                   activeModule === 'ordenes-sap' ? translate("MÓDULO DE ORDENES SAP") :
+                   activeModule === 'seguimiento' ? `${translate('MÓDULO DE SEGUIMIENTO')} - ${translate(seguimientoVista === 'etiquetadora' ? 'ETIQUETADORA' : 'ENFARDADORA')}` :
+                   activeModule === 'permissions' ? translate("MÓDULO DE PERMISOS") : translate("MÓDULO DE PLANIFICACIÓN")}
               </div>
             </div>
              <div className="flex min-w-0 items-center gap-2 justify-end overflow-x-auto">
@@ -4604,10 +4628,10 @@ export default function PlannerPage() {
                           <button
                             type="button"
                             className="pointer-events-auto inline-flex h-9 shrink-0 items-center gap-2 rounded-full border-0 bg-white pl-3 pr-4 text-[11px] font-bold text-slate-700 shadow-sm"
-                            aria-label="Abrir selector de fecha de planificación"
+                            aria-label={translate("Abrir selector de fecha de planificación")}
                           >
                             <CalendarIcon className="h-3.5 w-3.5 text-primary" />
-                            {format(weekStartDate, "dd 'de' MMM, yyyy", { locale: es })}
+                            {format(weekStartDate, "dd 'de' MMM, yyyy", { locale: dateLocale })}
                           </button>
                         </PopoverTrigger>
                         <PopoverContent className="w-auto rounded-lg border border-slate-200 bg-white p-2 shadow-lg" align="start">
@@ -4619,7 +4643,7 @@ export default function PlannerPage() {
                               setWeekStartDate(date);
                               setPlanningDatePickerOpen(false);
                             }}
-                            locale={es}
+                            locale={dateLocale}
                             className="p-1"
                             classNames={{
                               month: "space-y-3",
@@ -4655,12 +4679,12 @@ export default function PlannerPage() {
                       </Popover>
                       <Select value={selectedLine} onValueChange={setSelectedLine}>
                         <SelectTrigger className="h-9 w-[100px] shrink-0 rounded-full border-0 bg-white pl-3 pr-3 text-[11px] font-bold shadow-sm">
-                          <SelectValue placeholder="Línea" />
+                          <SelectValue placeholder={translate("Línea")} />
                         </SelectTrigger>
                         <SelectContent>
                           {LINES.map((l, i) => (
                             <SelectItem key={l} value={(i + 1).toString()} className="text-[11px] font-bold">
-                              Línea {i + 1}
+                              <LocalizedText text={"Línea"} /> {i + 1}
                             </SelectItem>
                           ))}
                         </SelectContent>
@@ -4671,7 +4695,7 @@ export default function PlannerPage() {
                           className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border-0 bg-[#F59E0B] pl-4 pr-5 text-[10px] font-black uppercase tracking-widest text-white shadow-sm transition-none active:scale-95"
                         >
                           <Plus className="h-3.5 w-3.5" />
-                          <span className="hidden sm:inline">Nueva Tarea</span>
+                          <span className="hidden sm:inline"><LocalizedText text={"Nueva Tarea"} /></span>
                         </button>
                       )}
                     </div>
@@ -4698,7 +4722,7 @@ export default function PlannerPage() {
                  {activeModule === 'planning' && (
                   <>
                     <Badge variant="secondary" className="mr-2 bg-primary/10 text-primary border-primary/5 font-black text-[13px] h-8 px-3 hidden sm:flex items-center">
-                      Semana {weekNumber}
+                      <LocalizedText text={"Semana"} /> {weekNumber}
                     </Badge>
                     <Button 
                       variant="ghost" 
@@ -4707,7 +4731,7 @@ export default function PlannerPage() {
                       className="gap-1.5 font-bold text-slate-600 hover:text-primary active:scale-100 active:transform-none transition-none"
                     >
                       <LayoutDashboard className="h-4 w-4" /> 
-                      <span className="hidden sm:inline">Resumen</span>
+                      <span className="hidden sm:inline"><LocalizedText text={"Resumen"} /></span>
                     </Button>
                     <Button 
                       variant="ghost" 
@@ -4716,7 +4740,7 @@ export default function PlannerPage() {
                       className="gap-1.5 font-bold text-slate-600 hover:text-primary active:scale-100 active:transform-none transition-none"
                     >
                       <Printer className="h-4 w-4" /> 
-                      <span className="hidden sm:inline">Programa</span>
+                      <span className="hidden sm:inline"><LocalizedText text={"Programa"} /></span>
                     </Button>
                   </>
                 )}
@@ -4727,11 +4751,11 @@ export default function PlannerPage() {
               {plannerSaveError && (
                 <div role="alert" className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-                  <p className="flex-1">No se pudieron sincronizar los datos del plan con la base compartida. Los cambios siguen guardados en este dispositivo. {plannerSaveError}</p>
+                  <p className="flex-1"><LocalizedText text={"No se pudieron sincronizar los datos del plan con la base compartida. Los cambios siguen guardados en este dispositivo."} /> {plannerSaveError}</p>
                   <button type="button" onClick={retryPlannerSave} className="shrink-0 rounded px-2 py-1 font-bold hover:bg-red-100">
-                    Reintentar
+                    <LocalizedText text={"Reintentar"} />
                   </button>
-                  <button type="button" onClick={clearPlannerSaveError} aria-label="Cerrar aviso" className="rounded p-1 hover:bg-red-100">
+                  <button type="button" onClick={clearPlannerSaveError} aria-label={translate("Cerrar aviso")} className="rounded p-1 hover:bg-red-100">
                     <X className="h-4 w-4" />
                   </button>
                 </div>
@@ -4758,56 +4782,56 @@ export default function PlannerPage() {
                             className={cn(navTabClass(activeTab === 'gantt'))}
                           >
                             <GanttChartSquare className="h-3.5 w-3.5" />
-                            <span className="hidden sm:inline">Programación</span>
+                            <span className="hidden sm:inline"><LocalizedText text={"Programación"} /></span>
                            </button>}
                            {getPermissionLevel(user.id, 'planning', 'daily') !== 'none' && <button
                              onClick={() => setActiveTab('daily')}
                              className={cn(navTabClass(activeTab === 'daily'))}
                            >
                              <ListTodo className="h-3.5 w-3.5" />
-                             <span className="hidden sm:inline">Plan Día a Día</span>
+                             <span className="hidden sm:inline"><LocalizedText text={"Plan Día a Día"} /></span>
                            </button>}
                            {getPermissionLevel(user.id, 'planning', 'plan-semana') !== 'none' && <button
                              onClick={() => setActiveTab('plan-semana')}
                              className={cn(navTabClass(activeTab === 'plan-semana'))}
                            >
                              <CalendarRange className="h-3.5 w-3.5" />
-                             <span className="hidden sm:inline">Plan Semana</span>
+                             <span className="hidden sm:inline"><LocalizedText text={"Plan Semana"} /></span>
                            </button>}
                            {getPermissionLevel(user.id, 'planning', 'seguimiento-prodt') !== 'none' && <button
                              onClick={() => setActiveTab('seguimiento-prodt')}
                              className={cn(navTabClass(activeTab === 'seguimiento-prodt'))}
                            >
                              <BarChart3 className="h-3.5 w-3.5" />
-                             <span className="hidden sm:inline">Seguimiento Prodt</span>
+                             <span className="hidden sm:inline"><LocalizedText text={"Seguimiento Prodt"} /></span>
                            </button>}
                            {getPermissionLevel(user.id, 'planning', 'preparation') !== 'none' && <button
                              onClick={() => setActiveTab('preparation')}
                              className={cn(navTabClass(activeTab === 'preparation'))}
                            >
                              <FlaskConical className="h-3.5 w-3.5" />
-                             <span className="hidden sm:inline">Preparación</span>
+                             <span className="hidden sm:inline"><LocalizedText text={"Preparación"} /></span>
                            </button>}
                            {getPermissionLevel(user.id, 'planning', 'requirement') !== 'none' && <button
                              onClick={() => setActiveTab('requirement')}
                              className={cn(navTabClass(activeTab === 'requirement'))}
                            >
                              <ClipboardList className="h-3.5 w-3.5" />
-                             <span className="hidden sm:inline">Requerimiento</span>
+                             <span className="hidden sm:inline"><LocalizedText text={"Requerimiento"} /></span>
                            </button>}
                            {getPermissionLevel(user.id, 'planning', 'speeds') !== 'none' && <button
                              onClick={() => setActiveTab('speeds')}
                              className={cn(navTabClass(activeTab === 'speeds'))}
                            >
                              <Gauge className="h-3.5 w-3.5" />
-                             <span className="hidden sm:inline">Velocidades</span>
+                             <span className="hidden sm:inline"><LocalizedText text={"Velocidades"} /></span>
                            </button>}
                            {getPermissionLevel(user.id, 'planning', 'calculator') !== 'none' && <button
                              onClick={() => setActiveTab('calculator')}
                              className={cn(navTabClass(activeTab === 'calculator'))}
                            >
                              <CalculatorIcon className="h-3.5 w-3.5" />
-                             <span className="hidden sm:inline">Calculadora</span>
+                             <span className="hidden sm:inline"><LocalizedText text={"Calculadora"} /></span>
                            </button>}
                         </div>
                       </>
@@ -4840,7 +4864,7 @@ export default function PlannerPage() {
                              className={cn(navTabClass(activeTab === 'compliance-report'))}
                            >
                              <CheckCircle2 className="h-3.5 w-3.5" />
-                             <span className="hidden sm:inline">Cumplimiento</span>
+                             <span className="hidden sm:inline"><LocalizedText text={"Cumplimiento"} /></span>
                            </button>
                            </>
                          )}
@@ -4853,21 +4877,21 @@ export default function PlannerPage() {
                            className={cn(navTabClass(activeTab === 'recipes-editor'))}
                          >
                            <FlaskConical className="h-3.5 w-3.5" />
-                           <span className="hidden sm:inline">Recetas de Materia Prima</span>
+                           <span className="hidden sm:inline"><LocalizedText text={"Recetas de Materia Prima"} /></span>
                          </button>
                          <button 
                            onClick={() => setActiveTab('packaging-recipes-editor')}
                            className={cn(navTabClass(activeTab === 'packaging-recipes-editor'))}
                          >
                            <Package className="h-3.5 w-3.5" />
-                           <span className="hidden sm:inline">Recetas de Empaque</span>
+                           <span className="hidden sm:inline"><LocalizedText text={"Recetas de Empaque"} /></span>
                          </button>
                          <button
                            onClick={() => setActiveTab('formula-catalog')}
                            className={cn(navTabClass(activeTab === 'formula-catalog'))}
                          >
                            <CalculatorIcon className="h-3.5 w-3.5" />
-                           <span className="hidden sm:inline">Fórmulas de Tablas</span>
+                           <span className="hidden sm:inline"><LocalizedText text={"Fórmulas de Tablas"} /></span>
                          </button>
                          {isAdmin && (
                            <button
@@ -4875,7 +4899,7 @@ export default function PlannerPage() {
                              className={cn(navTabClass(activeTab === 'admin-data-editor'))}
                            >
                              <Settings className="h-3.5 w-3.5" />
-                             <span className="hidden sm:inline">Editor de Datos</span>
+                             <span className="hidden sm:inline"><LocalizedText text={"Editor de Datos"} /></span>
                            </button>
                          )}
                        </div>
@@ -4928,7 +4952,7 @@ export default function PlannerPage() {
                            className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full font-black uppercase text-[10px] tracking-widest whitespace-nowrap flex-shrink-0 outline-none select-none transition-none border-0 text-red-500 hover:bg-red-50 active:scale-95"
                          >
                            <Trash2 className="h-3.5 w-3.5" />
-                           Limpiar Plan
+                           <LocalizedText text={"Limpiar Plan"} />
                           </button>
                                       </div>
                                    )}
@@ -5073,7 +5097,7 @@ export default function PlannerPage() {
                                   <PopoverTrigger asChild>
                                     <button className="pointer-events-auto inline-flex items-center gap-2 h-9 pl-3 pr-4 rounded-full font-bold text-[10px] whitespace-nowrap flex-shrink-0 outline-none select-none border-0 bg-white text-slate-700 shadow-sm transition-none">
                                       <CalendarIcon className="h-3.5 w-3.5 text-primary" />
-                                      Semana {getISOWeek(plantaWeekStartDate)}
+                                      <LocalizedText text={"Semana"} /> {getISOWeek(plantaWeekStartDate)}
                                     </button>
                                   </PopoverTrigger>
                                   <PopoverContent className="p-0 w-72" align="start">
@@ -5083,13 +5107,13 @@ export default function PlannerPage() {
                                           const d = new Date(plantaWeekStartDate);
                                           d.setFullYear(d.getFullYear() - 1);
                                           setPlantaWeekStartDate(d);
-                                        }} className="h-7 px-2 text-[10px] font-bold bg-white border border-slate-200 rounded-md hover:bg-slate-50">← Año</button>
+                                        }} className="h-7 px-2 text-[10px] font-bold bg-white border border-slate-200 rounded-md hover:bg-slate-50"><LocalizedText text={"← Año"} /></button>
                                         <span className="text-[11px] font-black text-slate-700">{plantaWeekStartDate.getFullYear()}</span>
                                         <button onClick={() => {
                                           const d = new Date(plantaWeekStartDate);
                                           d.setFullYear(d.getFullYear() + 1);
                                           setPlantaWeekStartDate(d);
-                                        }} className="h-7 px-2 text-[10px] font-bold bg-white border border-slate-200 rounded-md hover:bg-slate-50">Año →</button>
+                                        }} className="h-7 px-2 text-[10px] font-bold bg-white border border-slate-200 rounded-md hover:bg-slate-50"><LocalizedText text={"Año →"} /></button>
                                       </div>
                                       <div className="max-h-64 overflow-auto rounded-lg border border-slate-200">
                                         {weeksForYear.map((week) => (
@@ -5101,8 +5125,8 @@ export default function PlannerPage() {
                                               getISOWeek(plantaWeekStartDate) === week.isoWeek ? "bg-slate-800 text-white" : "hover:bg-slate-50"
                                             )}
                                           >
-                                            <span className="font-bold">Sem {week.isoWeek}</span>
-                                            <span className="text-[10px] opacity-70">{format(week.start, 'dd MMM', { locale: es })} - {format(week.end, 'dd MMM', { locale: es })}</span>
+                                            <span className="font-bold"><LocalizedText text={"Sem"} /> {week.isoWeek}</span>
+                                            <span className="text-[10px] opacity-70">{format(week.start, 'dd MMM', { locale: dateLocale })} - {format(week.end, 'dd MMM', { locale: dateLocale })}</span>
                                           </button>
                                         ))}
                                       </div>
@@ -5117,7 +5141,7 @@ export default function PlannerPage() {
                                className="inline-flex items-center gap-1.5 h-9 pl-4 pr-5 rounded-full font-black uppercase text-[10px] tracking-widest whitespace-nowrap flex-shrink-0 outline-none select-none transition-none border-0 bg-slate-800 text-white shadow-sm hover:bg-slate-900 active:scale-95"
                              >
                                <Plus className="h-3.5 w-3.5" />
-                               Nueva Tarea
+                               <LocalizedText text={"Nueva Tarea"} />
                              </button>
                            )}
                         </div>
@@ -5154,10 +5178,10 @@ export default function PlannerPage() {
                                  <div className="flex items-center gap-3 no-print pointer-events-auto">
                                    <Select value={paradaFiltroLinea} onValueChange={setParadaFiltroLinea}>
                                      <SelectTrigger className="h-9 w-44 text-[10px] font-bold uppercase tracking-wider rounded-lg border-slate-200">
-                                       <SelectValue placeholder="Todas las líneas" />
+                                       <SelectValue placeholder={translate("Todas las líneas")} />
                                      </SelectTrigger>
                                      <SelectContent>
-                                       <SelectItem value="all">Todas las líneas</SelectItem>
+                                       <SelectItem value="all"><LocalizedText text={"Todas las líneas"} /></SelectItem>
                                        {LINES.map((l) => (
                                          <SelectItem key={l} value={l}>{l}</SelectItem>
                                        ))}
@@ -5168,22 +5192,22 @@ export default function PlannerPage() {
                                      value={paradaFiltroFecha} 
                                      onChange={(e) => setParadaFiltroFecha(e.target.value)}
                                      className="pointer-events-auto h-9 text-[11px] w-44 bg-white"
-                                     placeholder="Filtrar fecha"
+                                     placeholder={translate("Filtrar fecha")}
                                    />
                                     {paradaFiltroFecha && (
                                       <button 
                                         onClick={() => setParadaFiltroFecha('')}
                                         className="h-9 px-3 text-[10px] font-bold bg-white border border-slate-200 rounded-md hover:bg-slate-50"
                                       >
-                                        Limpiar
+                                        <LocalizedText text={"Limpiar"} />
                                       </button>
                                     )}
                                     <Select value={paradaFiltroTurno} onValueChange={setParadaFiltroTurno}>
                                       <SelectTrigger className="h-9 w-32 text-[10px] font-bold uppercase tracking-wider rounded-lg border-slate-200">
-                                        <SelectValue placeholder="Todos los turnos" />
+                                        <SelectValue placeholder={translate("Todos los turnos")} />
                                       </SelectTrigger>
                                       <SelectContent>
-                                        <SelectItem value="all">Todos los turnos</SelectItem>
+                                        <SelectItem value="all"><LocalizedText text={"Todos los turnos"} /></SelectItem>
                                         {TURNOS_INFORME_OPERACIONAL.map((t) => (
                                           <SelectItem key={t} value={t}>{t}</SelectItem>
                                         ))}
@@ -5191,10 +5215,10 @@ export default function PlannerPage() {
                                     </Select>
                                     <Select value={paradaFiltroEquipo} onValueChange={setParadaFiltroEquipo}>
                                       <SelectTrigger className="h-9 w-56 text-[10px] font-bold uppercase tracking-wider rounded-lg border-slate-200">
-                                        <SelectValue placeholder="Todos los equipos" />
+                                        <SelectValue placeholder={translate("Todos los equipos")} />
                                       </SelectTrigger>
                                       <SelectContent>
-                                        <SelectItem value="all">Todos los equipos</SelectItem>
+                                        <SelectItem value="all"><LocalizedText text={"Todos los equipos"} /></SelectItem>
                                         {EQUIPOS_INFORME_OPERACIONAL.map((e) => (
                                           <SelectItem key={e} value={e}>{e}</SelectItem>
                                         ))}
@@ -5202,17 +5226,17 @@ export default function PlannerPage() {
                                     </Select>
                                     <Select value={paradaFiltroTipo} onValueChange={setParadaFiltroTipo}>
                                       <SelectTrigger className="h-9 w-56 text-[10px] font-bold uppercase tracking-wider rounded-lg border-slate-200">
-                                        <SelectValue placeholder="Todos los tipos de parada" />
+                                        <SelectValue placeholder={translate("Todos los tipos de parada")} />
                                       </SelectTrigger>
                                       <SelectContent>
-                                        <SelectItem value="all">Todos los tipos de parada</SelectItem>
+                                        <SelectItem value="all"><LocalizedText text={"Todos los tipos de parada"} /></SelectItem>
                                         {TIPOS_PARADA_INFORME_OPERACIONAL.map((tipo) => (
                                           <SelectItem key={tipo} value={tipo}>{tipo}</SelectItem>
                                         ))}
                                       </SelectContent>
                                     </Select>
                                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                                       {filteredOperationalReports.length} registros
+                                       {filteredOperationalReports.length} <LocalizedText text={"registros"} />
                                    </span>
                                     <Button
                                        type="button"
@@ -5225,7 +5249,7 @@ export default function PlannerPage() {
                                     </Button>
                                     {operationalReportPdfStatus === 'error' && (
                                        <span role="alert" className="text-[10px] font-bold text-red-600">
-                                         No se pudo generar el PDF.
+                                         <LocalizedText text={"No se pudo generar el PDF."} />
                                        </span>
                                     )}
                                  </div>
@@ -5239,23 +5263,23 @@ export default function PlannerPage() {
                                       <Table>
                                      <TableHeader className="sticky top-0 z-30">
                                         <TableRow className="bg-[#1a3d6b] hover:bg-[#1a3d6b] text-white border-none">
-                                         <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2">Fecha</TableHead>
-                                         <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2">Sem</TableHead>
-                                         <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2">Turno</TableHead>
-                                         <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2">Operador</TableHead>
-                                         <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2">Línea</TableHead>
-                                         <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2">Equipo</TableHead>
-                                         <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2">Tipo de Parada</TableHead>
-                                         <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2 text-center">I-Parada</TableHead>
-                                         <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2 text-center">F-Parada</TableHead>
-                                          <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2 text-center">T-Parada</TableHead>
-                                           <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2">Motivo de Parada</TableHead>
-                                         <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2">Orden</TableHead>
-                                         <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2">Observaciones</TableHead>
+                                         <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2"><LocalizedText text={"Fecha"} /></TableHead>
+                                         <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2"><LocalizedText text={"Sem"} /></TableHead>
+                                         <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2"><LocalizedText text={"Turno"} /></TableHead>
+                                         <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2"><LocalizedText text={"Operador"} /></TableHead>
+                                         <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2"><LocalizedText text={"Línea"} /></TableHead>
+                                         <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2"><LocalizedText text={"Equipo"} /></TableHead>
+                                         <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2"><LocalizedText text={"Tipo de Parada"} /></TableHead>
+                                         <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2 text-center"><LocalizedText text={"I-Parada"} /></TableHead>
+                                         <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2 text-center"><LocalizedText text={"F-Parada"} /></TableHead>
+                                          <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2 text-center"><LocalizedText text={"T-Parada"} /></TableHead>
+                                           <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2"><LocalizedText text={"Motivo de Parada"} /></TableHead>
+                                         <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2"><LocalizedText text={"Orden"} /></TableHead>
+                                         <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2"><LocalizedText text={"Observaciones"} /></TableHead>
                                           {(user?.id === 'alex.mds' || user?.id === 'maria.mds') && (
-                                            <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2">Usuario</TableHead>
+                                            <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2"><LocalizedText text={"Usuario"} /></TableHead>
                                           )}
-                                          <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2 w-16">Acciones</TableHead>
+                                          <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2 w-16"><LocalizedText text={"Acciones"} /></TableHead>
                                         </TableRow>
                                      </TableHeader>
                                       <TableBody>
@@ -5277,8 +5301,8 @@ export default function PlannerPage() {
                                                  <TableCell className="px-2 py-2"><Input value={editForm.linea ?? row.linea ?? ''} onChange={(e) => setEditForm({...editForm, linea: e.target.value})} className="h-8 text-[10px]" /></TableCell>
                                                  <TableCell className="px-2 py-2"><Input value={editForm.equipo ?? row.equipo ?? ''} onChange={(e) => setEditForm({...editForm, equipo: e.target.value})} className="h-8 text-[10px]" /></TableCell>
                                                   <TableCell className="px-2 py-2"><Input value={editForm.tipoParada ?? row.tipoParada ?? ''} onChange={(e) => setEditForm({...editForm, tipoParada: e.target.value, equipo: EQUIPO_ACTIVO_POR_TIPO.has(e.target.value) ? editForm.equipo : '', operador: EQUIPO_ACTIVO_POR_TIPO.has(e.target.value) ? editForm.operador : ''})} className="h-8 text-[10px]" /></TableCell>
-                                                    <TableCell className="px-2 py-2 whitespace-nowrap"><Input type="text" inputMode="numeric" placeholder="HH:MM" autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} maxLength={5} value={editForm.inicioParada ?? row.inicioParada ?? ''} onChange={onChangeHora((v) => setEditForm({...editForm, inicioParada: v}))} className="h-8 text-[10px] w-24" /></TableCell>
-                                                    <TableCell className="px-2 py-2 whitespace-nowrap"><Input type="text" inputMode="numeric" placeholder="HH:MM" autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} maxLength={5} value={editForm.finParada ?? row.finParada ?? ''} onChange={onChangeHora((v) => setEditForm({...editForm, finParada: v}))} className="h-8 text-[10px] w-24" /></TableCell>
+                                                    <TableCell className="px-2 py-2 whitespace-nowrap"><Input type="text" inputMode="numeric" placeholder={translate("HH:MM")} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} maxLength={5} value={editForm.inicioParada ?? row.inicioParada ?? ''} onChange={onChangeHora((v) => setEditForm({...editForm, inicioParada: v}))} className="h-8 text-[10px] w-24" /></TableCell>
+                                                    <TableCell className="px-2 py-2 whitespace-nowrap"><Input type="text" inputMode="numeric" placeholder={translate("HH:MM")} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} maxLength={5} value={editForm.finParada ?? row.finParada ?? ''} onChange={onChangeHora((v) => setEditForm({...editForm, finParada: v}))} className="h-8 text-[10px] w-24" /></TableCell>
                                                   <TableCell className="px-2 py-2 whitespace-nowrap"><Input type="text" value={editForm.totalMin ?? row.totalMin ?? ''} readOnly className="h-8 text-[10px] w-16 bg-slate-100" /></TableCell>
                                                   <TableCell className="px-2 py-2 max-w-[180px]">
                                                     <textarea
@@ -5286,7 +5310,7 @@ export default function PlannerPage() {
                                                       onChange={(e) => setEditForm({...editForm, falla: e.target.value})}
                                                       rows={2}
                                                       className="w-full max-w-[180px] resize-y whitespace-pre-wrap break-words rounded-md border border-input bg-background px-2 py-1 text-[10px] [overflow-wrap:anywhere]"
-                                                      aria-label="Motivo de Parada"
+                                                      aria-label={translate("Motivo de Parada")}
                                                     />
                                                   </TableCell>
                                                  <TableCell className="px-2 py-2"><Input value={editForm.orden ?? row.orden ?? ''} onChange={(e) => setEditForm({...editForm, orden: e.target.value})} className="h-8 text-[10px]" /></TableCell>
@@ -5416,7 +5440,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                             ) : (
                                               <>
                                                  <TableCell className="px-2 py-2 text-[11px] font-medium text-slate-700 whitespace-nowrap">{formatearFecha(row.fecha)}</TableCell>
-                                                <TableCell className="px-2 py-2 text-[11px] font-medium text-slate-500 text-center">Sem {row.semana}</TableCell>
+                                                <TableCell className="px-2 py-2 text-[11px] font-medium text-slate-500 text-center"><LocalizedText text={"Sem"} /> {row.semana}</TableCell>
                                                 <TableCell className="px-2 py-2 text-[11px] font-bold uppercase text-slate-600 text-center">{row.turno}</TableCell>
                                                 <TableCell className="px-2 py-2 text-[11px] font-semibold text-slate-800 whitespace-nowrap">{row.operador}</TableCell>
                                                 <TableCell className="px-2 py-2 text-[11px] font-bold text-slate-900 whitespace-nowrap">{row.linea}</TableCell>
@@ -5424,18 +5448,18 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                                 <TableCell className="px-2 py-2 text-[11px] text-slate-700 whitespace-nowrap">{row.tipoParada}</TableCell>
                                                   <TableCell className="px-2 py-2 text-[11px] text-slate-600 text-center tabular-nums whitespace-nowrap">{normalizarHora(row.inicioParada)}</TableCell>
                                                   <TableCell className="px-2 py-2 text-[11px] text-slate-600 text-center tabular-nums whitespace-nowrap">{normalizarHora(row.finParada)}</TableCell>
-                                                  <TableCell className="px-2 py-2 text-[11px] font-bold text-slate-800 text-center tabular-nums whitespace-nowrap">{row.totalMin} min</TableCell>
+                                                  <TableCell className="px-2 py-2 text-[11px] font-bold text-slate-800 text-center tabular-nums whitespace-nowrap">{row.totalMin} <LocalizedText text={"min"} /></TableCell>
                                                  <TableCell className="px-2 py-2 max-w-[180px] whitespace-pre-wrap break-words text-[11px] text-slate-600 [overflow-wrap:anywhere]" title={row.falla}>{row.falla}</TableCell>
                                                  <TableCell className="px-2 py-2 text-[11px] font-mono text-slate-600 whitespace-nowrap">
                                                    {row.orden}
                                                    {row.bloqueado !== false && (
                                                      <span className="ml-1.5 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-black uppercase text-[8px] tracking-widest">
-                                                       <CheckCircle2 className="h-2.5 w-2.5" />COMPLETADO
+                                                       <CheckCircle2 className="h-2.5 w-2.5" /><LocalizedText text={"COMPLETADO"} />
                                                      </span>
                                                    )}
                                                      {row.bloqueado === false && (user?.id === 'prodt.mds' || user?.id === 'prodt1.mds' || user?.id === 'prodt2.mds') && (
                                                      <span className="ml-1.5 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700 font-black uppercase text-[8px] tracking-widest">
-                                                       Pendiente
+                                                       <LocalizedText text={"Pendiente"} />
                                                      </span>
                                                    )}
                                                  </TableCell>
@@ -5452,7 +5476,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                                             </Button>
                                                           </TooltipTrigger>
                                                           <TooltipContent>
-                                                            <span className="text-xs font-black uppercase text-slate-800">Pasar a Pendiente</span>
+                                                            <span className="text-xs font-black uppercase text-slate-800"><LocalizedText text={"Pasar a Pendiente"} /></span>
                                                           </TooltipContent>
                                                         </Tooltip>
                                                       )}
@@ -5488,7 +5512,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                         }).length === 0 && (
                                         <TableRow>
                                            <TableCell colSpan={(user?.id === 'alex.mds' || user?.id === 'maria.mds') ? 16 : 15} className="text-center py-10 text-slate-400 font-bold uppercase text-[11px] tracking-wider">
-                                             Sin registros para el filtro seleccionado
+                                             <LocalizedText text={"Sin registros para el filtro seleccionado"} />
                                            </TableCell>
                                         </TableRow>
                                       )}
@@ -5503,10 +5527,10 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                   <div className="flex flex-wrap items-center gap-3 no-print pointer-events-auto">
                                     <Select value={ordenFiltroLinea} onValueChange={setOrdenFiltroLinea}>
                                       <SelectTrigger className="h-9 w-44 text-[10px] font-bold uppercase tracking-wider rounded-lg border-slate-200">
-                                        <SelectValue placeholder="Todas las líneas" />
+                                        <SelectValue placeholder={translate("Todas las líneas")} />
                                       </SelectTrigger>
                                       <SelectContent>
-                                        <SelectItem value="all">Todas las líneas</SelectItem>
+                                        <SelectItem value="all"><LocalizedText text={"Todas las líneas"} /></SelectItem>
                                         {LINES.map((l) => (
                                           <SelectItem key={l} value={l}>{l}</SelectItem>
                                         ))}
@@ -5515,14 +5539,14 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                     <Input
                                       value={ordenBusqueda}
                                       onChange={(e) => setOrdenBusqueda(e.target.value)}
-                                      placeholder="Buscar orden, solicitante, falla, máquina..."
+                                      placeholder={translate("Buscar orden, solicitante, falla, máquina...")}
                                       className="h-9 text-[11px] w-72"
                                     />
                                     {ordenBusqueda && (
-                                      <button onClick={() => setOrdenBusqueda('')} className="h-9 px-3 rounded-lg text-[10px] font-bold uppercase tracking-wider text-slate-500 hover:bg-slate-100">Limpiar</button>
+                                      <button onClick={() => setOrdenBusqueda('')} className="h-9 px-3 rounded-lg text-[10px] font-bold uppercase tracking-wider text-slate-500 hover:bg-slate-100"><LocalizedText text={"Limpiar"} /></button>
                                     )}
                                     <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider ml-auto">
-                                        {filteredWorkOrders.length} registros
+                                        {filteredWorkOrders.length} <LocalizedText text={"registros"} />
                                     </span>
                                     <Button
                                       type="button"
@@ -5544,7 +5568,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                     </Button>
                                     {workOrdersPdfStatus === 'error' && (
                                       <span role="alert" className="text-[10px] font-bold text-red-600">
-                                        No se pudo generar el PDF.
+                                        <LocalizedText text={"No se pudo generar el PDF."} />
                                       </span>
                                     )}
                                   </div>
@@ -5552,31 +5576,31 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                        <Table className={cn("min-w-[2200px] w-max", activeModuleReadOnly && "pointer-events-none")}>
                                      <TableHeader className="sticky top-0 z-30">
                                          <TableRow className="bg-[#1a3d6b] hover:bg-[#1a3d6b] text-white border-none">
-                                            <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2 sticky left-0 z-40 bg-[#1a3d6b]">I-FECHA</TableHead>
-                                            <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2 sticky left-[72px] z-40 bg-[#1a3d6b]">ORDEN</TableHead>
-                                            <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2">F-FECHA</TableHead>
-                                            <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2">SEM</TableHead>
-                                            <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2">TURNO</TableHead>
-                                            <TableHead className="w-[90px] min-w-[90px] max-w-[90px] whitespace-normal text-white font-black text-[9px] uppercase tracking-wider h-10 px-2">SOLICITANTE</TableHead>
-                                            <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2 sticky left-[150px] z-40 bg-[#1a3d6b]">LÍNEA</TableHead>
-                                            <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2">AVISO</TableHead>
-                                            <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2">MÁQUINA</TableHead>
-                                            <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2">I-PARADA</TableHead>
-                                            <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2 text-center">I-MTTO</TableHead>
-                                            <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2 text-center">F-MTTO</TableHead>
-                                            <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2">F-PARADA</TableHead>
-                                            <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2 text-center">T-MTTO</TableHead>
-                                             <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2">T-PARADA</TableHead>
-                                              <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2">MTTO</TableHead>
-                                              <TableHead className="w-[180px] min-w-[180px] max-w-[180px] text-white font-black text-[9px] uppercase tracking-wider h-10 px-2">FALLA</TableHead>
-                                              <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2">MTTO / ESP</TableHead>
-                                              <TableHead className="w-[180px] min-w-[180px] max-w-[180px] text-white font-black text-[9px] uppercase tracking-wider h-10 px-2 whitespace-normal">DESCRIPCIÓN DE LA FALLA POR EL SOLICITANTE</TableHead>
-                                               <TableHead className="w-[180px] min-w-[180px] max-w-[180px] text-white font-black text-[9px] uppercase tracking-wider h-10 px-2 whitespace-normal">DESCRIPCIÓN DE LA ACCIÓN DE MANTENIMIENTO</TableHead>
-                                               <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2">OBSERVACIONES</TableHead>
+                                            <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2 sticky left-0 z-40 bg-[#1a3d6b]"><LocalizedText text={"I-FECHA"} /></TableHead>
+                                            <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2 sticky left-[72px] z-40 bg-[#1a3d6b]"><LocalizedText text={"ORDEN"} /></TableHead>
+                                            <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2"><LocalizedText text={"F-FECHA"} /></TableHead>
+                                            <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2"><LocalizedText text={"SEM"} /></TableHead>
+                                            <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2"><LocalizedText text={"TURNO"} /></TableHead>
+                                            <TableHead className="w-[90px] min-w-[90px] max-w-[90px] whitespace-normal text-white font-black text-[9px] uppercase tracking-wider h-10 px-2"><LocalizedText text={"SOLICITANTE"} /></TableHead>
+                                            <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2 sticky left-[150px] z-40 bg-[#1a3d6b]"><LocalizedText text={"LÍNEA"} /></TableHead>
+                                            <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2"><LocalizedText text={"AVISO"} /></TableHead>
+                                            <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2"><LocalizedText text={"MÁQUINA"} /></TableHead>
+                                            <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2"><LocalizedText text={"I-PARADA"} /></TableHead>
+                                            <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2 text-center"><LocalizedText text={"I-MTTO"} /></TableHead>
+                                            <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2 text-center"><LocalizedText text={"F-MTTO"} /></TableHead>
+                                            <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2"><LocalizedText text={"F-PARADA"} /></TableHead>
+                                            <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2 text-center"><LocalizedText text={"T-MTTO"} /></TableHead>
+                                             <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2"><LocalizedText text={"T-PARADA"} /></TableHead>
+                                              <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2"><LocalizedText text={"MTTO"} /></TableHead>
+                                              <TableHead className="w-[180px] min-w-[180px] max-w-[180px] text-white font-black text-[9px] uppercase tracking-wider h-10 px-2"><LocalizedText text={"FALLA"} /></TableHead>
+                                              <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2"><LocalizedText text={"MTTO / ESP"} /></TableHead>
+                                              <TableHead className="w-[180px] min-w-[180px] max-w-[180px] text-white font-black text-[9px] uppercase tracking-wider h-10 px-2 whitespace-normal"><LocalizedText text={"DESCRIPCIÓN DE LA FALLA POR EL SOLICITANTE"} /></TableHead>
+                                               <TableHead className="w-[180px] min-w-[180px] max-w-[180px] text-white font-black text-[9px] uppercase tracking-wider h-10 px-2 whitespace-normal"><LocalizedText text={"DESCRIPCIÓN DE LA ACCIÓN DE MANTENIMIENTO"} /></TableHead>
+                                               <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2"><LocalizedText text={"OBSERVACIONES"} /></TableHead>
                                                 {(user?.id === 'alex.mds' || user?.id === 'maria.mds') && (
-                                                  <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2">Usuario</TableHead>
+                                                  <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2"><LocalizedText text={"Usuario"} /></TableHead>
                                                 )}
-                                                <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2 w-16">Acciones</TableHead>
+                                                <TableHead className="text-white font-black text-[9px] uppercase tracking-wider h-10 px-2 w-16"><LocalizedText text={"Acciones"} /></TableHead>
                                             </TableRow>
                                        </TableHeader>
                                          <TableBody>
@@ -5604,7 +5628,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                            {filteredWorkOrders.length === 0 && (
                                               <TableRow>
                                                  <TableCell colSpan={(user?.id === 'alex.mds' || user?.id === 'maria.mds') ? 23 : 22} className="text-center py-10 text-slate-400 font-bold uppercase text-[11px] tracking-wider">
-                                                  Sin registros para el filtro seleccionado
+                                                  <LocalizedText text={"Sin registros para el filtro seleccionado"} />
                                                 </TableCell>
                                               </TableRow>
                                             )}
@@ -5698,7 +5722,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                    <div className="flex items-center bg-slate-100/50 p-1 rounded-full h-10 border border-slate-200 pointer-events-auto">
                                      <span className="inline-flex items-center justify-center gap-2 h-8 px-5 rounded-full font-bold text-[10px] uppercase tracking-widest whitespace-nowrap text-slate-600">
                                        <Package className="h-3.5 w-3.5" />
-                                       Inventarios
+                                       <LocalizedText text={"Inventarios"} />
                                      </span>
                                    </div>
                                  </div>
@@ -5729,7 +5753,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                              <div className="flex items-center gap-2 px-6 py-4 border-b border-slate-100">
                                                <div className="w-2 h-2 rounded-full bg-sky-500" />
                                                <h4 className="font-black text-[10px] uppercase tracking-widest text-slate-700">
-                                                 Diurno - Planificadas
+                                                 <LocalizedText text={"Diurno - Planificadas"} />
                                                </h4>
                                              </div>
                                               <div className="p-4">
@@ -5744,7 +5768,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                               <div className="flex items-center gap-2 px-6 py-4 border-b border-slate-100">
                                                 <div className="w-2 h-2 rounded-full bg-sky-500" />
                                                 <h4 className="font-black text-[10px] uppercase tracking-widest text-slate-700">
-                                                  Nocturno - Planificadas
+                                                  <LocalizedText text={"Nocturno - Planificadas"} />
                                                 </h4>
                                               </div>
                                               <div className="p-4">
@@ -5760,7 +5784,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                            <div className="flex items-center gap-2 px-6 py-4 border-b border-slate-100">
                                              <div className="w-2 h-2 rounded-full bg-sky-500" />
                                              <h4 className="font-black text-[10px] uppercase tracking-widest text-slate-700">
-                                               Diario - Planificadas
+                                               <LocalizedText text={"Diario - Planificadas"} />
                                              </h4>
                                            </div>
                                             <div className="p-4">
@@ -5804,7 +5828,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                     {produccionSubTab === 'inventarios' && (
                                       <div className="flex flex-col items-center justify-center h-full text-slate-400 uppercase font-black text-sm tracking-widest border-2 border-dashed border-slate-200 rounded-2xl bg-slate-50/50">
                                         <Package className="h-12 w-12 mb-4 opacity-20" />
-                                        Inventarios en Desarrollo
+                                        <LocalizedText text={"Inventarios en Desarrollo"} />
                                       </div>
                                     )}
                                 </div>
@@ -5850,7 +5874,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                )}
                               </div>
                             {reporteSubTab === 'tendencias' && (
-                               <div role="tablist" aria-label="Subsecciones de tendencias" className="mb-3 flex items-center gap-2">
+                               <div role="tablist" aria-label={translate("Subsecciones de tendencias")} className="mb-3 flex items-center gap-2">
                                  <button
                                    type="button"
                                    role="tab"
@@ -5861,7 +5885,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                      reporteTendenciasSubTab === 'alcance' ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"
                                    )}
                                  >
-                                   Alcance
+                                   <LocalizedText text={"Alcance"} />
                                  </button>
                                  <button
                                    type="button"
@@ -5873,7 +5897,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                      reporteTendenciasSubTab === 'paradas' ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"
                                    )}
                                  >
-                                   Paradas
+                                   <LocalizedText text={"Paradas"} />
                                  </button>
                                </div>
                             )}
@@ -5911,10 +5935,10 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                                   <table className="w-full border-collapse text-center" style={{ minWidth: 700 }}>
                                                     <thead>
                                                       <tr className="bg-slate-100">
-                                                        <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200">Planificado</th>
-                                                        <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200">Alcance</th>
-                                                        <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200">% Cumplimiento</th>
-                                                        <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200">Disponibilidad total</th>
+                                                        <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200"><LocalizedText text={"Planificado"} /></th>
+                                                        <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200"><LocalizedText text={"Alcance"} /></th>
+                                                        <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200"><LocalizedText text={"% Cumplimiento"} /></th>
+                                                        <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200"><LocalizedText text={"Disponibilidad total"} /></th>
                                                       </tr>
                                                     </thead>
                                                     <tbody>
@@ -5950,20 +5974,20 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                                 <table className="w-full border-collapse text-center" style={{ minWidth: 1400 }}>
                                                   <thead>
                                                     <tr className="bg-slate-100">
-                                                      <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 w-36 text-left">Línea</th>
-                                                      <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200 min-w-[80px]">Observaciones</th>
+                                                      <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 w-36 text-left"><LocalizedText text={"Línea"} /></th>
+                                                      <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200 min-w-[80px]"><LocalizedText text={"Observaciones"} /></th>
                                                     </tr>
                                                   </thead>
                                                   <tbody>
                                                     {[1,2,3,4,5,6,7].map((linea) => (
                                                       <tr key={linea} className={linea % 2 === 0 ? 'even:bg-slate-50/60' : ''}>
-                                                        <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-100 text-left" style={{ minWidth: '2cm' }}>Línea {linea}</td>
+                                                        <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-100 text-left" style={{ minWidth: '2cm' }}><LocalizedText text={"Línea"} /> {linea}</td>
                                                         <td className="px-2 py-1 border-b border-slate-100 text-left">
                                                           <input
                                                             type="text"
                                                             disabled={activeModuleReadOnly}
                                                             className="w-full bg-transparent text-[10px] text-slate-700 outline-none focus:bg-slate-50 rounded px-1 py-0.5"
-                                                            placeholder="Sin observaciones"
+                                                            placeholder={translate("Sin observaciones")}
                                                           />
                                                         </td>
                                                       </tr>
@@ -6029,20 +6053,20 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                                     <table className="w-full border-collapse text-center" style={{ minWidth: 1400 }}>
                                                       <thead>
                                                         <tr className="bg-slate-100">
-                                                          <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 w-36 text-left">Línea</th>
-                                                          <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200 min-w-[80px]">Observaciones</th>
+                                                          <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 w-36 text-left"><LocalizedText text={"Línea"} /></th>
+                                                          <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200 min-w-[80px]"><LocalizedText text={"Observaciones"} /></th>
                                                         </tr>
                                                       </thead>
                                                       <tbody>
                                                         {[1,2,3,4,5,6,7].map((linea) => (
                                                           <tr key={linea} className={linea % 2 === 0 ? 'even:bg-slate-50/60' : ''}>
-                                                            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-100 text-left">Línea {linea}</td>
+                                                            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-100 text-left"><LocalizedText text={"Línea"} /> {linea}</td>
                                                             <td className="px-2 py-1 border-b border-slate-100 text-left">
                                                               <input
                                                                 type="text"
                                                                 disabled={activeModuleReadOnly}
                                                                 className="w-full bg-transparent text-[10px] text-slate-700 outline-none focus:bg-slate-50 rounded px-1 py-0.5"
-                                                                placeholder="Sin observaciones"
+                                                                placeholder={translate("Sin observaciones")}
                                                               />
                                                             </td>
                                                           </tr>
@@ -6092,20 +6116,20 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                                     <table className="w-full border-collapse text-center" style={{ minWidth: 1400 }}>
                                                       <thead>
                                                         <tr className="bg-slate-100">
-                                                          <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 w-36 text-left">Línea</th>
-                                                          <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200 min-w-[80px]">Observaciones</th>
+                                                          <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 w-36 text-left"><LocalizedText text={"Línea"} /></th>
+                                                          <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200 min-w-[80px]"><LocalizedText text={"Observaciones"} /></th>
                                                         </tr>
                                                       </thead>
                                                       <tbody>
                                                         {[1,2,3,4,5,6,7].map((linea) => (
                                                           <tr key={linea} className={linea % 2 === 0 ? 'even:bg-slate-50/60' : ''}>
-                                                            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-100 text-left">Línea {linea}</td>
+                                                            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-100 text-left"><LocalizedText text={"Línea"} /> {linea}</td>
                                                             <td className="px-2 py-1 border-b border-slate-100 text-left">
                                                               <input
                                                                 type="text"
                                                                 disabled={activeModuleReadOnly}
                                                                 className="w-full bg-transparent text-[10px] text-slate-700 outline-none focus:bg-slate-50 rounded px-1 py-0.5"
-                                                                placeholder="Sin observaciones"
+                                                                placeholder={translate("Sin observaciones")}
                                                               />
                                                             </td>
                                                           </tr>
@@ -6163,7 +6187,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                    <PopoverTrigger asChild>
                                      <button className="pointer-events-auto inline-flex items-center gap-2 h-9 pl-3 pr-4 rounded-full font-bold text-[10px] whitespace-nowrap flex-shrink-0 outline-none select-none border-0 bg-white text-slate-700 shadow-sm transition-none">
                                        <CalendarIcon className="h-3.5 w-3.5 text-primary" />
-                                       Semana {getISOWeek(resumenSemanalWeekStartDate)}
+                                       <LocalizedText text={"Semana"} /> {getISOWeek(resumenSemanalWeekStartDate)}
                                      </button>
                                    </PopoverTrigger>
                                    <PopoverContent className="p-0 w-72" align="end">
@@ -6173,13 +6197,13 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                            const d = new Date(resumenSemanalWeekStartDate);
                                            d.setFullYear(d.getFullYear() - 1);
                                            setResumenSemanalWeekStartDate(d);
-                                         }} className="h-7 px-2 text-[10px] font-bold bg-white border border-slate-200 rounded-md hover:bg-slate-50">← Año</button>
+                                         }} className="h-7 px-2 text-[10px] font-bold bg-white border border-slate-200 rounded-md hover:bg-slate-50"><LocalizedText text={"← Año"} /></button>
                                          <span className="text-[11px] font-black text-slate-700">{resumenSemanalWeekStartDate.getFullYear()}</span>
                                          <button onClick={() => {
                                            const d = new Date(resumenSemanalWeekStartDate);
                                            d.setFullYear(d.getFullYear() + 1);
                                            setResumenSemanalWeekStartDate(d);
-                                         }} className="h-7 px-2 text-[10px] font-bold bg-white border border-slate-200 rounded-md hover:bg-slate-50">Año →</button>
+                                         }} className="h-7 px-2 text-[10px] font-bold bg-white border border-slate-200 rounded-md hover:bg-slate-50"><LocalizedText text={"Año →"} /></button>
                                        </div>
                                        <div className="max-h-64 overflow-auto rounded-lg border border-slate-200">
                                          {weeksForYearResumen.map((week) => (
@@ -6191,8 +6215,8 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                                getISOWeek(resumenSemanalWeekStartDate) === week.isoWeek ? "bg-slate-800 text-white" : "hover:bg-slate-50"
                                              )}
                                            >
-                                             <span className="font-bold">Sem {week.isoWeek}</span>
-                                             <span className="text-[10px] opacity-70">{format(week.start, 'dd MMM', { locale: es })} - {format(week.end, 'dd MMM', { locale: es })}</span>
+                                             <span className="font-bold"><LocalizedText text={"Sem"} /> {week.isoWeek}</span>
+                                             <span className="text-[10px] opacity-70">{format(week.start, 'dd MMM', { locale: dateLocale })} - {format(week.end, 'dd MMM', { locale: dateLocale })}</span>
                                            </button>
                                          ))}
                                        </div>
@@ -6204,7 +6228,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                              {resumenSemanalSubTab === 'tendencias' && (
                                <div className="mb-3 flex flex-wrap items-center gap-3 no-print">
                                  <label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-500">
-                                   Semana inicio
+                                   <LocalizedText text={"Semana inicio"} />
                                    <input
                                      type="week"
                                      value={resumenSemanalTendenciasInicio}
@@ -6219,7 +6243,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                    />
                                  </label>
                                  <label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-500">
-                                   Semana final
+                                   <LocalizedText text={"Semana final"} />
                                    <input
                                      type="week"
                                      value={resumenSemanalTendenciasFin}
@@ -6236,7 +6260,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                </div>
                              )}
                               {resumenSemanalSubTab === 'tendencias' && (
-                                <div role="tablist" aria-label="Subsecciones de tendencias semanales" className="mb-3 flex items-center gap-2">
+                                <div role="tablist" aria-label={translate("Subsecciones de tendencias semanales")} className="mb-3 flex items-center gap-2">
                                   {(['alcance', 'paradas'] as const).map((subTab) => (
                                     <button
                                       key={subTab}
@@ -6258,7 +6282,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                 {resumenSemanalSubTab === 'resumen' && (
                                   <div className="flex flex-col gap-3">
                                     <div className="text-[10px] font-black uppercase tracking-widest text-slate-500">
-                                      Semana {getISOWeek(resumenSemanalWeekStartDate)} · {format(startOfWeek(resumenSemanalWeekStartDate, { weekStartsOn: 1 }), 'dd/MM/yyyy')} al {format(addDays(startOfWeek(resumenSemanalWeekStartDate, { weekStartsOn: 1 }), 6), 'dd/MM/yyyy')}
+                                      <LocalizedText text={"Semana"} /> {getISOWeek(resumenSemanalWeekStartDate)} · {format(startOfWeek(resumenSemanalWeekStartDate, { weekStartsOn: 1 }), 'dd/MM/yyyy')} <LocalizedText text={"al"} /> {format(addDays(startOfWeek(resumenSemanalWeekStartDate, { weekStartsOn: 1 }), 6), 'dd/MM/yyyy')}
                                     </div>
                                     <ReporteTurnoTabla
                                       informesOperacionales={allInformesOperacionales}
@@ -6302,10 +6326,10 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                               <table className="w-full border-collapse text-center" style={{ minWidth: 700 }}>
                                                 <thead>
                                                   <tr className="bg-slate-100">
-                                                    <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200">Planificado</th>
-                                                    <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200">Alcance</th>
-                                                    <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200">% Cumplimiento</th>
-                                                    <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200">Disponibilidad total</th>
+                                                    <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200"><LocalizedText text={"Planificado"} /></th>
+                                                    <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200"><LocalizedText text={"Alcance"} /></th>
+                                                    <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200"><LocalizedText text={"% Cumplimiento"} /></th>
+                                                    <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200"><LocalizedText text={"Disponibilidad total"} /></th>
                                                   </tr>
                                                 </thead>
                                                 <tbody>
@@ -6455,7 +6479,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                ))}
                              </div>
                              {resumenMensualSubTab !== 'tendencias' && <label className="ml-auto flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-500">
-                               Mes y año
+                               <LocalizedText text={"Mes y año"} />
                                <input
                                  type="month"
                                  value={format(resumenMensualDate, 'yyyy-MM')}
@@ -6471,7 +6495,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                            {resumenMensualSubTab === 'tendencias' && (
                              <div className="mb-1 flex flex-wrap items-center gap-3 no-print">
                                <label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-500">
-                                 Mes inicio
+                                 <LocalizedText text={"Mes inicio"} />
                                  <input
                                    type="month"
                                    value={resumenMensualTendenciasInicio}
@@ -6486,7 +6510,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                  />
                                </label>
                                <label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-500">
-                                 Mes final
+                                 <LocalizedText text={"Mes final"} />
                                  <input
                                    type="month"
                                    value={resumenMensualTendenciasFin}
@@ -6503,7 +6527,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                              </div>
                            )}
                            {resumenMensualSubTab === 'tendencias' && (
-                             <div role="tablist" aria-label="Subsecciones de tendencias mensuales" className="mb-1 flex items-center gap-2">
+                             <div role="tablist" aria-label={translate("Subsecciones de tendencias mensuales")} className="mb-1 flex items-center gap-2">
                                {(['alcance', 'paradas'] as const).map((subTab) => (
                                  <button
                                    key={subTab}
@@ -6525,7 +6549,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                              {resumenMensualSubTab === 'mes' && (
                                <div className="flex flex-col gap-3">
                                  <div className="text-[10px] font-black uppercase tracking-widest text-slate-500 capitalize">
-                                   {format(resumenMensualDate, 'MMMM yyyy', { locale: es })}
+                                   {format(resumenMensualDate, 'MMMM yyyy', { locale: dateLocale })}
                                  </div>
                                  <ReporteTurnoTabla
                                    informesOperacionales={allInformesOperacionales}
@@ -6541,7 +6565,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                    velocidadesDt={velocidadesDt}
                                    allTasks={reporteTasks}
                                    ordenesSap={allOrdenesSap}
-                                   periodLabel={`Acumulado ${format(resumenMensualDate, 'MMMM yyyy', { locale: es })}`}
+                                   periodLabel={`Acumulado ${format(resumenMensualDate, 'MMMM yyyy', { locale: dateLocale })}`}
                                  />
                                  {(() => {
                                    const row = calcularTotalesDiario(
@@ -6569,10 +6593,10 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                            <table className="w-full border-collapse text-center" style={{ minWidth: 700 }}>
                                              <thead>
                                                <tr className="bg-slate-100">
-                                                 <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200">Planificado</th>
-                                                 <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200">Alcance</th>
-                                                 <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200">% Cumplimiento</th>
-                                                 <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200">Disponibilidad total</th>
+                                                 <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200"><LocalizedText text={"Planificado"} /></th>
+                                                 <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200"><LocalizedText text={"Alcance"} /></th>
+                                                 <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200"><LocalizedText text={"% Cumplimiento"} /></th>
+                                                 <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200"><LocalizedText text={"Disponibilidad total"} /></th>
                                                </tr>
                                              </thead>
                                              <tbody>
@@ -6637,7 +6661,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                      velocidadesDt={velocidadesDt}
                                      allTasks={reporteTasks}
                                      ordenesSap={allOrdenesSap}
-                                     periodLabel={`Acumulado ${format(resumenMensualDate, 'MMMM yyyy', { locale: es })}`}
+                                     periodLabel={`Acumulado ${format(resumenMensualDate, 'MMMM yyyy', { locale: dateLocale })}`}
                                    />
                                    <TablaResumenPorLinea
                                      informesOperacionales={allInformesOperacionales}
@@ -6672,32 +6696,32 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                             <div className="mx-auto max-w-5xl space-y-5">
                               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                                 <div>
-                                  <h2 className="text-lg font-black uppercase tracking-wider text-slate-800">Ciclos</h2>
-                                  <p className="mt-1 text-xs text-slate-500">Activa o desactiva los días en que se permite registrar paradas de líneas.</p>
+                                  <h2 className="text-lg font-black uppercase tracking-wider text-slate-800"><LocalizedText text={"Ciclos"} /></h2>
+                                  <p className="mt-1 text-xs text-slate-500"><LocalizedText text={"Activa o desactiva los días en que se permite registrar paradas de líneas."} /></p>
                                 </div>
                                 <Input
                                   type="month"
                                   value={ciclosMes}
                                   onChange={(event) => setCiclosMes(event.target.value)}
                                   className="pointer-events-auto w-full sm:w-48"
-                                  aria-label="Mes y año de Ciclos"
+                                  aria-label={translate("Mes y año de Ciclos")}
                                 />
                               </div>
                               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                                 <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3">
-                                  <div className="text-[10px] font-black uppercase tracking-widest text-emerald-700">Días activos</div>
+                                  <div className="text-[10px] font-black uppercase tracking-widest text-emerald-700"><LocalizedText text={"Días activos"} /></div>
                                   <div className="mt-1 text-2xl font-black text-emerald-800">
                                     {ciclosCalendario.days.filter((day) => ciclosDias?.[day] !== true).length}
                                   </div>
                                 </div>
                                 <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3">
-                                  <div className="text-[10px] font-black uppercase tracking-widest text-red-700">Días desactivados</div>
+                                  <div className="text-[10px] font-black uppercase tracking-widest text-red-700"><LocalizedText text={"Días desactivados"} /></div>
                                   <div className="mt-1 text-2xl font-black text-red-800">
                                     {ciclosCalendario.days.filter((day) => ciclosDias?.[day] === true).length}
                                   </div>
                                 </div>
                                 <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs font-medium leading-5 text-slate-600">
-                                  Los registros ya existentes se conservan. Desactivar un día bloquea nuevos registros con esa fecha.
+                                  <LocalizedText text={"Los registros ya existentes se conservan. Desactivar un día bloquea nuevos registros con esa fecha."} />
                                 </div>
                               </div>
                               <div className="rounded-2xl border border-slate-200 bg-white p-3 sm:p-5">
@@ -6720,7 +6744,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                           [day]: !previous[day],
                                         }))}
                                         aria-pressed={!desactivado}
-                                        aria-label={`${format(new Date(`${day}T00:00:00`), 'd MMMM yyyy', { locale: es })}: ${desactivado ? 'desactivado' : 'activo'}`}
+                                        aria-label={`${format(new Date(`${day}T00:00:00`), 'd MMMM yyyy', { locale: dateLocale })}: ${desactivado ? 'desactivado' : 'activo'}`}
                                         className={cn(
                                           'min-h-16 rounded-xl border p-2 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-20',
                                           desactivado
@@ -6738,7 +6762,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                 </div>
                               </div>
                               {!canWriteOperationalReports && (
-                                <p className="text-sm font-semibold text-amber-700">No tienes permiso para modificar los ciclos.</p>
+                                <p className="text-sm font-semibold text-amber-700"><LocalizedText text={"No tienes permiso para modificar los ciclos."} /></p>
                               )}
                               {ciclosDiasStore.loadError && (
                                 <p role="alert" className="text-sm font-semibold text-red-700">{ciclosDiasStore.loadError}</p>
@@ -6747,7 +6771,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                 <p role="alert" className="text-sm font-semibold text-red-700">{ciclosDiasStore.syncError}</p>
                               )}
                               {ciclosDiasStore.hasPendingChanges && !ciclosDiasStore.syncError && (
-                                <p role="status" className="text-xs font-semibold text-amber-700">Guardando cambios de Ciclos…</p>
+                                <p role="status" className="text-xs font-semibold text-amber-700"><LocalizedText text={"Guardando cambios de Ciclos…"} /></p>
                               )}
                             </div>
                           </div>
@@ -6782,7 +6806,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                           </div>
                           {procesosTabs.length === 0 && (
                             <p className="rounded-xl border border-slate-200 bg-white p-4 text-sm font-semibold text-slate-500">
-                              No tienes acceso a las secciones de Procesos.
+                              <LocalizedText text={"No tienes acceso a las secciones de Procesos."} />
                             </p>
                           )}
                           {procesosSubTab === 'ptab' && getProcesosLevel('ptab') !== 'none' && (
@@ -6816,18 +6840,18 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                         <button
                                           type="button"
                                           onClick={() => setPtabWeekStartDate((current) => addDays(current, -7))}
-                                          aria-label="Semana anterior"
+                                          aria-label={translate("Semana anterior")}
                                           className="pointer-events-auto inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
                                         >
                                           <ChevronLeft className="h-4 w-4" />
                                         </button>
                                         <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500">
-                                          Semana {getISOWeek(ptabWeekStartDate)} del {format(startOfWeek(ptabWeekStartDate, { weekStartsOn: 1 }), 'd/M/yyyy')} a {format(addDays(startOfWeek(ptabWeekStartDate, { weekStartsOn: 1 }), 6), 'd/M/yyyy')}
+                                          <LocalizedText text={"Semana"} /> {getISOWeek(ptabWeekStartDate)} <LocalizedText text={"del"} /> {format(startOfWeek(ptabWeekStartDate, { weekStartsOn: 1 }), 'd/M/yyyy')} <LocalizedText text={"a"} /> {format(addDays(startOfWeek(ptabWeekStartDate, { weekStartsOn: 1 }), 6), 'd/M/yyyy')}
                                         </span>
                                         <button
                                           type="button"
                                           onClick={() => setPtabWeekStartDate((current) => addDays(current, 7))}
-                                          aria-label="Semana siguiente"
+                                          aria-label={translate("Semana siguiente")}
                                           className="pointer-events-auto inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
                                         >
                                           <ChevronRight className="h-4 w-4" />
@@ -6839,20 +6863,20 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                         className="inline-flex h-9 self-end items-center gap-1.5 rounded-full border-0 bg-emerald-600 pl-3 pr-4 text-[10px] font-black uppercase tracking-widest text-white shadow-sm transition-none outline-none select-none active:scale-95"
                                       >
                                         <FileSpreadsheet className="h-3.5 w-3.5" />
-                                        Exportar Excel
+                                        <LocalizedText text={"Exportar Excel"} />
                                       </button>
                                     </div>
                                     <div className="flex-1 rounded-2xl border border-slate-100 bg-white overflow-x-auto">
                                       <div className="mb-2">
-                                        <span className="text-slate-700 font-black text-sm uppercase tracking-widest">Semana {getISOWeek(ptabWeekStartDate)}</span>
+                                        <span className="text-slate-700 font-black text-sm uppercase tracking-widest"><LocalizedText text={"Semana"} /> {getISOWeek(ptabWeekStartDate)}</span>
                                       </div>
                                       <table className="w-full border-collapse text-[11px]">
                                         <thead>
                                            <tr className="bg-[#ecab0f] text-white">
-                                            <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10">Descripción</th>
+                                            <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10"><LocalizedText text={"Descripción"} /></th>
                                             {getWeekDays(ptabWeekStartDate).map((day, idx) => (
                                               <th key={idx} className="px-2 py-2 text-center font-black uppercase tracking-wider border border-white/10">
-                                                {format(day, 'EEEE d/M/yy', { locale: es })}
+                                                {format(day, 'EEEE d/M/yy', { locale: dateLocale })}
                                               </th>
                                             ))}
                                           </tr>
@@ -6882,7 +6906,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                             );
                                           })}
                                           <tr className="bg-slate-100 font-black text-slate-700">
-                                            <td className="px-2 py-2 border border-slate-200 whitespace-nowrap">TOTAL AGUA SUM. POZOS LTS</td>
+                                            <td className="px-2 py-2 border border-slate-200 whitespace-nowrap"><LocalizedText text={"TOTAL AGUA SUM. POZOS LTS"} /></td>
                                              {getWeekDays(ptabWeekStartDate).map((day, idx) => {
                                                const dateStr = format(startOfDay(day), 'yyyy-MM-dd');
                                                const cellKey = getPtabAguaCellKey(dateStr, 'total');
@@ -6919,34 +6943,34 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                         </button>
                                       </PopoverTrigger>
                                       <PopoverContent className="p-0 w-auto" align="end">
-                                        <Calendar mode="single" selected={ptabInsumosFecha} onSelect={setPtabInsumosFecha} required locale={es} />
+                                        <Calendar mode="single" selected={ptabInsumosFecha} onSelect={setPtabInsumosFecha} required locale={dateLocale} />
                                       </PopoverContent>
                                     </Popover>
                                   </div>
                                   <div className="flex-1 rounded-2xl border border-slate-100 bg-white overflow-x-auto">
                                     <div className="mb-2">
-                                      <span className="text-slate-700 font-black text-sm uppercase tracking-widest">Consumo de insumos Químicos - {ptabInsumosFecha ? format(ptabInsumosFecha, 'EEEE d/M/yyyy', { locale: es }) : ''}</span>
+                                      <span className="text-slate-700 font-black text-sm uppercase tracking-widest"><LocalizedText text={"Consumo de insumos Químicos -"} /> {ptabInsumosFecha ? format(ptabInsumosFecha, 'EEEE d/M/yyyy', { locale: dateLocale }) : ''}</span>
                                     </div>
                                      <table className="ptab-insumos-dark-table w-full border-collapse text-[11px]">
                                        <thead>
                                            <tr className="bg-[#055651] text-white">
                                              <th colSpan={2} className="px-2 py-2 text-center font-black uppercase tracking-wider border border-white/10"></th>
-                                             <th colSpan={4} className="px-2 py-2 text-center font-black uppercase tracking-wider border border-white/10">Turno Diurno</th>
-                                             <th colSpan={4} className="px-2 py-2 text-center font-black uppercase tracking-wider border border-white/10 border-l-4 border-black">Turno Nocturno</th>
+                                             <th colSpan={4} className="px-2 py-2 text-center font-black uppercase tracking-wider border border-white/10"><LocalizedText text={"Turno Diurno"} /></th>
+                                             <th colSpan={4} className="px-2 py-2 text-center font-black uppercase tracking-wider border border-white/10 border-l-4 border-black"><LocalizedText text={"Turno Nocturno"} /></th>
                                              <th className="px-2 py-2 text-center font-black uppercase tracking-wider border border-white/10 min-w-[70px]"></th>
                                            </tr>
                                          <tr className="bg-[#d9ef9f] text-slate-900">
-                                           <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10 min-w-[70px]">Codigo</th>
-                                           <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10 min-w-[70px]">Quimico</th>
-                                           <th className="px-2 py-2 text-center font-black uppercase tracking-wider border border-white/10 min-w-[70px]">Inv. Inicial</th>
-                                           <th className="px-2 py-2 text-center font-black uppercase tracking-wider border border-white/10 min-w-[70px]">Recepcion</th>
-                                           <th className="px-2 py-2 text-center font-black uppercase tracking-wider border border-white/10 min-w-[70px]">Inv. Final</th>
-                                           <th className="px-2 py-2 text-center font-black uppercase tracking-wider border border-white/10 min-w-[70px]">Consumo</th>
-                                           <th className="px-2 py-2 text-center font-black uppercase tracking-wider border border-white/10 min-w-[70px] border-l-4 border-black">Inv. Inicial</th>
-                                           <th className="px-2 py-2 text-center font-black uppercase tracking-wider border border-white/10 min-w-[70px]">Recepcion</th>
-                                           <th className="px-2 py-2 text-center font-black uppercase tracking-wider border border-white/10 min-w-[70px]">Inv. Final</th>
-                                           <th className="px-2 py-2 text-center font-black uppercase tracking-wider border border-white/10 min-w-[70px]">Consumo</th>
-                                           <th className="px-2 py-2 text-center font-black uppercase tracking-wider border border-white/10 min-w-[70px]">Consumo Total</th>
+                                           <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10 min-w-[70px]"><LocalizedText text={"Codigo"} /></th>
+                                           <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10 min-w-[70px]"><LocalizedText text={"Quimico"} /></th>
+                                           <th className="px-2 py-2 text-center font-black uppercase tracking-wider border border-white/10 min-w-[70px]"><LocalizedText text={"Inv. Inicial"} /></th>
+                                           <th className="px-2 py-2 text-center font-black uppercase tracking-wider border border-white/10 min-w-[70px]"><LocalizedText text={"Recepcion"} /></th>
+                                           <th className="px-2 py-2 text-center font-black uppercase tracking-wider border border-white/10 min-w-[70px]"><LocalizedText text={"Inv. Final"} /></th>
+                                           <th className="px-2 py-2 text-center font-black uppercase tracking-wider border border-white/10 min-w-[70px]"><LocalizedText text={"Consumo"} /></th>
+                                           <th className="px-2 py-2 text-center font-black uppercase tracking-wider border border-white/10 min-w-[70px] border-l-4 border-black"><LocalizedText text={"Inv. Inicial"} /></th>
+                                           <th className="px-2 py-2 text-center font-black uppercase tracking-wider border border-white/10 min-w-[70px]"><LocalizedText text={"Recepcion"} /></th>
+                                           <th className="px-2 py-2 text-center font-black uppercase tracking-wider border border-white/10 min-w-[70px]"><LocalizedText text={"Inv. Final"} /></th>
+                                           <th className="px-2 py-2 text-center font-black uppercase tracking-wider border border-white/10 min-w-[70px]"><LocalizedText text={"Consumo"} /></th>
+                                           <th className="px-2 py-2 text-center font-black uppercase tracking-wider border border-white/10 min-w-[70px]"><LocalizedText text={"Consumo Total"} /></th>
                                          </tr>
                                        </thead>
                                         <tbody>
@@ -7025,7 +7049,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                               <div className="flex-1 rounded-2xl bg-slate-50/50 border border-slate-100">
                                 <div className="flex flex-col h-full gap-3">
                                   <div className="flex-1 rounded-2xl border border-dashed border-slate-200 bg-white/50 flex items-center justify-center text-slate-400 uppercase font-black text-sm tracking-widest">
-                                    PTAB
+                                    <LocalizedText text={"PTAB"} />
                                   </div>
                                 </div>
                               </div>
@@ -7073,7 +7097,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                                             setRSemanalSelectedMonth(month);
                                                           }}>
                                                           <SelectTrigger className="h-8 text-[11px]">
-                                                            <SelectValue placeholder="Mes" />
+                                                            <SelectValue placeholder={translate("Mes")} />
                                                           </SelectTrigger>
                                                           <SelectContent>
                                                             {rSemanalMonthOptions.map(m => (
@@ -7086,7 +7110,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                                             setRSemanalSelectedYear(year);
                                                           }}>
                                                           <SelectTrigger className="h-8 text-[11px]">
-                                                            <SelectValue placeholder="Año" />
+                                                            <SelectValue placeholder={translate("Año")} />
                                                           </SelectTrigger>
                                                           <SelectContent>
                                                             {rSemanalYearOptions.map(y => (
@@ -7101,7 +7125,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                                     <PopoverTrigger asChild>
                                                       <button className="pointer-events-auto inline-flex items-center gap-2 h-9 pl-3 pr-4 rounded-full font-bold text-[10px] whitespace-nowrap flex-shrink-0 outline-none select-none border-0 bg-white text-slate-700 shadow-sm transition-none">
                                                         <CalendarIcon className="h-3.5 w-3.5 text-primary" />
-                                                        Semana {getISOWeek(rSemanalWeekStartDate)}
+                                                        <LocalizedText text={"Semana"} /> {getISOWeek(rSemanalWeekStartDate)}
                                                       </button>
                                                     </PopoverTrigger>
                                                     <PopoverContent className="p-0 w-72" align="end">
@@ -7111,13 +7135,13 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                                             const d = new Date(rSemanalWeekStartDate);
                                                             d.setFullYear(d.getFullYear() - 1);
                                                             setRSemanalWeekStartDate(d);
-                                                          }} className="h-7 px-2 text-[10px] font-bold bg-white border border-slate-200 rounded-md hover:bg-slate-50">← Año</button>
+                                                          }} className="h-7 px-2 text-[10px] font-bold bg-white border border-slate-200 rounded-md hover:bg-slate-50"><LocalizedText text={"← Año"} /></button>
                                                           <span className="text-[11px] font-black text-slate-700">{rSemanalWeekStartDate.getFullYear()}</span>
                                                           <button onClick={() => {
                                                             const d = new Date(rSemanalWeekStartDate);
                                                             d.setFullYear(d.getFullYear() + 1);
                                                             setRSemanalWeekStartDate(d);
-                                                          }} className="h-7 px-2 text-[10px] font-bold bg-white border border-slate-200 rounded-md hover:bg-slate-50">Año →</button>
+                                                          }} className="h-7 px-2 text-[10px] font-bold bg-white border border-slate-200 rounded-md hover:bg-slate-50"><LocalizedText text={"Año →"} /></button>
                                                         </div>
                                                         <div ref={rSemanalWeeksContainerRef} className="max-h-64 overflow-auto rounded-lg border border-slate-200">
                                                           {weeksForYearRSemanal.map((week) => (
@@ -7130,8 +7154,8 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                                                 getISOWeek(rSemanalWeekStartDate) === week.isoWeek ? "bg-slate-800 text-white" : "hover:bg-slate-50"
                                                               )}
                                                             >
-                                                              <span className="font-bold">Sem {week.isoWeek}</span>
-                                                              <span className="text-[10px] opacity-70">{format(week.start, 'dd MMM', { locale: es })} - {format(week.end, 'dd MMM', { locale: es })}</span>
+                                                              <span className="font-bold"><LocalizedText text={"Sem"} /> {week.isoWeek}</span>
+                                                              <span className="text-[10px] opacity-70">{format(week.start, 'dd MMM', { locale: dateLocale })} - {format(week.end, 'dd MMM', { locale: dateLocale })}</span>
                                                             </button>
                                                           ))}
                                                         </div>
@@ -7141,19 +7165,19 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                                 </div>
                                                 <div className="flex-1 rounded-2xl border border-slate-100 bg-white overflow-x-auto">
                                                   <div className="mb-2">
-                                                    <span className="text-slate-700 font-black text-sm uppercase tracking-widest">Semana {getISOWeek(rSemanalWeekStartDate)} · {rSemanalMonthOptions.find(m => m.value === String(rSemanalSelectedMonth))?.label} {rSemanalSelectedYear}</span>
+                                                    <span className="text-slate-700 font-black text-sm uppercase tracking-widest"><LocalizedText text={"Semana"} /> {getISOWeek(rSemanalWeekStartDate)} · {rSemanalMonthOptions.find(m => m.value === String(rSemanalSelectedMonth))?.label} {rSemanalSelectedYear}</span>
                                                   </div>
                                                   <table className="w-full border-collapse text-[11px]">
                                                     <thead>
                                                     <tr className="bg-[#002D82] text-white">
-                                                        <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10">Consumo Agua</th>
+                                                        <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10"><LocalizedText text={"Consumo Agua"} /></th>
                                                         {getWeekDays(rSemanalWeekStartDate).filter((day) => {
                                                           const dayMonth = day.getMonth() + 1;
                                                           const dayYear = day.getFullYear();
                                                           return dayMonth === rSemanalSelectedMonth && dayYear === rSemanalSelectedYear;
                                                         }).map((day, idx) => (
                                                           <th key={idx} className="px-2 py-2 text-center font-black uppercase tracking-wider border border-white/10">
-                                                            {format(day, 'EEEE d/M/yy', { locale: es })}
+                                                            {format(day, 'EEEE d/M/yy', { locale: dateLocale })}
                                                           </th>
                                                         ))}
                                                       </tr>
@@ -7199,9 +7223,9 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                                  </div>
                                                    <div className="mt-4 bg-white rounded-2xl border border-slate-100">
                                                      <div className="flex items-center justify-between mb-2 px-4 pt-4">
-                                                       <div className="text-slate-700 font-black text-xs uppercase tracking-widest">Consumo de agua - Gráfico semanal</div>
+                                                       <div className="text-slate-700 font-black text-xs uppercase tracking-widest"><LocalizedText text={"Consumo de agua - Gráfico semanal"} /></div>
                                                        <Button size="sm" onClick={generarPDFRSemanalAgua} className="h-8 pl-3 pr-4 rounded-full bg-teal-600 text-white font-black uppercase text-[9px] tracking-widest hover:bg-teal-700 transition-none shadow-sm active:scale-95 flex items-center gap-1.5 whitespace-nowrap flex-shrink-0">
-                                                         <FileDown className="h-3.5 w-3.5" /> PDF
+                                                         <FileDown className="h-3.5 w-3.5" /> <LocalizedText text={"PDF"} />
                                                        </Button>
                                                      </div>
                                                         <div id="r-semanal-agua-chart" className="min-h-[420px] px-4 pb-4">
@@ -7214,7 +7238,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                         )}
                                         {rSemanalSubTab === 's-insumos' && getProcesosLevel('ptab.r-semanal.s-insumos') !== 'none' && (
                                          <div className="flex-1 rounded-2xl border border-dashed border-slate-200 bg-white/50 flex items-center justify-center text-slate-400 uppercase font-black text-sm tracking-widest">
-                                           S Insumos
+                                           <LocalizedText text={"S Insumos"} />
                                          </div>
                                        )}
                                      </div>
@@ -7261,7 +7285,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                                     <div className="flex flex-col gap-2">
                                                       <Select value={String(rMensualSelectedMonth)} onValueChange={(val) => setRMensualSelectedMonth(Number(val))}>
                                                         <SelectTrigger className="h-8 text-[11px]">
-                                                          <SelectValue placeholder="Mes" />
+                                                          <SelectValue placeholder={translate("Mes")} />
                                                         </SelectTrigger>
                                                         <SelectContent>
                                                           {rMensualMonthOptions.map(m => (
@@ -7271,7 +7295,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                                       </Select>
                                                       <Select value={String(rMensualSelectedYear)} onValueChange={(val) => setRMensualSelectedYear(Number(val))}>
                                                         <SelectTrigger className="h-8 text-[11px]">
-                                                          <SelectValue placeholder="Año" />
+                                                          <SelectValue placeholder={translate("Año")} />
                                                         </SelectTrigger>
                                                         <SelectContent>
                                                           {rMensualYearOptions.map(y => (
@@ -7290,10 +7314,10 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                                 <table className="w-full border-collapse text-[11px]">
                                                   <thead>
                                                      <tr className="bg-[#002D82] text-white">
-                                                      <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10">Consumo Agua</th>
+                                                      <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10"><LocalizedText text={"Consumo Agua"} /></th>
                                                       {getWeeksForMonth(rMensualSelectedYear, rMensualSelectedMonth).map((week, idx) => (
                                                         <th key={week.isoWeek} className="px-2 py-2 text-center font-black uppercase tracking-wider border border-white/10 min-w-[70px]">
-                                                          SEM {week.isoWeek}
+                                                          <LocalizedText text={"SEM"} /> {week.isoWeek}
                                                         </th>
                                                       ))}
                                                     </tr>
@@ -7332,7 +7356,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                                  </table>
                                                </div>
                                                <div className="mt-4 bg-white rounded-2xl border border-slate-100 p-4">
-                                                 <div className="text-slate-700 font-black text-xs uppercase tracking-widest mb-2">Consumo de agua - Gráfico mensual</div>
+                                                 <div className="text-slate-700 font-black text-xs uppercase tracking-widest mb-2"><LocalizedText text={"Consumo de agua - Gráfico mensual"} /></div>
                                                  <div className="min-h-[320px]">
                                                    <ConsumoAguaChart data={rMensualChartData} xAxisDataKey="semana" height={320} />
                                                  </div>
@@ -7343,7 +7367,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                       )}
                                      {rMensualSubTab === 'm-insumos' && getProcesosLevel('ptab.r-mensual.m-insumos') !== 'none' && (
                                        <div className="flex-1 rounded-2xl border border-dashed border-slate-200 bg-white/50 flex items-center justify-center text-slate-400 uppercase font-black text-sm tracking-widest">
-                                         M Insumos
+                                         <LocalizedText text={"M Insumos"} />
                                        </div>
                                      )}
                                    </div>
@@ -7355,7 +7379,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                           <div className="flex-1 bg-white rounded-[2.5rem] p-4">
                             <div className="flex-1 rounded-2xl bg-slate-50/50 border border-slate-100">
                               <div className="flex flex-col h-full gap-3">
-                                <div className="text-slate-400 uppercase font-black text-sm tracking-widest">MITECO</div>
+                                <div className="text-slate-400 uppercase font-black text-sm tracking-widest"><LocalizedText text={"MITECO"} /></div>
                               </div>
                             </div>
                           </div>
@@ -7465,21 +7489,21 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                         disabled={salaJarabeReadOnly}
                                         className="inline-flex items-center gap-2 h-9 px-4 rounded-full bg-[#006DB2] text-white font-black uppercase text-[10px] tracking-widest hover:bg-[#005a94] transition-none shadow-sm active:scale-95"
                                       >
-                                        Tanque Preparado
+                                        <LocalizedText text={"Tanque Preparado"} />
                                       </button>
                                       <Popover>
                                         <PopoverTrigger asChild>
                                           <button className="pointer-events-auto inline-flex items-center gap-2 h-9 pl-3 pr-4 rounded-full font-bold text-[10px] whitespace-nowrap flex-shrink-0 outline-none select-none border-0 bg-white text-slate-700 shadow-sm transition-none">
                                             <CalendarIcon className="h-3.5 w-3.5 text-primary" />
-                                            Semana {salaJarabePrepWeekNumber}
+                                            <LocalizedText text={"Semana"} /> {salaJarabePrepWeekNumber}
                                           </button>
                                         </PopoverTrigger>
                                         <PopoverContent className="p-0 w-72" align="end">
                                           <div className="flex flex-col p-2">
                                             <div className="flex items-center justify-between mb-2">
-                                              <button onClick={() => { const d = new Date(salaJarabePrepWeekStart); d.setFullYear(d.getFullYear() - 1); setSalaJarabePrepWeekStartDate(d); }} className="h-7 px-2 text-[10px] font-bold bg-white border border-slate-200 rounded-md hover:bg-slate-50">← Año</button>
+                                              <button onClick={() => { const d = new Date(salaJarabePrepWeekStart); d.setFullYear(d.getFullYear() - 1); setSalaJarabePrepWeekStartDate(d); }} className="h-7 px-2 text-[10px] font-bold bg-white border border-slate-200 rounded-md hover:bg-slate-50"><LocalizedText text={"← Año"} /></button>
                                               <span className="text-[11px] font-black text-slate-700">{salaJarabePrepWeekStart.getFullYear()}</span>
-                                              <button onClick={() => { const d = new Date(salaJarabePrepWeekStart); d.setFullYear(d.getFullYear() + 1); setSalaJarabePrepWeekStartDate(d); }} className="h-7 px-2 text-[10px] font-bold bg-white border border-slate-200 rounded-md hover:bg-slate-50">Año →</button>
+                                              <button onClick={() => { const d = new Date(salaJarabePrepWeekStart); d.setFullYear(d.getFullYear() + 1); setSalaJarabePrepWeekStartDate(d); }} className="h-7 px-2 text-[10px] font-bold bg-white border border-slate-200 rounded-md hover:bg-slate-50"><LocalizedText text={"Año →"} /></button>
                                             </div>
                                             <div className="max-h-64 overflow-auto rounded-lg border border-slate-200">
                                               {salaJarabePrepWeeks.map((week) => (
@@ -7491,8 +7515,8 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                                     salaJarabePrepWeekNumber === week.isoWeek ? "bg-slate-800 text-white" : "hover:bg-slate-50"
                                                   )}
                                                 >
-                                                  <span className="font-bold">Sem {week.isoWeek}</span>
-                                                  <span className="text-[10px] opacity-70">{format(week.start, 'dd MMM', { locale: es })} - {format(week.end, 'dd MMM', { locale: es })}</span>
+                                                  <span className="font-bold"><LocalizedText text={"Sem"} /> {week.isoWeek}</span>
+                                                  <span className="text-[10px] opacity-70">{format(week.start, 'dd MMM', { locale: dateLocale })} - {format(week.end, 'dd MMM', { locale: dateLocale })}</span>
                                                 </button>
                                               ))}
                                             </div>
@@ -7516,7 +7540,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                                    salaJarabeLinea === n ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"
                                                  )}
                                                >
-                                                 L{n}
+                                                 <LocalizedText text={"L"} />{n}
                                                </button>
                                              );
                                            })}
@@ -7526,13 +7550,13 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                        <div className="flex-1 bg-white rounded-[2.5rem] p-4">
                                          <div className="flex-1 rounded-2xl bg-slate-50/50 border border-slate-100">
                                            <div className="flex flex-col h-full gap-3">
-                                             <div className="text-slate-400 uppercase font-black text-sm tracking-widest">LINEA {salaJarabeLinea}</div>
+                                             <div className="text-slate-400 uppercase font-black text-sm tracking-widest"><LocalizedText text={"LINEA"} /> {salaJarabeLinea}</div>
                                              <div className="flex flex-wrap items-center justify-between gap-2">
                                                <label className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-slate-500">
-                                                 Mes
+                                                 <LocalizedText text={"Mes"} />
                                                  <input
                                                    type="month"
-                                                   aria-label="Filtrar consumo por mes"
+                                                   aria-label={translate("Filtrar consumo por mes")}
                                                    value={format(consumoLineasMonth, 'yyyy-MM')}
                                                    onChange={(event) => handleConsumoLineasMonthChange(event.target.value)}
                                                    className="pointer-events-auto h-8 rounded-full border border-slate-200 bg-white px-3 text-[11px] font-bold normal-case tracking-normal text-slate-700"
@@ -7542,19 +7566,19 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                                  <button
                                                    type="button"
                                                    onClick={() => setConsumoLineasWeekStart((current) => addDays(current, -7))}
-                                                   aria-label="Semana anterior"
+                                                   aria-label={translate("Semana anterior")}
                                                    disabled={consumoLineasWeekStart <= firstConsumoWeekOfMonth}
                                                    className="pointer-events-auto inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
                                                  >
                                                    <ChevronLeft className="h-4 w-4" />
                                                  </button>
                                                  <span className="text-center text-[10px] font-bold uppercase tracking-widest text-slate-500">
-                                                   Semana {getISOWeek(consumoLineasWeekStart)} del {format(consumoLineasWeekStart, 'd/M/yyyy')} a {format(consumoLineasWeekEnd, 'd/M/yyyy')}
+                                                   <LocalizedText text={"Semana"} /> {getISOWeek(consumoLineasWeekStart)} <LocalizedText text={"del"} /> {format(consumoLineasWeekStart, 'd/M/yyyy')} <LocalizedText text={"a"} /> {format(consumoLineasWeekEnd, 'd/M/yyyy')}
                                                  </span>
                                                  <button
                                                    type="button"
                                                    onClick={() => setConsumoLineasWeekStart((current) => addDays(current, 7))}
-                                                   aria-label="Semana siguiente"
+                                                   aria-label={translate("Semana siguiente")}
                                                    disabled={consumoLineasWeekStart >= lastConsumoWeekOfMonth}
                                                    className="pointer-events-auto inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
                                                  >
@@ -7566,29 +7590,29 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                                <table className="w-full border-collapse text-[11px]">
                                                  <thead>
                                                    <tr className="bg-slate-100 text-slate-700">
-                                                   <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-slate-200 min-w-[90px]">Fecha</th>
-                                                   <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-slate-200 min-w-[90px]">Dia</th>
-                                                     <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-slate-200 min-w-[90px]">Turno</th>
-                                                     <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-slate-200 min-w-[90px]">N° Tanque Conectado</th>
-                                                     <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-slate-200 min-w-[120px]">Sabor</th>
-                                                     <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-slate-200 min-w-[90px]">Hora Inicio</th>
-                                                     <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-slate-200 min-w-[100px]">Ubb Inicial</th>
-                                                     <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-slate-200 min-w-[120px]">Vol, Inicial Tanque</th>
-                                                     <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-slate-200 min-w-[130px]">Volumen x UBB Inicial</th>
-                                                     <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-slate-200 min-w-[100px]">Ubb Final</th>
-                                                     <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-slate-200 min-w-[120px]">Vol, Final Tanque</th>
-                                                     <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-slate-200 min-w-[130px]">Volumen x UBB Final</th>
-                                                     <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-slate-200 min-w-[130px]">Consumo total litros</th>
-                                                     <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-slate-200 min-w-[120px]">Consumo total UBB</th>
-                                                     <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-slate-200 min-w-[130px]">Enviar a línea</th>
+                                                   <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-slate-200 min-w-[90px]"><LocalizedText text={"Fecha"} /></th>
+                                                   <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-slate-200 min-w-[90px]"><LocalizedText text={"Dia"} /></th>
+                                                     <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-slate-200 min-w-[90px]"><LocalizedText text={"Turno"} /></th>
+                                                     <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-slate-200 min-w-[90px]"><LocalizedText text={"N° Tanque Conectado"} /></th>
+                                                     <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-slate-200 min-w-[120px]"><LocalizedText text={"Sabor"} /></th>
+                                                     <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-slate-200 min-w-[90px]"><LocalizedText text={"Hora Inicio"} /></th>
+                                                     <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-slate-200 min-w-[100px]"><LocalizedText text={"Ubb Inicial"} /></th>
+                                                     <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-slate-200 min-w-[120px]"><LocalizedText text={"Vol, Inicial Tanque"} /></th>
+                                                     <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-slate-200 min-w-[130px]"><LocalizedText text={"Volumen x UBB Inicial"} /></th>
+                                                     <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-slate-200 min-w-[100px]"><LocalizedText text={"Ubb Final"} /></th>
+                                                     <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-slate-200 min-w-[120px]"><LocalizedText text={"Vol, Final Tanque"} /></th>
+                                                     <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-slate-200 min-w-[130px]"><LocalizedText text={"Volumen x UBB Final"} /></th>
+                                                     <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-slate-200 min-w-[130px]"><LocalizedText text={"Consumo total litros"} /></th>
+                                                     <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-slate-200 min-w-[120px]"><LocalizedText text={"Consumo total UBB"} /></th>
+                                                     <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-slate-200 min-w-[130px]"><LocalizedText text={"Enviar a línea"} /></th>
                                                      {canDeleteConsumoLinea && (
-                                                       <th className="px-2 py-2 text-center font-black uppercase tracking-wider border border-slate-200 min-w-[100px]">Acción</th>
+                                                       <th className="px-2 py-2 text-center font-black uppercase tracking-wider border border-slate-200 min-w-[100px]"><LocalizedText text={"Acción"} /></th>
                                                      )}
                                                    </tr>
                                                  </thead>
                                                  <tbody>
                                                    {consumoLineasRowsForSelectedWeek.length === 0 && (
-                                                     <tr><td colSpan={canDeleteConsumoLinea ? 16 : 15} className="px-2 py-4 text-center text-slate-400 uppercase font-black text-xs tracking-widest">Sin registros</td></tr>
+                                                     <tr><td colSpan={canDeleteConsumoLinea ? 16 : 15} className="px-2 py-4 text-center text-slate-400 uppercase font-black text-xs tracking-widest"><LocalizedText text={"Sin registros"} /></td></tr>
                                                    )}
                                                    {consumoLineasRowsForSelectedWeek.map(({ row, index }) => (
                                                      <tr key={index} className="border-b border-slate-100 hover:bg-slate-50/50">
@@ -7607,9 +7631,9 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                                                disabled={salaJarabeReadOnly}
                                                                className="w-full h-8 text-left text-[11px] font-bold text-slate-700 bg-white border border-slate-200 rounded focus:outline-none focus:border-primary"
                                                              >
-                                                               <option value="">Seleccionar</option>
-                                                               <option value="Diurno">Diurno</option>
-                                                               <option value="Nocturno">Nocturno</option>
+                                                               <option value=""><LocalizedText text={"Seleccionar"} /></option>
+                                                               <option value="Diurno"><LocalizedText text={"Diurno"} /></option>
+                                                               <option value="Nocturno"><LocalizedText text={"Nocturno"} /></option>
                                                              </select>
                                                            ) : field === 'volumenPorUbbInicial' ? (
                                                              <span className="block px-1 text-slate-500">{dividirVolumenPorUbb(row.volInicialTanque, row.ubbInicial)}</span>
@@ -7621,7 +7645,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                                              <span className="block px-1 text-slate-500">{calcularConsumo(row.ubbInicial, row.ubbFinal || '')}</span>
                                                            ) : field === 'enviarALinea' ? (
                                                              row.enviarALinea ? (
-                                                               <span className="block px-1 text-slate-500">Línea {row.enviarALinea}</span>
+                                                               <span className="block px-1 text-slate-500"><LocalizedText text={"Línea"} /> {row.enviarALinea}</span>
                                                              ) : (
                                                                <button
                                                                  type="button"
@@ -7633,7 +7657,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                                                  disabled={salaJarabeReadOnly}
                                                                  className="h-8 rounded-full bg-blue-600 px-3 text-[10px] font-black uppercase tracking-widest text-white hover:bg-blue-700"
                                                                >
-                                                                 Enviar
+                                                                 <LocalizedText text={"Enviar"} />
                                                                </button>
                                                              )
                                                            ) : field === 'dia' || field === 'tanque' || field === 'sabor' || field === 'ubbInicial' || field === 'volInicialTanque' ? (
@@ -7706,22 +7730,22 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                                <table className="w-full border-collapse text-[11px]">
                                                   <thead>
                                                     <tr className="bg-[#002D82] text-white">
-                                                      <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10 min-w-[90px]">Fecha</th>
-                                                      <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10 min-w-[90px]">Hora</th>
-                                                      <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10 min-w-[90px]">Sala</th>
-                                                      <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10 min-w-[90px]">N° Tanques</th>
-                                                      <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10 min-w-[120px]">Sabor</th>
-                                                   <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10 min-w-[100px]">Litros</th>
-                                                    <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10 min-w-[100px]">Ubb</th>
-                                                    <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10 min-w-[100px]">Brix°</th>
-                                                    <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10 min-w-[100px]">Estado</th>
-                                                    <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10 min-w-[140px]">Enviar a Linea</th>
-                                                    {showRevisionColumn && (<th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10 min-w-[160px]">Revisión</th>)}
+                                                      <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10 min-w-[90px]"><LocalizedText text={"Fecha"} /></th>
+                                                      <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10 min-w-[90px]"><LocalizedText text={"Hora"} /></th>
+                                                      <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10 min-w-[90px]"><LocalizedText text={"Sala"} /></th>
+                                                      <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10 min-w-[90px]"><LocalizedText text={"N° Tanques"} /></th>
+                                                      <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10 min-w-[120px]"><LocalizedText text={"Sabor"} /></th>
+                                                   <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10 min-w-[100px]"><LocalizedText text={"Litros"} /></th>
+                                                    <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10 min-w-[100px]"><LocalizedText text={"Ubb"} /></th>
+                                                    <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10 min-w-[100px]"><LocalizedText text={"Brix°"} /></th>
+                                                    <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10 min-w-[100px]"><LocalizedText text={"Estado"} /></th>
+                                                    <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10 min-w-[140px]"><LocalizedText text={"Enviar a Linea"} /></th>
+                                                    {showRevisionColumn && (<th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10 min-w-[160px]"><LocalizedText text={"Revisión"} /></th>)}
                                                     </tr>
                                                  </thead>
                                                    <tbody>
                                                       {filteredGlupRows.length === 0 && (
-                                                         <tr><td colSpan={showRevisionColumn ? 11 : 10} className="px-2 py-4 text-center text-slate-400 uppercase font-black text-xs tracking-widest">Sin registros</td></tr>
+                                                         <tr><td colSpan={showRevisionColumn ? 11 : 10} className="px-2 py-4 text-center text-slate-400 uppercase font-black text-xs tracking-widest"><LocalizedText text={"Sin registros"} /></td></tr>
                                                      )}
                                                     {filteredGlupRows.map((row, idx) => (
                                                       <tr key={idx} className="border-b border-slate-100 hover:bg-slate-50/50">
@@ -7787,10 +7811,10 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                                                    <td className="px-2 py-2 border border-slate-100 text-[11px] font-bold text-slate-700">
                                                                    {showInput ? (
                                                                      <select value={cellValue('estado')} onChange={(e) => cellOnChange('estado', e.target.value)} className="w-full h-8 text-left text-[11px] font-bold text-slate-700 bg-white border border-slate-200 rounded focus:outline-none focus:border-primary">
-                                                                       <option value="preparado">Preparado</option>
-                                                                       <option value="enviado a linea">Enviado a linea</option>
-                                                                       <option value="retenido">Retenido</option>
-                                                                       <option value="liberado">Liberado</option>
+                                                                       <option value="preparado"><LocalizedText text={"Preparado"} /></option>
+                                                                       <option value="enviado a linea"><LocalizedText text={"Enviado a linea"} /></option>
+                                                                       <option value="retenido"><LocalizedText text={"Retenido"} /></option>
+                                                                       <option value="liberado"><LocalizedText text={"Liberado"} /></option>
                                                                      </select>
                                                                    ) : isProcjUser && !salaJarabeReadOnly ? (
                                                                      <button onClick={() => { setSelectedEstadoRow({ id: row.id, type: 'glup' }); setEstadoModalOpen(true); }} className={`h-8 px-3 rounded-full font-black uppercase text-[10px] tracking-widest transition-none ${
@@ -7809,11 +7833,11 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                                                  <td className="px-2 py-2 border border-slate-100 text-[11px] font-bold text-slate-700">
                                                                    {showInput ? (
                                                                      <select value={cellValue('enviarALinea')} onChange={(e) => cellOnChange('enviarALinea', e.target.value)} className="w-full h-8 text-left text-[11px] font-bold text-slate-700 bg-white border border-slate-200 rounded focus:outline-none focus:border-primary">
-                                                                       <option value="">Ninguna</option>
-                                                                       {[1,2,3,4,5,6,7].map(n => <option key={n} value={String(n)}>Linea {n}</option>)}
+                                                                       <option value=""><LocalizedText text={"Ninguna"} /></option>
+                                                                       {[1,2,3,4,5,6,7].map(n => <option key={n} value={String(n)}><LocalizedText text={"Linea"} /> {n}</option>)}
                                                                      </select>
                                                                    ) : row.estado !== 'preparado' && row.enviarALinea ? `Linea ${row.enviarALinea}` : (
-                                                                      <button disabled={salaJarabeReadOnly} onClick={() => { setSelectedLineaRow({ id: row.id, type: 'glup' }); setSelectedLinea(null); setLineaModalOpen(true); }} className="h-8 px-3 rounded-full bg-blue-600 text-white font-black uppercase text-[10px] tracking-widest hover:bg-blue-700 transition-none disabled:opacity-50">Enviar</button>
+                                                                      <button disabled={salaJarabeReadOnly} onClick={() => { setSelectedLineaRow({ id: row.id, type: 'glup' }); setSelectedLinea(null); setLineaModalOpen(true); }} className="h-8 px-3 rounded-full bg-blue-600 text-white font-black uppercase text-[10px] tracking-widest hover:bg-blue-700 transition-none disabled:opacity-50"><LocalizedText text={"Enviar"} /></button>
                                                                    )}
                                                                  </td>
                                                                 {showRevisionColumn && (
@@ -7827,22 +7851,22 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                                                             setRevisionEditingRow(null);
                                                                             setRevisionEditForm(null);
                                                                             setGlupRows((prev) => prev.map((r) => r.id === row.id ? { ...r, editando: false, editandoPor: null } : r));
-                                                                          }} className="h-8 px-3 rounded-full bg-emerald-600 text-white font-black uppercase text-[10px] tracking-widest hover:bg-emerald-700 transition-none">Guardar</button>
+                                                                          }} className="h-8 px-3 rounded-full bg-emerald-600 text-white font-black uppercase text-[10px] tracking-widest hover:bg-emerald-700 transition-none"><LocalizedText text={"Guardar"} /></button>
                                                                         );
                                                                       }
                                                                       if (row.editando) {
                                                                         return (
                                                                           <button onClick={() => {
                                                                             setGlupRows((prev) => prev.map((r) => r.id === row.id ? { ...r, editando: false, editandoPor: null } : r));
-                                                                          }} className="h-8 px-3 rounded-full bg-emerald-600 text-white font-black uppercase text-[10px] tracking-widest hover:bg-emerald-700 transition-none">Guardar</button>
+                                                                          }} className="h-8 px-3 rounded-full bg-emerald-600 text-white font-black uppercase text-[10px] tracking-widest hover:bg-emerald-700 transition-none"><LocalizedText text={"Guardar"} /></button>
                                                                         );
                                                                       }
                                                                       if (isRevisionUser) {
                                                                         return (
                                                                           <div className="flex items-center gap-1">
-                                                                             <button onClick={() => deleteRow('glup', row.id)} className="h-8 px-3 rounded-full bg-red-600 text-white font-black uppercase text-[10px] tracking-widest hover:bg-red-700 transition-none">Eliminar</button>
-                                                                               <button onClick={() => { setRevisionEditingRow({ id: row.id, type: 'glup', scope: 'privileged' }); setRevisionEditForm({ fecha: row.fecha, hora: row.hora, sala: row.sala, numeroTanques: row.numeroTanques, sabor: row.sabor, litros: row.litros, ubb: row.ubb, brix: row.brix, estado: row.estado, enviarALinea: row.enviarALinea }); }} className="h-8 px-3 rounded-full bg-amber-600 text-white font-black uppercase text-[10px] tracking-widest hover:bg-amber-700 transition-none">Editar</button>
-                                                                              <button onClick={() => { setRevisionEditingRow({ id: row.id, type: 'glup', scope: 'public' }); setRevisionEditForm({ fecha: row.fecha, hora: row.hora, sala: row.sala, numeroTanques: row.numeroTanques, sabor: row.sabor, litros: row.litros, ubb: row.ubb, brix: row.brix, estado: row.estado, enviarALinea: row.enviarALinea }); setGlupRows((prev) => prev.map((r) => r.id === row.id ? { ...r, editando: true, editandoPor: user?.id || null } : r)); }} className="h-8 px-3 rounded-full bg-blue-600 text-white font-black uppercase text-[10px] tracking-widest hover:bg-blue-700 transition-none">Habilitar Edicion</button>
+                                                                             <button onClick={() => deleteRow('glup', row.id)} className="h-8 px-3 rounded-full bg-red-600 text-white font-black uppercase text-[10px] tracking-widest hover:bg-red-700 transition-none"><LocalizedText text={"Eliminar"} /></button>
+                                                                               <button onClick={() => { setRevisionEditingRow({ id: row.id, type: 'glup', scope: 'privileged' }); setRevisionEditForm({ fecha: row.fecha, hora: row.hora, sala: row.sala, numeroTanques: row.numeroTanques, sabor: row.sabor, litros: row.litros, ubb: row.ubb, brix: row.brix, estado: row.estado, enviarALinea: row.enviarALinea }); }} className="h-8 px-3 rounded-full bg-amber-600 text-white font-black uppercase text-[10px] tracking-widest hover:bg-amber-700 transition-none"><LocalizedText text={"Editar"} /></button>
+                                                                              <button onClick={() => { setRevisionEditingRow({ id: row.id, type: 'glup', scope: 'public' }); setRevisionEditForm({ fecha: row.fecha, hora: row.hora, sala: row.sala, numeroTanques: row.numeroTanques, sabor: row.sabor, litros: row.litros, ubb: row.ubb, brix: row.brix, estado: row.estado, enviarALinea: row.enviarALinea }); setGlupRows((prev) => prev.map((r) => r.id === row.id ? { ...r, editando: true, editandoPor: user?.id || null } : r)); }} className="h-8 px-3 rounded-full bg-blue-600 text-white font-black uppercase text-[10px] tracking-widest hover:bg-blue-700 transition-none"><LocalizedText text={"Habilitar Edicion"} /></button>
                                                                           </div>
                                                                         );
                                                                       }
@@ -7862,22 +7886,22 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                                  <table className="w-full border-collapse text-[11px]">
                                                    <thead>
                                                      <tr className="bg-[#002D82] text-white">
-                                                     <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10 min-w-[90px]">Fecha</th>
-                                                     <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10 min-w-[90px]">Hora</th>
-                                                     <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10 min-w-[90px]">Sala</th>
-                                                     <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10 min-w-[90px]">N° Tanques</th>
-                                                     <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10 min-w-[120px]">Sabor</th>
-                                                    <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10 min-w-[100px]">Litros</th>
-                                                    <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10 min-w-[100px]">Ubb</th>
-                                                    <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10 min-w-[100px]">Brix°</th>
-                                                    <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10 min-w-[100px]">Estado</th>
-                                                    <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10 min-w-[140px]">Enviar a Linea</th>
-                                                    {showRevisionColumn && (<th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10 min-w-[160px]">Revisión</th>)}
+                                                     <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10 min-w-[90px]"><LocalizedText text={"Fecha"} /></th>
+                                                     <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10 min-w-[90px]"><LocalizedText text={"Hora"} /></th>
+                                                     <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10 min-w-[90px]"><LocalizedText text={"Sala"} /></th>
+                                                     <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10 min-w-[90px]"><LocalizedText text={"N° Tanques"} /></th>
+                                                     <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10 min-w-[120px]"><LocalizedText text={"Sabor"} /></th>
+                                                    <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10 min-w-[100px]"><LocalizedText text={"Litros"} /></th>
+                                                    <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10 min-w-[100px]"><LocalizedText text={"Ubb"} /></th>
+                                                    <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10 min-w-[100px]"><LocalizedText text={"Brix°"} /></th>
+                                                    <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10 min-w-[100px]"><LocalizedText text={"Estado"} /></th>
+                                                    <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10 min-w-[140px]"><LocalizedText text={"Enviar a Linea"} /></th>
+                                                    {showRevisionColumn && (<th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10 min-w-[160px]"><LocalizedText text={"Revisión"} /></th>)}
                                                     </tr>
                                                   </thead>
                                                     <tbody>
                                                        {filteredJustyRows.length === 0 && (
-                                                         <tr><td colSpan={showRevisionColumn ? 11 : 10} className="px-2 py-4 text-center text-slate-400 uppercase font-black text-xs tracking-widest">Sin registros</td></tr>
+                                                         <tr><td colSpan={showRevisionColumn ? 11 : 10} className="px-2 py-4 text-center text-slate-400 uppercase font-black text-xs tracking-widest"><LocalizedText text={"Sin registros"} /></td></tr>
                                                       )}
                                                      {filteredJustyRows.map((row, idx) => (
                                                        <tr key={idx} className="border-b border-slate-100 hover:bg-slate-50/50">
@@ -7957,7 +7981,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                                                </td>
                                                                 <td className="px-2 py-2 border border-slate-100 text-[11px] font-bold text-slate-700">
                                                                   {row.estado !== 'preparado' && row.enviarALinea ? `Linea ${row.enviarALinea}` : (
-                                                                     <button disabled={salaJarabeReadOnly} onClick={() => { setSelectedLineaRow({ id: row.id, type: 'justy' }); setSelectedLinea(null); setLineaModalOpen(true); }} className="h-8 px-3 rounded-full bg-blue-600 text-white font-black uppercase text-[10px] tracking-widest hover:bg-blue-700 transition-none disabled:opacity-50">Enviar</button>
+                                                                     <button disabled={salaJarabeReadOnly} onClick={() => { setSelectedLineaRow({ id: row.id, type: 'justy' }); setSelectedLinea(null); setLineaModalOpen(true); }} className="h-8 px-3 rounded-full bg-blue-600 text-white font-black uppercase text-[10px] tracking-widest hover:bg-blue-700 transition-none disabled:opacity-50"><LocalizedText text={"Enviar"} /></button>
                                       )}
                                                                 </td>
                                                                 {showRevisionColumn && (
@@ -7971,22 +7995,22 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                                                              setRevisionEditingRow(null);
                                                                              setRevisionEditForm(null);
                                                                              setJustyRows((prev) => prev.map((r) => r.id === row.id ? { ...r, editando: false, editandoPor: null } : r));
-                                                                           }} className="h-8 px-3 rounded-full bg-emerald-600 text-white font-black uppercase text-[10px] tracking-widest hover:bg-emerald-700 transition-none">Guardar</button>
+                                                                           }} className="h-8 px-3 rounded-full bg-emerald-600 text-white font-black uppercase text-[10px] tracking-widest hover:bg-emerald-700 transition-none"><LocalizedText text={"Guardar"} /></button>
                                                                          );
                                                                        }
                                                                        if (row.editando) {
                                                                          return (
                                                                            <button onClick={() => {
                                                                              setJustyRows((prev) => prev.map((r) => r.id === row.id ? { ...r, editando: false, editandoPor: null } : r));
-                                                                           }} className="h-8 px-3 rounded-full bg-emerald-600 text-white font-black uppercase text-[10px] tracking-widest hover:bg-emerald-700 transition-none">Guardar</button>
+                                                                           }} className="h-8 px-3 rounded-full bg-emerald-600 text-white font-black uppercase text-[10px] tracking-widest hover:bg-emerald-700 transition-none"><LocalizedText text={"Guardar"} /></button>
                                                                          );
                                                                        }
                                                                        if (isRevisionUser) {
                                                                         return (
                                                                           <div className="flex items-center gap-1">
-                                                                             <button onClick={() => deleteRow('justy', row.id)} className="h-8 px-3 rounded-full bg-red-600 text-white font-black uppercase text-[10px] tracking-widest hover:bg-red-700 transition-none">Eliminar</button>
-                                                                              <button onClick={() => { setRevisionEditingRow({ id: row.id, type: 'justy', scope: 'privileged' }); setRevisionEditForm({ fecha: row.fecha, hora: row.hora, sala: row.sala, numeroTanques: row.numeroTanques, sabor: row.sabor, litros: row.litros, ubb: row.ubb, brix: row.brix, estado: row.estado, enviarALinea: row.enviarALinea }); }} className="h-8 px-3 rounded-full bg-amber-600 text-white font-black uppercase text-[10px] tracking-widest hover:bg-amber-700 transition-none">Editar</button>
-                                                                               <button onClick={() => { setRevisionEditingRow({ id: row.id, type: 'justy', scope: 'public' }); setRevisionEditForm({ fecha: row.fecha, hora: row.hora, sala: row.sala, numeroTanques: row.numeroTanques, sabor: row.sabor, litros: row.litros, ubb: row.ubb, brix: row.brix, estado: row.estado, enviarALinea: row.enviarALinea }); setJustyRows((prev) => prev.map((r) => r.id === row.id ? { ...r, editando: true, editandoPor: user?.id || null } : r)); }} className="h-8 px-3 rounded-full bg-blue-600 text-white font-black uppercase text-[10px] tracking-widest hover:bg-blue-700 transition-none">Habilitar Edicion</button>
+                                                                             <button onClick={() => deleteRow('justy', row.id)} className="h-8 px-3 rounded-full bg-red-600 text-white font-black uppercase text-[10px] tracking-widest hover:bg-red-700 transition-none"><LocalizedText text={"Eliminar"} /></button>
+                                                                              <button onClick={() => { setRevisionEditingRow({ id: row.id, type: 'justy', scope: 'privileged' }); setRevisionEditForm({ fecha: row.fecha, hora: row.hora, sala: row.sala, numeroTanques: row.numeroTanques, sabor: row.sabor, litros: row.litros, ubb: row.ubb, brix: row.brix, estado: row.estado, enviarALinea: row.enviarALinea }); }} className="h-8 px-3 rounded-full bg-amber-600 text-white font-black uppercase text-[10px] tracking-widest hover:bg-amber-700 transition-none"><LocalizedText text={"Editar"} /></button>
+                                                                               <button onClick={() => { setRevisionEditingRow({ id: row.id, type: 'justy', scope: 'public' }); setRevisionEditForm({ fecha: row.fecha, hora: row.hora, sala: row.sala, numeroTanques: row.numeroTanques, sabor: row.sabor, litros: row.litros, ubb: row.ubb, brix: row.brix, estado: row.estado, enviarALinea: row.enviarALinea }); setJustyRows((prev) => prev.map((r) => r.id === row.id ? { ...r, editando: true, editandoPor: user?.id || null } : r)); }} className="h-8 px-3 rounded-full bg-blue-600 text-white font-black uppercase text-[10px] tracking-widest hover:bg-blue-700 transition-none"><LocalizedText text={"Habilitar Edicion"} /></button>
                                                                           </div>
                                                                         );
                                                                       }
@@ -8030,10 +8054,10 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                             </div>
                                             {consumoLitrosSection === 'diario' && (
                                               <label className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-slate-500">
-                                                Fecha
+                                                <LocalizedText text={"Fecha"} />
                                                 <input
                                                   type="date"
-                                                  aria-label="Fecha del consumo de litros diario"
+                                                  aria-label={translate("Fecha del consumo de litros diario")}
                                                   value={format(consumoLitrosDailyDate, 'yyyy-MM-dd')}
                                                   onChange={(event) => {
                                                     const date = parseFecha(event.target.value);
@@ -8046,10 +8070,10 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                             {consumoLitrosSection === 'semanal' && (
                                               <div className="flex flex-wrap items-center justify-end gap-3">
                                                 <label className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-slate-500">
-                                                  Mes
+                                                  <LocalizedText text={"Mes"} />
                                                   <input
                                                     type="month"
-                                                    aria-label="Mes del resumen semanal de consumo de litros"
+                                                    aria-label={translate("Mes del resumen semanal de consumo de litros")}
                                                     value={format(consumoLitrosWeeklyMonth, 'yyyy-MM')}
                                                     onChange={(event) => handleConsumoLitrosWeeklyMonthChange(event.target.value)}
                                                     className="pointer-events-auto h-8 rounded-full border border-slate-200 bg-white px-3 text-[11px] font-bold normal-case tracking-normal text-slate-700"
@@ -8059,19 +8083,19 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                                   <button
                                                     type="button"
                                                     onClick={() => setConsumoLitrosWeeklyDate((current) => addDays(current, -7))}
-                                                    aria-label="Semana anterior"
+                                                    aria-label={translate("Semana anterior")}
                                                     disabled={consumoLitrosSelectedWeekStart <= consumoLitrosFirstWeekOfMonth}
                                                     className="pointer-events-auto inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
                                                   >
                                                     <ChevronLeft className="h-4 w-4" />
                                                   </button>
                                                   <span className="text-center text-[10px] font-bold uppercase tracking-widest text-slate-500">
-                                                    Semana {getISOWeek(consumoLitrosSelectedWeekStart)} del {format(consumoLitrosSelectedWeekStart, 'd/M/yyyy')} a {format(addDays(consumoLitrosSelectedWeekStart, 6), 'd/M/yyyy')}
+                                                    <LocalizedText text={"Semana"} /> {getISOWeek(consumoLitrosSelectedWeekStart)} <LocalizedText text={"del"} /> {format(consumoLitrosSelectedWeekStart, 'd/M/yyyy')} <LocalizedText text={"a"} /> {format(addDays(consumoLitrosSelectedWeekStart, 6), 'd/M/yyyy')}
                                                   </span>
                                                   <button
                                                     type="button"
                                                     onClick={() => setConsumoLitrosWeeklyDate((current) => addDays(current, 7))}
-                                                    aria-label="Semana siguiente"
+                                                    aria-label={translate("Semana siguiente")}
                                                     disabled={consumoLitrosSelectedWeekStart >= consumoLitrosLastWeekOfMonth}
                                                     className="pointer-events-auto inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
                                                   >
@@ -8082,10 +8106,10 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                             )}
                                             {consumoLitrosSection === 'mensual' && (
                                               <label className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-slate-500">
-                                                Mes / Año
+                                                <LocalizedText text={"Mes / Año"} />
                                                 <input
                                                   type="month"
-                                                  aria-label="Mes y año del consumo de litros mensual"
+                                                  aria-label={translate("Mes y año del consumo de litros mensual")}
                                                   value={format(consumoLitrosMonthlyDate, 'yyyy-MM')}
                                                   onChange={(event) => {
                                                     const [year, month] = event.target.value.split('-').map(Number);
@@ -8099,7 +8123,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                             )}
                                           </div>
                                           <p className="text-[10px] text-slate-500">
-                                            Litros consumidos = volumen inicial − volumen final. Solo se incluyen registros con fecha y ambas lecturas completas.
+                                            <LocalizedText text={"Litros consumidos = volumen inicial − volumen final. Solo se incluyen registros con fecha y ambas lecturas completas."} />
                                           </p>
                                           {consumoLitrosSection === 'diario' && renderConsumoLitrosTable(startOfDay(consumoLitrosDailyDate), endOfDay(consumoLitrosDailyDate))}
                                           {consumoLitrosSection === 'semanal' && renderConsumoLitrosTable(
@@ -8137,10 +8161,10 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                             </div>
                                             {consumoUbbSection === 'diario' && (
                                               <label className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-slate-500">
-                                                Fecha
+                                                <LocalizedText text={"Fecha"} />
                                                 <input
                                                   type="date"
-                                                  aria-label="Fecha del consumo UBB diario"
+                                                  aria-label={translate("Fecha del consumo UBB diario")}
                                                   value={format(consumoUbbDailyDate, 'yyyy-MM-dd')}
                                                   onChange={(event) => {
                                                     const date = parseFecha(event.target.value);
@@ -8153,10 +8177,10 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                             {consumoUbbSection === 'semanal' && (
                                               <div className="flex flex-wrap items-center justify-end gap-3">
                                                 <label className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-slate-500">
-                                                  Mes
+                                                  <LocalizedText text={"Mes"} />
                                                   <input
                                                     type="month"
-                                                    aria-label="Mes del resumen semanal de consumo UBB"
+                                                    aria-label={translate("Mes del resumen semanal de consumo UBB")}
                                                     value={format(consumoUbbWeeklyMonth, 'yyyy-MM')}
                                                     onChange={(event) => handleConsumoUbbWeeklyMonthChange(event.target.value)}
                                                     className="pointer-events-auto h-8 rounded-full border border-slate-200 bg-white px-3 text-[11px] font-bold normal-case tracking-normal text-slate-700"
@@ -8166,19 +8190,19 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                                   <button
                                                     type="button"
                                                     onClick={() => setConsumoUbbWeeklyDate((current) => addDays(current, -7))}
-                                                    aria-label="Semana anterior"
+                                                    aria-label={translate("Semana anterior")}
                                                     disabled={consumoUbbSelectedWeekStart <= consumoUbbFirstWeekOfMonth}
                                                     className="pointer-events-auto inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
                                                   >
                                                     <ChevronLeft className="h-4 w-4" />
                                                   </button>
                                                   <span className="text-center text-[10px] font-bold uppercase tracking-widest text-slate-500">
-                                                    Semana {getISOWeek(consumoUbbSelectedWeekStart)} del {format(consumoUbbSelectedWeekStart, 'd/M/yyyy')} a {format(addDays(consumoUbbSelectedWeekStart, 6), 'd/M/yyyy')}
+                                                    <LocalizedText text={"Semana"} /> {getISOWeek(consumoUbbSelectedWeekStart)} <LocalizedText text={"del"} /> {format(consumoUbbSelectedWeekStart, 'd/M/yyyy')} <LocalizedText text={"a"} /> {format(addDays(consumoUbbSelectedWeekStart, 6), 'd/M/yyyy')}
                                                   </span>
                                                   <button
                                                     type="button"
                                                     onClick={() => setConsumoUbbWeeklyDate((current) => addDays(current, 7))}
-                                                    aria-label="Semana siguiente"
+                                                    aria-label={translate("Semana siguiente")}
                                                     disabled={consumoUbbSelectedWeekStart >= consumoUbbLastWeekOfMonth}
                                                     className="pointer-events-auto inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
                                                   >
@@ -8189,10 +8213,10 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                             )}
                                             {consumoUbbSection === 'mensual' && (
                                               <label className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-slate-500">
-                                                Mes / Año
+                                                <LocalizedText text={"Mes / Año"} />
                                                 <input
                                                   type="month"
-                                                  aria-label="Mes y año del consumo UBB mensual"
+                                                  aria-label={translate("Mes y año del consumo UBB mensual")}
                                                   value={format(consumoUbbMonthlyDate, 'yyyy-MM')}
                                                   onChange={(event) => {
                                                     const [year, month] = event.target.value.split('-').map(Number);
@@ -8217,7 +8241,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                         </div>
                                       )}
                                       {salaJarabeSubTab === 'resumen' && (
-                                        <div className="text-slate-400 uppercase font-black text-sm tracking-widest">Resumen</div>
+                                        <div className="text-slate-400 uppercase font-black text-sm tracking-widest"><LocalizedText text={"Resumen"} /></div>
                                       )}
                                      </div>
                                    </div>
@@ -8227,73 +8251,73 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                   <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
                                     <div className="bg-white rounded-2xl shadow-xl w-full max-w-lg mx-4 p-6">
                                       <div className="flex items-center justify-between mb-4">
-                                        <h3 className="text-slate-900 font-black uppercase tracking-widest text-sm">Nueva Tarea</h3>
+                                        <h3 className="text-slate-900 font-black uppercase tracking-widest text-sm"><LocalizedText text={"Nueva Tarea"} /></h3>
                                         <button onClick={() => setSalaJarabeNuevaTareaOpen(false)} className="text-slate-500 hover:text-slate-900">✕</button>
                                       </div>
                                       <div className="flex flex-col gap-3">
                                          <div className="grid grid-cols-2 gap-3">
                                            <div>
-                                             <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">Fecha</label>
+                                             <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1"><LocalizedText text={"Fecha"} /></label>
                                              <input type="date" value={nuevaTarea.fecha} onChange={(e) => setNuevaTarea({ ...nuevaTarea, fecha: e.target.value })} className="w-full h-9 px-3 text-left text-[11px] font-bold text-slate-700 bg-white border border-slate-200 rounded focus:outline-none focus:border-primary" />
                                            </div>
                                            <div>
-                                             <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">Hora</label>
+                                             <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1"><LocalizedText text={"Hora"} /></label>
                                              <input type="time" value={nuevaTarea.hora} onChange={(e) => setNuevaTarea({ ...nuevaTarea, hora: e.target.value })} className="w-full h-9 px-3 text-left text-[11px] font-bold text-slate-700 bg-white border border-slate-200 rounded focus:outline-none focus:border-primary" />
                                            </div>
                                          </div>
                                           <div>
-                                            <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">Sala</label>
+                                            <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1"><LocalizedText text={"Sala"} /></label>
                                             <input type="text" value={nuevaTarea.sala} onChange={(e) => setNuevaTarea({ ...nuevaTarea, sala: e.target.value })} className="w-full h-9 px-3 text-left text-[11px] font-bold text-slate-700 bg-white border border-slate-200 rounded focus:outline-none focus:border-primary" />
                                           </div>
                                           <div>
-                                            <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">N° Tanques</label>
+                                            <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1"><LocalizedText text={"N° Tanques"} /></label>
                                             <input type="number" value={nuevaTarea.numeroTanques} onChange={(e) => setNuevaTarea({ ...nuevaTarea, numeroTanques: e.target.value })} className="w-full h-9 px-3 text-left text-[11px] font-bold text-slate-700 bg-white border border-slate-200 rounded focus:outline-none focus:border-primary" />
                                           </div>
                                         <div>
-                                          <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">Sabor</label>
+                                          <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1"><LocalizedText text={"Sabor"} /></label>
                                           <select value={nuevaTarea.sabor} onChange={(e) => setNuevaTarea({ ...nuevaTarea, sabor: e.target.value })} className="w-full h-9 px-3 text-left text-[11px] font-bold text-slate-700 bg-white border border-slate-200 rounded focus:outline-none focus:border-primary">
-                                            <option value="">Seleccionar sabor</option>
+                                            <option value=""><LocalizedText text={"Seleccionar sabor"} /></option>
                                             <optgroup label="GLUP">
-                                              <option value="GLUP COLA">GLUP COLA</option>
-                                              <option value="GLUP FRESH">GLUP FRESH</option>
-                                              <option value="GLUP UVA">GLUP UVA</option>
-                                              <option value="GLUP PIÑA">GLUP PIÑA</option>
-                                              <option value="GLUP NARANJA">GLUP NARANJA</option>
-                                              <option value="GLUP KOLITA">GLUP KOLITA</option>
-                                              <option value="GLUP MANZANA VERDE">GLUP MANZANA VERDE</option>
-                                              <option value="GLUP PONCHE">GLUP PONCHE</option>
-                                              <option value="GLUP CHICLE">GLUP CHICLE</option>
-                                              <option value="GLUP PIÑA PARCHITA">GLUP PIÑA PARCHITA</option>
-                                              <option value="GLUP MANZANA ROJA">GLUP MANZANA ROJA</option>
+                                              <option value="GLUP COLA"><LocalizedText text={"GLUP COLA"} /></option>
+                                              <option value="GLUP FRESH"><LocalizedText text={"GLUP FRESH"} /></option>
+                                              <option value="GLUP UVA"><LocalizedText text={"GLUP UVA"} /></option>
+                                              <option value="GLUP PIÑA"><LocalizedText text={"GLUP PIÑA"} /></option>
+                                              <option value="GLUP NARANJA"><LocalizedText text={"GLUP NARANJA"} /></option>
+                                              <option value="GLUP KOLITA"><LocalizedText text={"GLUP KOLITA"} /></option>
+                                              <option value="GLUP MANZANA VERDE"><LocalizedText text={"GLUP MANZANA VERDE"} /></option>
+                                              <option value="GLUP PONCHE"><LocalizedText text={"GLUP PONCHE"} /></option>
+                                              <option value="GLUP CHICLE"><LocalizedText text={"GLUP CHICLE"} /></option>
+                                              <option value="GLUP PIÑA PARCHITA"><LocalizedText text={"GLUP PIÑA PARCHITA"} /></option>
+                                              <option value="GLUP MANZANA ROJA"><LocalizedText text={"GLUP MANZANA ROJA"} /></option>
                                             </optgroup>
                                             <optgroup label="JUSTY / VITA TEA">
-                                              <option value="JUSTY NARANJA">JUSTY NARANJA</option>
-                                              <option value="JUSTY DURAZNO">JUSTY DURAZNO</option>
-                                              <option value="JUSTY PERA">JUSTY PERA</option>
-                                              <option value="JUSTY MANZANA">JUSTY MANZANA</option>
-                                              <option value="JUSTY LIMON">JUSTY LIMON</option>
-                                              <option value="JUSTY TAMARINDO">JUSTY TAMARINDO</option>
-                                              <option value="VITA TEA DURAZNO">VITA TEA DURAZNO</option>
-                                              <option value="VITA TEA LIMON">VITA TEA LIMON</option>
+                                              <option value="JUSTY NARANJA"><LocalizedText text={"JUSTY NARANJA"} /></option>
+                                              <option value="JUSTY DURAZNO"><LocalizedText text={"JUSTY DURAZNO"} /></option>
+                                              <option value="JUSTY PERA"><LocalizedText text={"JUSTY PERA"} /></option>
+                                              <option value="JUSTY MANZANA"><LocalizedText text={"JUSTY MANZANA"} /></option>
+                                              <option value="JUSTY LIMON"><LocalizedText text={"JUSTY LIMON"} /></option>
+                                              <option value="JUSTY TAMARINDO"><LocalizedText text={"JUSTY TAMARINDO"} /></option>
+                                              <option value="VITA TEA DURAZNO"><LocalizedText text={"VITA TEA DURAZNO"} /></option>
+                                              <option value="VITA TEA LIMON"><LocalizedText text={"VITA TEA LIMON"} /></option>
                                             </optgroup>
                                           </select>
                                         </div>
                                         <div className="grid grid-cols-2 gap-3">
                                           <div>
-                                            <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">Litros</label>
+                                            <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1"><LocalizedText text={"Litros"} /></label>
                                             <input type="number" value={nuevaTarea.litros} onChange={(e) => setNuevaTarea({ ...nuevaTarea, litros: e.target.value })} className="w-full h-9 px-3 text-left text-[11px] font-bold text-slate-700 bg-white border border-slate-200 rounded focus:outline-none focus:border-primary" />
                                           </div>
                                            <div>
-                                             <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">Ubb</label>
+                                             <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1"><LocalizedText text={"Ubb"} /></label>
                                              <input type="number" value={nuevaTarea.ubb} onChange={(e) => setNuevaTarea({ ...nuevaTarea, ubb: e.target.value })} className="w-full h-9 px-3 text-left text-[11px] font-bold text-slate-700 bg-white border border-slate-200 rounded focus:outline-none focus:border-primary" />
                                            </div>
                                            <div>
-                                             <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">Brix°</label>
+                                             <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1"><LocalizedText text={"Brix°"} /></label>
                                              <input type="number" value={nuevaTarea.brix} onChange={(e) => setNuevaTarea({ ...nuevaTarea, brix: e.target.value })} className="w-full h-9 px-3 text-left text-[11px] font-bold text-slate-700 bg-white border border-slate-200 rounded focus:outline-none focus:border-primary" />
                                            </div>
                                         </div>
                                         <div className="flex justify-end gap-2 mt-2">
-                                          <button onClick={() => setSalaJarabeNuevaTareaOpen(false)} className="h-9 px-4 rounded-full bg-slate-100 text-slate-700 font-black uppercase text-[10px] tracking-widest hover:bg-slate-200 transition-none">Cancelar</button>
+                                          <button onClick={() => setSalaJarabeNuevaTareaOpen(false)} className="h-9 px-4 rounded-full bg-slate-100 text-slate-700 font-black uppercase text-[10px] tracking-widest hover:bg-slate-200 transition-none"><LocalizedText text={"Cancelar"} /></button>
                                             <button onClick={() => {
                                               const sabor = nuevaTarea.sabor.toUpperCase();
                                               const row = { id: `row_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`, ...nuevaTarea, estado: 'preparado' as const, enviarALinea: null, editando: false, editandoPor: null };
@@ -8306,7 +8330,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                               }
                                               setSalaJarabeNuevaTareaOpen(false);
                                                setNuevaTarea({ fecha: '', hora: '', numeroTanques: '', sala: '', sabor: '', litros: '', ubb: '', brix: '' });
-                                            }} className="h-9 px-4 rounded-full bg-emerald-600 text-white font-black uppercase text-[10px] tracking-widest hover:bg-emerald-700 transition-none">Guardar</button>
+                                            }} className="h-9 px-4 rounded-full bg-emerald-600 text-white font-black uppercase text-[10px] tracking-widest hover:bg-emerald-700 transition-none"><LocalizedText text={"Guardar"} /></button>
                                         </div>
                                       </div>
                                     </div>
@@ -8458,15 +8482,15 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
               <div key={lineName} className="page-break-section">
                 <div className="mb-6 flex justify-between items-start border-b border-slate-100 pb-4">
                   <div>
-                    <h1 className="text-3xl font-headline font-bold text-slate-900 leading-tight">Programa de Producción</h1>
+                    <h1 className="text-3xl font-headline font-bold text-slate-900 leading-tight"><LocalizedText text={"Programa de Producción"} /></h1>
                     <p className="text-lg font-bold text-primary uppercase tracking-tight">{lineName.toUpperCase()}</p>
                   </div>
                   <div className="text-right">
-                    <p className="text-[10px] font-black text-primary uppercase tracking-[0.2em] mb-1">CONFIDENCIAL - USO INTERNO</p>
+                    <p className="text-[10px] font-black text-primary uppercase tracking-[0.2em] mb-1"><LocalizedText text={"CONFIDENCIAL - USO INTERNO"} /></p>
                     <p className="text-[11px] text-slate-500 font-bold uppercase">
-                      Semana {weekNumber} - {format(weekStartDate, "dd MMMM yyyy", { locale: es })}
+                      <LocalizedText text={"Semana"} /> {weekNumber} - {format(weekStartDate, "dd MMMM yyyy", { locale: dateLocale })}
                     </p>
-                    <p className="text-[10px] text-slate-400 font-medium italic">Emitido: {emitDate}</p>
+                    <p className="text-[10px] text-slate-400 font-medium italic"><LocalizedText text={"Emitido:"} /> {emitDate}</p>
                   </div>
                 </div>
                 <ProductionGantt tasks={tasks.filter(t => t.lineId === (i + 1).toString() && t.endTime >= weekStartDate && t.startTime <= weekEnd)} weekStartDate={weekStartDate} />
@@ -8656,7 +8680,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                     realProductionAuto={realProductionAuto}
                     selectedMonth={selectedMonth} 
                     selectedYear={selectedYear}
-                    subtitle={`Cumplimiento de planificación mes de ${format(new Date(parseInt(selectedYear), parseInt(selectedMonth) - 1), 'MMMM', { locale: es })}`}
+                    subtitle={`Cumplimiento de planificación mes de ${format(new Date(parseInt(selectedYear), parseInt(selectedMonth) - 1), 'MMMM', { locale: dateLocale })}`}
                   />
                 </div>
               )}
@@ -8690,7 +8714,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                 {paradasSubTab === 'informes-operacionales' ? 'Nuevo Informe Operacional' : 'Nueva Orden de Trabajo'}
               </DialogTitle>
               <DialogDescription>
-                Formulario para registrar datos en la subsección activa.
+                <LocalizedText text={"Formulario para registrar datos en la subsección activa."} />
               </DialogDescription>
              </DialogHeader>
 
@@ -8703,7 +8727,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
               {paradasSubTab === 'informes-operacionales' ? (
                 <div className="grid grid-cols-2 gap-4 py-4">
                   <div className="space-y-2">
-                    <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider">Fecha</label>
+                    <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider"><LocalizedText text={"Fecha"} /></label>
                     <Input type="date" value={plantaFormData.fecha} onChange={(e) => {
                       if (isCicloDateBlocked(e.target.value)) {
                         setErrorValidacion('Ese día está desactivado en Ciclos. Actívalo antes de registrar datos.');
@@ -8714,35 +8738,35 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                     }} className="h-9 text-[11px]" />
                   </div>
                   <div className="space-y-2">
-                    <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider">Semana</label>
+                    <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider"><LocalizedText text={"Semana"} /></label>
                      <Input type="number" value={plantaFormData.semana} readOnly className="h-9 text-[11px] bg-slate-100" />
                   </div>
                   <div className="space-y-2">
-                    <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider">Turno</label>
+                    <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider"><LocalizedText text={"Turno"} /></label>
                     <select value={plantaFormData.turno} onChange={(e) => setPlantaFormData({...plantaFormData, turno: e.target.value})} className="h-9 text-[11px] border border-slate-200 rounded-md px-3 w-full">
-                      <option value="DIURNO">DIURNO</option>
-                      <option value="NOCTURNO">NOCTURNO</option>
+                      <option value="DIURNO"><LocalizedText text={"DIURNO"} /></option>
+                      <option value="NOCTURNO"><LocalizedText text={"NOCTURNO"} /></option>
                     </select>
                   </div>
                    <div className="space-y-2">
-                     <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider">Operador</label>
+                     <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider"><LocalizedText text={"Operador"} /></label>
                      <Input value={plantaFormData.operador} onChange={(e) => setPlantaFormData({...plantaFormData, operador: e.target.value})} disabled={!EQUIPO_ACTIVO_POR_TIPO.has(plantaFormData.tipoParada)} className="h-9 text-[11px] disabled:opacity-50 disabled:cursor-not-allowed" />
                    </div>
                   <div className="space-y-2">
-                    <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider">Línea</label>
+                    <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider"><LocalizedText text={"Línea"} /></label>
                     <select value={plantaFormData.linea} onChange={(e) => setPlantaFormData({...plantaFormData, linea: e.target.value})} className="h-9 text-[11px] border border-slate-200 rounded-md px-3 w-full">
                       {LINES.map((l) => <option key={l} value={l}>{l}</option>)}
                     </select>
                   </div>
                   <div className="space-y-2">
-                    <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider">Equipo</label>
+                    <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider"><LocalizedText text={"Equipo"} /></label>
                     <select value={plantaFormData.equipo} onChange={(e) => setPlantaFormData({...plantaFormData, equipo: e.target.value})} disabled={!EQUIPO_ACTIVO_POR_TIPO.has(plantaFormData.tipoParada)} className="h-9 text-[11px] border border-slate-200 rounded-md px-3 w-full disabled:opacity-50 disabled:cursor-not-allowed">
                       <option value="">—</option>
                       {EQUIPOS_INFORME_OPERACIONAL.map((e) => <option key={e} value={e}>{e}</option>)}
                     </select>
                   </div>
                    <div className="space-y-2">
-                     <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider">Tipo de Parada</label>
+                     <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider"><LocalizedText text={"Tipo de Parada"} /></label>
                       <select value={plantaFormData.tipoParada} onChange={(e) => { setTipoParadaProgramada(''); setPlantaFormData({...plantaFormData, tipoParada: e.target.value, finParada: '', equipo: EQUIPO_ACTIVO_POR_TIPO.has(e.target.value) ? plantaFormData.equipo : '', operador: EQUIPO_ACTIVO_POR_TIPO.has(e.target.value) ? plantaFormData.operador : ''}); }} className="h-9 text-[11px] border border-slate-200 rounded-md px-3 w-full">
                         <option value="">—</option>
                         {TIPOS_PARADA_INFORME_OPERACIONAL.map((t) => <option key={t} value={t}>{t}</option>)}
@@ -8750,19 +8774,19 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                    </div>
                     {plantaFormData.tipoParada === 'PROGRAMADA' && (
                       <div className="space-y-2 animate-in fade-in slide-in-from-top-2">
-                        <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider">Tipo de Parada Programada</label>
+                        <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider"><LocalizedText text={"Tipo de Parada Programada"} /></label>
                         <select value={tipoParadaProgramada} onChange={(e) => { setTipoParadaProgramada(e.target.value); setPlantaFormData({...plantaFormData, finParada: ''}); }} className="h-9 text-[11px] border border-slate-200 rounded-md px-3 w-full">
                           <option value="">—</option>
-                          <option value="CIP 3 Pasos">CIP 3 Pasos</option>
-                          <option value="Cambio de Sabor">Cambio de Sabor</option>
-                          <option value="Mtto">Mtto</option>
-                          <option value="Inventario">Inventario</option>
+                          <option value="CIP 3 Pasos"><LocalizedText text={"CIP 3 Pasos"} /></option>
+                          <option value="Cambio de Sabor"><LocalizedText text={"Cambio de Sabor"} /></option>
+                          <option value="Mtto"><LocalizedText text={"Mtto"} /></option>
+                          <option value="Inventario"><LocalizedText text={"Inventario"} /></option>
                         </select>
                       </div>
                     )}
                     <div className="space-y-2">
-                      <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider">Inicio Parada</label>
-                      <Input type="text" inputMode="numeric" placeholder="HH:MM" autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} maxLength={5} value={plantaFormData.inicioParada} onChange={onChangeHora((v) => {
+                      <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider"><LocalizedText text={"Inicio Parada"} /></label>
+                      <Input type="text" inputMode="numeric" placeholder={translate("HH:MM")} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} maxLength={5} value={plantaFormData.inicioParada} onChange={onChangeHora((v) => {
                         const nuevaInicio = v;
                         let nuevaFin = plantaFormData.finParada;
                         if (plantaFormData.tipoParada === 'PROGRAMADA' && tipoParadaProgramada && nuevaInicio) {
@@ -8781,23 +8805,23 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                       })} className="h-9 text-[11px]" />
                     </div>
                     <div className="space-y-2">
-                      <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider">Fin Parada</label>
-                      <Input type="text" inputMode="numeric" placeholder="HH:MM" autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} maxLength={5} value={plantaFormData.finParada} onChange={plantaFormData.tipoParada === 'PROGRAMADA' && tipoParadaProgramada ? undefined : onChangeHora((v) => setPlantaFormData({...plantaFormData, finParada: v}))} disabled={plantaFormData.tipoParada === 'PROGRAMADA' && !!tipoParadaProgramada} className="h-9 text-[11px]" />
+                      <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider"><LocalizedText text={"Fin Parada"} /></label>
+                      <Input type="text" inputMode="numeric" placeholder={translate("HH:MM")} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} maxLength={5} value={plantaFormData.finParada} onChange={plantaFormData.tipoParada === 'PROGRAMADA' && tipoParadaProgramada ? undefined : onChangeHora((v) => setPlantaFormData({...plantaFormData, finParada: v}))} disabled={plantaFormData.tipoParada === 'PROGRAMADA' && !!tipoParadaProgramada} className="h-9 text-[11px]" />
                     </div>
                   <div className="space-y-2">
-                    <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider">Total (min)</label>
+                    <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider"><LocalizedText text={"Total (min)"} /></label>
                     <Input type="number" value={plantaFormData.totalMin} readOnly className="h-9 text-[11px] bg-slate-100" />
                   </div>
                   <div className="space-y-2">
-                    <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider">Orden</label>
+                    <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider"><LocalizedText text={"Orden"} /></label>
                     <Input value={plantaFormData.orden} onChange={(e) => setPlantaFormData({...plantaFormData, orden: e.target.value})} className="h-9 text-[11px]" />
                   </div>
                   <div className="space-y-2 col-span-2">
-                    <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider">Motivo de Parada</label>
+                    <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider"><LocalizedText text={"Motivo de Parada"} /></label>
                     <Input value={plantaFormData.falla} onChange={(e) => setPlantaFormData({...plantaFormData, falla: e.target.value})} className="h-9 text-[11px]" />
                   </div>
                   <div className="space-y-2 col-span-2">
-                    <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider">Observaciones</label>
+                    <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider"><LocalizedText text={"Observaciones"} /></label>
                     <textarea value={plantaFormData.observaciones} onChange={(e) => setPlantaFormData({...plantaFormData, observaciones: e.target.value})} className="h-20 text-[11px] border border-slate-200 rounded-md px-3 py-2 w-full resize-none"></textarea>
                   </div>
                   <div className="col-span-2">
@@ -8807,7 +8831,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
               ) : (
               <div className="grid grid-cols-2 gap-4 py-4">
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider">Fecha Orden</label>
+                  <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider"><LocalizedText text={"Fecha Orden"} /></label>
                   <Input type="date" value={ordenFormData.fechaOrden} onChange={(e) => {
                     if (isCicloDateBlocked(e.target.value)) {
                       setErrorValidacion('Ese día está desactivado en Ciclos. Actívalo antes de registrar datos.');
@@ -8818,11 +8842,11 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                   }} className="h-9 text-[11px]" />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider">Número Orden</label>
-                  <Input value={ordenFormData.orden} onChange={(e) => setOrdenFormData({...ordenFormData, orden: e.target.value})} className="h-9 text-[11px]" placeholder="WO-2026-XXX" />
+                  <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider"><LocalizedText text={"Número Orden"} /></label>
+                  <Input value={ordenFormData.orden} onChange={(e) => setOrdenFormData({...ordenFormData, orden: e.target.value})} className="h-9 text-[11px]" placeholder={translate("WO-2026-XXX")} />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider">Fecha Emisión</label>
+                  <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider"><LocalizedText text={"Fecha Emisión"} /></label>
                   <Input type="date" value={ordenFormData.fechaEmision} onChange={(e) => {
                     if (isCicloDateBlocked(e.target.value)) {
                       setErrorValidacion('Ese día está desactivado en Ciclos. Actívalo antes de registrar datos.');
@@ -8833,39 +8857,39 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                   }} className="h-9 text-[11px]" />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider">Semana</label>
+                  <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider"><LocalizedText text={"Semana"} /></label>
                   <Input type="number" value={ordenFormData.semana} onChange={(e) => setOrdenFormData({...ordenFormData, semana: parseInt(e.target.value) || 0})} className="h-9 text-[11px]" />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider">Turno</label>
+                  <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider"><LocalizedText text={"Turno"} /></label>
                   <select value={ordenFormData.turno} onChange={(e) => setOrdenFormData({...ordenFormData, turno: e.target.value})} className="h-9 text-[11px] border border-slate-200 rounded-md px-3 w-full">
-                    <option value="T1">T1</option>
-                    <option value="T2">T2</option>
-                    <option value="T3">T3</option>
+                    <option value="T1"><LocalizedText text={"T1"} /></option>
+                    <option value="T2"><LocalizedText text={"T2"} /></option>
+                    <option value="T3"><LocalizedText text={"T3"} /></option>
                   </select>
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider">Solicitante</label>
+                  <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider"><LocalizedText text={"Solicitante"} /></label>
                   <Input value={ordenFormData.solicitante} onChange={(e) => setOrdenFormData({...ordenFormData, solicitante: e.target.value})} className="h-9 text-[11px]" />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider">Línea</label>
+                  <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider"><LocalizedText text={"Línea"} /></label>
                   <select value={ordenFormData.linea} onChange={(e) => setOrdenFormData({...ordenFormData, linea: e.target.value})} className="h-9 text-[11px] border border-slate-200 rounded-md px-3 w-full">
                     {LINES.map((l) => <option key={l} value={l}>{l}</option>)}
                   </select>
                  </div>
                   <div className="space-y-2">
-                    <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider">Aviso</label>
-                    <Input value={ordenFormData.aviso} onChange={(e) => setOrdenFormData({...ordenFormData, aviso: e.target.value})} className="h-9 text-[11px]" placeholder="AV-XXX" />
+                    <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider"><LocalizedText text={"Aviso"} /></label>
+                    <Input value={ordenFormData.aviso} onChange={(e) => setOrdenFormData({...ordenFormData, aviso: e.target.value})} className="h-9 text-[11px]" placeholder={translate("AV-XXX")} />
                   </div>
                   <div className="space-y-2">
-                    <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider">Máquina</label>
+                    <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider"><LocalizedText text={"Máquina"} /></label>
                     <select value={ordenFormData.maquina} onChange={(e) => setOrdenFormData({...ordenFormData, maquina: e.target.value})} className="h-9 text-[11px] border border-slate-200 rounded-md px-3 w-full">
                       {EQUIPOS_INFORME_OPERACIONAL.map((e) => <option key={e} value={e}>{e}</option>)}
                     </select>
                   </div>
                  <div className="space-y-2">
-                   <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider">Fecha Parada</label>
+                   <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider"><LocalizedText text={"Fecha Parada"} /></label>
                    <Input type="date" value={ordenFormData.fechaParada} onChange={(e) => {
                      if (isCicloDateBlocked(e.target.value)) {
                        setErrorValidacion('Ese día está desactivado en Ciclos. Actívalo antes de registrar datos.');
@@ -8876,57 +8900,57 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                    }} className="h-9 text-[11px]" />
                  </div>
                   <div className="space-y-2">
-                    <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider">Inicio Mantenimiento</label>
-                     <Input type="text" inputMode="numeric" placeholder="HH:MM" autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} maxLength={5} value={ordenFormData.inicioMtto} onChange={onChangeHora((v) => setOrdenFormData({...ordenFormData, inicioMtto: v}))} className="h-9 text-[11px]" />
+                    <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider"><LocalizedText text={"Inicio Mantenimiento"} /></label>
+                     <Input type="text" inputMode="numeric" placeholder={translate("HH:MM")} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} maxLength={5} value={ordenFormData.inicioMtto} onChange={onChangeHora((v) => setOrdenFormData({...ordenFormData, inicioMtto: v}))} className="h-9 text-[11px]" />
                   </div>
                   <div className="space-y-2">
-                    <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider">Fin Mantenimiento</label>
-                     <Input type="text" inputMode="numeric" placeholder="HH:MM" autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} maxLength={5} value={ordenFormData.finMtto} onChange={onChangeHora((v) => setOrdenFormData({...ordenFormData, finMtto: v}))} className="h-9 text-[11px]" />
+                    <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider"><LocalizedText text={"Fin Mantenimiento"} /></label>
+                     <Input type="text" inputMode="numeric" placeholder={translate("HH:MM")} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} maxLength={5} value={ordenFormData.finMtto} onChange={onChangeHora((v) => setOrdenFormData({...ordenFormData, finMtto: v}))} className="h-9 text-[11px]" />
                   </div>
                   <div className="space-y-2">
-                    <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider">Inicio Parada</label>
-                     <Input type="text" inputMode="numeric" placeholder="HH:MM" autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} maxLength={5} value={ordenFormData.inicioParada} onChange={onChangeHora((v) => setOrdenFormData({...ordenFormData, inicioParada: v}))} className="h-9 text-[11px]" />
+                    <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider"><LocalizedText text={"Inicio Parada"} /></label>
+                     <Input type="text" inputMode="numeric" placeholder={translate("HH:MM")} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} maxLength={5} value={ordenFormData.inicioParada} onChange={onChangeHora((v) => setOrdenFormData({...ordenFormData, inicioParada: v}))} className="h-9 text-[11px]" />
                   </div>
                  <div className="space-y-2">
-                   <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider">T-MTTO</label>
-                   <Input type="text" value={ordenFormData.tMtto} onChange={(e) => setOrdenFormData({...ordenFormData, tMtto: e.target.value})} className="h-9 text-[11px]" placeholder="min" />
+                   <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider"><LocalizedText text={"T-MTTO"} /></label>
+                   <Input type="text" value={ordenFormData.tMtto} onChange={(e) => setOrdenFormData({...ordenFormData, tMtto: e.target.value})} className="h-9 text-[11px]" placeholder={translate("min")} />
                  </div>
                   <div className="space-y-2">
-                    <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider">Fin Parada</label>
-                     <Input type="text" inputMode="numeric" placeholder="HH:MM" autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} maxLength={5} value={ordenFormData.finParada} onChange={onChangeHora((v) => setOrdenFormData({...ordenFormData, finParada: v}))} className="h-9 text-[11px]" />
+                    <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider"><LocalizedText text={"Fin Parada"} /></label>
+                     <Input type="text" inputMode="numeric" placeholder={translate("HH:MM")} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} maxLength={5} value={ordenFormData.finParada} onChange={onChangeHora((v) => setOrdenFormData({...ordenFormData, finParada: v}))} className="h-9 text-[11px]" />
                   </div>
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider">Tipo de Parada</label>
+                  <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider"><LocalizedText text={"Tipo de Parada"} /></label>
                   <select value={ordenFormData.tipoParada} onChange={(e) => setOrdenFormData({...ordenFormData, tipoParada: e.target.value})} className="h-9 text-[11px] border border-slate-200 rounded-md px-3 w-full">
                     {TIPOS_PARADA.map((t) => <option key={t} value={t}>{t}</option>)}
                   </select>
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider">Tipo Mantenimiento</label>
+                  <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider"><LocalizedText text={"Tipo Mantenimiento"} /></label>
                   <select value={ordenFormData.mtto} onChange={(e) => setOrdenFormData({...ordenFormData, mtto: e.target.value})} className="h-9 text-[11px] border border-slate-200 rounded-md px-3 w-full">
-                    <option value="CORRECTIVO">CORRECTIVO</option>
-                    <option value="PREVENTIVO">PREVENTIVO</option>
-                    <option value="PREDICTIVO">PREDICTIVO</option>
+                    <option value="CORRECTIVO"><LocalizedText text={"CORRECTIVO"} /></option>
+                    <option value="PREVENTIVO"><LocalizedText text={"PREVENTIVO"} /></option>
+                    <option value="PREDICTIVO"><LocalizedText text={"PREDICTIVO"} /></option>
                   </select>
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider">Falla</label>
+                  <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider"><LocalizedText text={"Falla"} /></label>
                   <Input value={ordenFormData.falla} onChange={(e) => setOrdenFormData({...ordenFormData, falla: e.target.value})} className="h-9 text-[11px]" />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider">MTTO/ESP</label>
+                  <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider"><LocalizedText text={"MTTO/ESP"} /></label>
                   <Input value={ordenFormData.mttoEsp} onChange={(e) => setOrdenFormData({...ordenFormData, mttoEsp: e.target.value})} className="h-9 text-[11px]" />
                 </div>
                 <div className="space-y-2 col-span-2">
-                  <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider">Descripción Falla</label>
+                  <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider"><LocalizedText text={"Descripción Falla"} /></label>
                   <textarea value={ordenFormData.descripcionFalla} onChange={(e) => setOrdenFormData({...ordenFormData, descripcionFalla: e.target.value})} className="h-20 text-[11px] border border-slate-200 rounded-md px-3 py-2 w-full resize-none" />
                 </div>
                 <div className="space-y-2 col-span-2">
-                  <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider">Acción Mantenimiento</label>
+                  <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider"><LocalizedText text={"Acción Mantenimiento"} /></label>
                   <textarea value={ordenFormData.descripcionAccion} onChange={(e) => setOrdenFormData({...ordenFormData, descripcionAccion: e.target.value})} className="h-20 text-[11px] border border-slate-200 rounded-md px-3 py-2 w-full resize-none" />
                 </div>
                  <div className="space-y-2 col-span-2">
-                   <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider">Observaciones</label>
+                   <label className="text-[10px] font-black uppercase text-slate-500 tracking-wider"><LocalizedText text={"Observaciones"} /></label>
                    <textarea value={ordenFormData.observaciones} onChange={(e) => setOrdenFormData({...ordenFormData, observaciones: e.target.value})} className="h-20 text-[11px] border border-slate-200 rounded-md px-3 py-2 w-full resize-none" />
                  </div>
                  <div className="col-span-2">
@@ -8937,7 +8961,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
 
             <DialogFooter>
               <Button variant="outline" onClick={() => setIsPlantaDialogOpen(false)} className="rounded-xl">
-                Cancelar
+                <LocalizedText text={"Cancelar"} />
               </Button>
                <Button onClick={() => {
                  if (paradasSubTab === 'informes-operacionales') {
@@ -9087,7 +9111,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                  setIsPlantaDialogOpen(false);
                 toast({ title: 'Registro guardado exitosamente' });
               }} className="rounded-xl bg-slate-800 text-white hover:bg-slate-900">
-                Guardar
+                <LocalizedText text={"Guardar"} />
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -9096,8 +9120,8 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
         <Dialog open={lineaModalOpen} onOpenChange={setLineaModalOpen}>
           <DialogContent className="sm:max-w-sm z-[9999]">
             <DialogHeader>
-              <DialogTitle>Seleccionar Linea a Enviar</DialogTitle>
-              <DialogDescription>Selecciona la linea a la que deseas enviar el jarabe.</DialogDescription>
+              <DialogTitle><LocalizedText text={"Seleccionar Linea a Enviar"} /></DialogTitle>
+              <DialogDescription><LocalizedText text={"Selecciona la linea a la que deseas enviar el jarabe."} /></DialogDescription>
             </DialogHeader>
             <div className="py-4">
               <div className="grid grid-cols-2 gap-2">
@@ -9108,13 +9132,13 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                     onClick={() => setSelectedLinea(n)}
                     className="h-10 rounded-full bg-blue-600 text-white font-black uppercase text-[10px] tracking-widest hover:bg-blue-700 transition-none"
                   >
-                    Linea {n}
+                    <LocalizedText text={"Linea"} /> {n}
                   </Button>
                 ))}
               </div>
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setLineaModalOpen(false)} className="rounded-xl">Cancelar</Button>
+              <Button variant="outline" onClick={() => setLineaModalOpen(false)} className="rounded-xl"><LocalizedText text={"Cancelar"} /></Button>
               <Button disabled={selectedLinea === null} onClick={() => {
                 if (!selectedLineaRow || selectedLinea === null) return;
                 const sourceSection = selectedLineaRow.type === 'consumo'
@@ -9213,7 +9237,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                 setLineaModalOpen(false);
                 setSelectedLineaRow(null);
                 setSelectedLinea(null);
-              }} className="rounded-xl bg-blue-600 text-white hover:bg-blue-700">Confirmar</Button>
+              }} className="rounded-xl bg-blue-600 text-white hover:bg-blue-700"><LocalizedText text={"Confirmar"} /></Button>
             </DialogFooter>
           </DialogContent>
          </Dialog>
@@ -9221,8 +9245,8 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
          <Dialog open={estadoModalOpen} onOpenChange={setEstadoModalOpen}>
            <DialogContent className="sm:max-w-sm">
              <DialogHeader>
-               <DialogTitle>Cambiar Estado</DialogTitle>
-               <DialogDescription>Selecciona el nuevo estado para el registro.</DialogDescription>
+               <DialogTitle><LocalizedText text={"Cambiar Estado"} /></DialogTitle>
+               <DialogDescription><LocalizedText text={"Selecciona el nuevo estado para el registro."} /></DialogDescription>
              </DialogHeader>
              <div className="py-4">
                <div className="flex flex-col gap-2">
@@ -9236,7 +9260,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                    }
                    setEstadoModalOpen(false);
                    setSelectedEstadoRow(null);
-                 }} className="rounded-full bg-amber-600 text-white font-black uppercase text-[10px] tracking-widest hover:bg-amber-700 transition-none">Retenido</Button>
+                 }} className="rounded-full bg-amber-600 text-white font-black uppercase text-[10px] tracking-widest hover:bg-amber-700 transition-none"><LocalizedText text={"Retenido"} /></Button>
                  <Button onClick={() => {
                    if (!selectedEstadoRow) return;
                    const { id, type } = selectedEstadoRow;
@@ -9247,11 +9271,11 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                    }
                    setEstadoModalOpen(false);
                    setSelectedEstadoRow(null);
-                 }} className="rounded-full bg-emerald-600 text-white font-black uppercase text-[10px] tracking-widest hover:bg-emerald-700 transition-none">Liberado</Button>
+                 }} className="rounded-full bg-emerald-600 text-white font-black uppercase text-[10px] tracking-widest hover:bg-emerald-700 transition-none"><LocalizedText text={"Liberado"} /></Button>
                </div>
              </div>
              <DialogFooter>
-               <Button variant="outline" onClick={() => setEstadoModalOpen(false)} className="rounded-xl">Cancelar</Button>
+               <Button variant="outline" onClick={() => setEstadoModalOpen(false)} className="rounded-xl"><LocalizedText text={"Cancelar"} /></Button>
              </DialogFooter>
            </DialogContent>
          </Dialog>
@@ -9280,13 +9304,13 @@ function TablaResumenReporteDiario({ informesOperacionales, tasks, realProductio
           <table className="w-full border-collapse text-center" style={{ minWidth: 1400 }}>
             <thead>
               <tr className="bg-slate-100">
-                 <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[80px]">Planificado TD</th>
-                 <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[80px]">Planificado TN</th>
-                 <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[80px]">Alcance TD</th>
-                 <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[80px]">Alcance TN</th>
-                <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[80px]">% CUMPLIMIENTO TD</th>
-                <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[80px]">% CUMPLIMIENTO TN</th>
-                      <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[80px]">DISPONIBILIDAD TOTAL</th>
+                 <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[80px]"><LocalizedText text={"Planificado TD"} /></th>
+                 <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[80px]"><LocalizedText text={"Planificado TN"} /></th>
+                 <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[80px]"><LocalizedText text={"Alcance TD"} /></th>
+                 <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[80px]"><LocalizedText text={"Alcance TN"} /></th>
+                <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[80px]"><LocalizedText text={"% CUMPLIMIENTO TD"} /></th>
+                <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[80px]"><LocalizedText text={"% CUMPLIMIENTO TN"} /></th>
+                      <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[80px]"><LocalizedText text={"DISPONIBILIDAD TOTAL"} /></th>
                     </tr>
             </thead>
             <tbody>
@@ -9900,19 +9924,19 @@ function TablaResumenPorLinea({ informesOperacionales, tasks, realProduction, li
           >
             <thead>
               <tr className="bg-slate-100">
-                <th className="px-0.5 py-1 text-[9px] font-black text-slate-500 uppercase tracking-wide border-b border-r border-slate-200">Línea</th>
-                <th className="px-0.5 py-1 text-[9px] font-black text-slate-500 uppercase tracking-wide border-b border-r border-slate-200">Planificado</th>
-                <th className="px-0.5 py-1 text-[9px] font-black text-slate-500 uppercase tracking-wide border-b border-r border-slate-200">Alcance</th>
-                <th className="px-0.5 py-1 text-[9px] font-black text-slate-500 uppercase tracking-wide border-b border-r border-slate-200">Cumplimiento</th>
-                <th className="px-0.5 py-1 text-[9px] font-black text-slate-500 uppercase tracking-wide border-b border-r border-slate-200">OT (Cajas)</th>
-                <th className="px-0.5 py-1 text-[9px] font-black text-slate-500 uppercase tracking-wide border-b border-r border-slate-200">Adecuaciones (Cajas)</th>
-                <th className="px-0.5 py-1 text-[9px] font-black text-slate-500 uppercase tracking-wide border-b border-r border-slate-200">Tiempo Muerto (Cajas)</th>
-                <th className="px-0.5 py-1 text-[9px] font-black text-slate-500 uppercase tracking-wide border-b border-r border-slate-200">Ausentismo (Cajas)</th>
-                <th className="px-0.5 py-1 text-[9px] font-black text-slate-500 uppercase tracking-wide border-b border-r border-slate-200">Servicios (Cajas)</th>
-                <th className="px-0.5 py-1 text-[9px] font-black text-slate-500 uppercase tracking-wide border-b border-r border-slate-200">Fallas Eléctricas (Cajas)</th>
-                <th className="px-0.5 py-1 text-[9px] font-black text-slate-500 uppercase tracking-wide border-b border-r border-slate-200">Operacionales (Cajas)</th>
-                <th className="px-0.5 py-1 text-[9px] font-black text-slate-500 uppercase tracking-wide border-b border-r border-slate-200">Acumulado</th>
-                <th className="px-0.5 py-1 text-[9px] font-black text-slate-500 uppercase tracking-wide border-b border-slate-200">Disponibilidad de Máquina</th>
+                <th className="px-0.5 py-1 text-[9px] font-black text-slate-500 uppercase tracking-wide border-b border-r border-slate-200"><LocalizedText text={"Línea"} /></th>
+                <th className="px-0.5 py-1 text-[9px] font-black text-slate-500 uppercase tracking-wide border-b border-r border-slate-200"><LocalizedText text={"Planificado"} /></th>
+                <th className="px-0.5 py-1 text-[9px] font-black text-slate-500 uppercase tracking-wide border-b border-r border-slate-200"><LocalizedText text={"Alcance"} /></th>
+                <th className="px-0.5 py-1 text-[9px] font-black text-slate-500 uppercase tracking-wide border-b border-r border-slate-200"><LocalizedText text={"Cumplimiento"} /></th>
+                <th className="px-0.5 py-1 text-[9px] font-black text-slate-500 uppercase tracking-wide border-b border-r border-slate-200"><LocalizedText text={"OT (Cajas)"} /></th>
+                <th className="px-0.5 py-1 text-[9px] font-black text-slate-500 uppercase tracking-wide border-b border-r border-slate-200"><LocalizedText text={"Adecuaciones (Cajas)"} /></th>
+                <th className="px-0.5 py-1 text-[9px] font-black text-slate-500 uppercase tracking-wide border-b border-r border-slate-200"><LocalizedText text={"Tiempo Muerto (Cajas)"} /></th>
+                <th className="px-0.5 py-1 text-[9px] font-black text-slate-500 uppercase tracking-wide border-b border-r border-slate-200"><LocalizedText text={"Ausentismo (Cajas)"} /></th>
+                <th className="px-0.5 py-1 text-[9px] font-black text-slate-500 uppercase tracking-wide border-b border-r border-slate-200"><LocalizedText text={"Servicios (Cajas)"} /></th>
+                <th className="px-0.5 py-1 text-[9px] font-black text-slate-500 uppercase tracking-wide border-b border-r border-slate-200"><LocalizedText text={"Fallas Eléctricas (Cajas)"} /></th>
+                <th className="px-0.5 py-1 text-[9px] font-black text-slate-500 uppercase tracking-wide border-b border-r border-slate-200"><LocalizedText text={"Operacionales (Cajas)"} /></th>
+                <th className="px-0.5 py-1 text-[9px] font-black text-slate-500 uppercase tracking-wide border-b border-r border-slate-200"><LocalizedText text={"Acumulado"} /></th>
+                <th className="px-0.5 py-1 text-[9px] font-black text-slate-500 uppercase tracking-wide border-b border-slate-200"><LocalizedText text={"Disponibilidad de Máquina"} /></th>
               </tr>
             </thead>
             <tbody>
@@ -10017,20 +10041,20 @@ function PlanificadasPorDiaTable({ datosPorDia, fecha, turno }: { datosPorDia: a
           <table className="w-full border-collapse text-center" style={{ minWidth: esDiario ? 1400 : 1200 }}>
             <thead>
               <tr className="bg-slate-100">
-                <th className="sticky left-0 z-20 bg-slate-100 px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 w-36 text-left">Sabor</th>
+                <th className="sticky left-0 z-20 bg-slate-100 px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 w-36 text-left"><LocalizedText text={"Sabor"} /></th>
               {esDiario ? (
                 <>
                   {[1,2,3,4,5,6,7].map(n => (
-                    <th key={n} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[60px]">Total Línea {n}</th>
+                    <th key={n} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[60px]"><LocalizedText text={"Total Línea"} /> {n}</th>
                   ))}
-                  <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200 min-w-[60px]">Total</th>
+                  <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200 min-w-[60px]"><LocalizedText text={"Total"} /></th>
                 </>
               ) : (
                   <>
                     {[1,2,3,4,5,6,7].map(n => (
-                      <th key={n} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[60px]">Línea {n}</th>
+                      <th key={n} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[60px]"><LocalizedText text={"Línea"} /> {n}</th>
                     ))}
-                    <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200 min-w-[50px]">Total</th>
+                    <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200 min-w-[50px]"><LocalizedText text={"Total"} /></th>
                   </>
                 )}
               </tr>
@@ -10069,7 +10093,7 @@ function PlanificadasPorDiaTable({ datosPorDia, fecha, turno }: { datosPorDia: a
                 );
               })}
               <tr className="bg-slate-100 font-black">
-                <td className="sticky left-0 z-20 bg-slate-100 px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-r border-b border-slate-200">Totales</td>
+                <td className="sticky left-0 z-20 bg-slate-100 px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-r border-b border-slate-200"><LocalizedText text={"Totales"} /></td>
                 {esDiario ? (
                   <>
                     {[1,2,3,4,5,6,7].map(linea => (
@@ -10102,6 +10126,7 @@ function PlanificadasPorDiaTable({ datosPorDia, fecha, turno }: { datosPorDia: a
 }
 
 function ReporteTurnoTabla({ informesOperacionales, tasks, realProduction, lineSpeeds, lineSpeedHistory, turno = 'DIURNO', fecha, planificadasPorDia, ordenes, velocidadesDt, hrsPagadasDia, hrsProgramadasDia, semanaFechas, allTasks, ordenesSap, periodLabel }: any) {
+   const { translate } = useLanguage();
    const data = useReportData(informesOperacionales, tasks, realProduction, lineSpeeds, turno, fecha, planificadasPorDia, ordenes, velocidadesDt, hrsPagadasDia, hrsProgramadasDia, semanaFechas, allTasks, ordenesSap, lineSpeedHistory);
    const formatCell = formatReporteNumero;
    const esDiurno = turno === 'DIURNO';
@@ -10135,7 +10160,7 @@ function ReporteTurnoTabla({ informesOperacionales, tasks, realProduction, lineS
          <div className="flex items-center gap-2 px-6 py-4 border-b border-slate-100">
            <div className="w-2 h-2 rounded-full bg-sky-500" />
            <h4 className="font-black text-[10px] uppercase tracking-widest text-slate-700">
-             {periodLabel ? `${periodLabel} · ` : ''}Reporte {turno === 'DIARIO' ? 'Diario' : turno === 'DIURNO' ? 'por Turno - Diurno' : 'por Turno - Nocturno'}
+             {periodLabel ? `${periodLabel} · ` : ''}<LocalizedText text={"Reporte"} /> {turno === 'DIARIO' ? 'Diario' : turno === 'DIURNO' ? 'por Turno - Diurno' : 'por Turno - Nocturno'}
            </h4>
          </div>
          <div className="p-4">
@@ -10151,42 +10176,42 @@ function ReporteTurnoTabla({ informesOperacionales, tasks, realProduction, lineS
               >
                <thead>
                  <tr className="bg-slate-100">
-                   <th rowSpan={2} className="sticky left-0 z-20 bg-slate-100 px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 w-[76px] text-left">Ubicación</th>
-                   {!esDiurno && !esNocturno && <th colSpan={2} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200">Planificado</th>}
-                   {!esDiurno && !esNocturno && <th colSpan={2} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200">Alcance</th>}
-                   {!esDiurno && !esNocturno && <th colSpan={2} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200">% Cumplimiento</th>}
-                   {esDiurno && <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[70px]">Planificado TD</th>}
-                   {esDiurno && <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[70px]">Alcance TD</th>}
-                   {esDiurno && <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[70px]">% Cumplimiento TD</th>}
-                   {esNocturno && <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[70px]">Planificado TN</th>}
-                   {esNocturno && <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[70px]">Alcance TN</th>}
-                   {esNocturno && <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[70px]">% Cumplimiento TN</th>}
-                    <th rowSpan={2} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[70px]">Velocidad (BPM)</th>
-                   <th rowSpan={2} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[70px]">Cajas/H</th>
+                   <th rowSpan={2} className="sticky left-0 z-20 bg-slate-100 px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 w-[76px] text-left"><LocalizedText text={"Ubicación"} /></th>
+                   {!esDiurno && !esNocturno && <th colSpan={2} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200"><LocalizedText text={"Planificado"} /></th>}
+                   {!esDiurno && !esNocturno && <th colSpan={2} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200"><LocalizedText text={"Alcance"} /></th>}
+                   {!esDiurno && !esNocturno && <th colSpan={2} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200"><LocalizedText text={"% Cumplimiento"} /></th>}
+                   {esDiurno && <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[70px]"><LocalizedText text={"Planificado TD"} /></th>}
+                   {esDiurno && <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[70px]"><LocalizedText text={"Alcance TD"} /></th>}
+                   {esDiurno && <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[70px]"><LocalizedText text={"% Cumplimiento TD"} /></th>}
+                   {esNocturno && <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[70px]"><LocalizedText text={"Planificado TN"} /></th>}
+                   {esNocturno && <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[70px]"><LocalizedText text={"Alcance TN"} /></th>}
+                   {esNocturno && <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[70px]"><LocalizedText text={"% Cumplimiento TN"} /></th>}
+                    <th rowSpan={2} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[70px]"><LocalizedText text={"Velocidad (BPM)"} /></th>
+                   <th rowSpan={2} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[70px]"><LocalizedText text={"Cajas/H"} /></th>
 
-                    <th rowSpan={2} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[70px]">Horas Programadas</th>
-                    <th rowSpan={2} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[70px]">Paradas Programadas (hrs)</th>
-                    <th rowSpan={2} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[70px]">Horas Programadas Reales</th>
+                    <th rowSpan={2} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[70px]"><LocalizedText text={"Horas Programadas"} /></th>
+                    <th rowSpan={2} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[70px]"><LocalizedText text={"Paradas Programadas (hrs)"} /></th>
+                    <th rowSpan={2} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[70px]"><LocalizedText text={"Horas Programadas Reales"} /></th>
 
-                    <th rowSpan={2} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[70px]">Paradas por Servicios (hrs)</th>
-                   <th rowSpan={2} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[70px]">Paradas por Ausentismo (hrs)</th>
-                   <th rowSpan={2} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[70px]">Paradas por fallas electricas (hrs)</th>
-                   <th rowSpan={2} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[70px]">Paradas por Adecuaciones (hrs)</th>
-                   <th rowSpan={2} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[70px]">Paradas por Avería (OT) (hrs)</th>
-                   <th rowSpan={2} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[70px]">Paradas Operacionales (hrs)</th>
-                    <th rowSpan={2} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[70px]">Disponibilidad Real (hrs)</th>
-                   <th rowSpan={2} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[70px]">Producción Teórica (Cajas)</th>
-                   <th rowSpan={2} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[70px]">Horas Efectivas de Producción</th>
-                   <th rowSpan={2} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200 min-w-[70px]">Tiempo Muerto (Inexplicable) (hrs)</th>
+                    <th rowSpan={2} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[70px]"><LocalizedText text={"Paradas por Servicios (hrs)"} /></th>
+                   <th rowSpan={2} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[70px]"><LocalizedText text={"Paradas por Ausentismo (hrs)"} /></th>
+                   <th rowSpan={2} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[70px]"><LocalizedText text={"Paradas por fallas electricas (hrs)"} /></th>
+                   <th rowSpan={2} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[70px]"><LocalizedText text={"Paradas por Adecuaciones (hrs)"} /></th>
+                   <th rowSpan={2} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[70px]"><LocalizedText text={"Paradas por Avería (OT) (hrs)"} /></th>
+                   <th rowSpan={2} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[70px]"><LocalizedText text={"Paradas Operacionales (hrs)"} /></th>
+                    <th rowSpan={2} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[70px]"><LocalizedText text={"Disponibilidad Real (hrs)"} /></th>
+                   <th rowSpan={2} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[70px]"><LocalizedText text={"Producción Teórica (Cajas)"} /></th>
+                   <th rowSpan={2} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[70px]"><LocalizedText text={"Horas Efectivas de Producción"} /></th>
+                   <th rowSpan={2} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200 min-w-[70px]"><LocalizedText text={"Tiempo Muerto (Inexplicable) (hrs)"} /></th>
                  </tr>
                  {!esDiurno && !esNocturno && (
                  <tr className="bg-slate-100">
-                   <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[50px]">TD</th>
-                   <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[50px]">TN</th>
-                   <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[50px]">TD</th>
-                   <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[50px]">TN</th>
-                   <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[50px]">TD</th>
-                   <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200 min-w-[50px]">TN</th>
+                   <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[50px]"><LocalizedText text={"TD"} /></th>
+                   <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[50px]"><LocalizedText text={"TN"} /></th>
+                   <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[50px]"><LocalizedText text={"TD"} /></th>
+                   <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[50px]"><LocalizedText text={"TN"} /></th>
+                   <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[50px]"><LocalizedText text={"TD"} /></th>
+                   <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200 min-w-[50px]"><LocalizedText text={"TN"} /></th>
                  </tr>
                  )}
                </thead>
@@ -10230,8 +10255,8 @@ function ReporteTurnoTabla({ informesOperacionales, tasks, realProduction, lineS
                                 <AlertTriangle className="h-3 w-3" />
                               </TooltipTrigger>
                               <TooltipContent>
-                                <p>Error desbordamiento de tiempo</p>
-                                <p className="text-[10px]">Disponibilidad Real (hrs) no puede ser menor a 0</p>
+                                <p><LocalizedText text={"Error desbordamiento de tiempo"} /></p>
+                                <p className="text-[10px]"><LocalizedText text={"Disponibilidad Real (hrs) no puede ser menor a 0"} /></p>
                               </TooltipContent>
                             </Tooltip>
                             {formatCell(row.tiempoMuertoInexplicable)}
@@ -10269,7 +10294,7 @@ function ReporteTurnoTabla({ informesOperacionales, tasks, realProduction, lineS
                     })();
                    return (
                      <tr className="bg-slate-100 font-black">
-                       <td className="sticky left-0 z-20 bg-slate-100 px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-r border-b border-slate-200 w-36 text-left">TOTAL</td>
+                       <td className="sticky left-0 z-20 bg-slate-100 px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-r border-b border-slate-200 w-36 text-left"><LocalizedText text={"TOTAL"} /></td>
                        {!esDiurno && !esNocturno && <td className="px-1 py-1.5 text-[10px] font-black text-slate-900 border-r border-b border-slate-200 text-center tabular-nums">{formatReporteNumero(totalPlanificadoTD)}</td>}
                        {!esDiurno && !esNocturno && <td className="px-1 py-1.5 text-[10px] font-black text-slate-900 border-r border-b border-slate-200 text-center tabular-nums">{formatReporteNumero(totalPlanificadoTN)}</td>}
                        {esDiurno && <td className="px-1 py-1.5 text-[10px] font-black text-slate-900 border-r border-b border-slate-200 text-center tabular-nums">{formatReporteNumero(totalPlanificadoTD)}</td>}
@@ -10313,10 +10338,10 @@ function ReporteTurnoTabla({ informesOperacionales, tasks, realProduction, lineS
                <table className="w-full border-collapse text-center" style={{ minWidth: 700 }}>
                  <thead>
                    <tr className="bg-slate-100">
-                      <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200">Planificado {esDiurno ? 'TD' : 'TN'}</th>
-                      <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200">Alcance {esDiurno ? 'TD' : 'TN'}</th>
-                      <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200">% Cumplimiento {esDiurno ? 'TD' : 'TN'}</th>
-                      <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200">Disponibilidad total</th>
+                      <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200"><LocalizedText text={"Planificado"} /> {esDiurno ? 'TD' : 'TN'}</th>
+                      <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200"><LocalizedText text={"Alcance"} /> {esDiurno ? 'TD' : 'TN'}</th>
+                      <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200"><LocalizedText text={"% Cumplimiento"} /> {esDiurno ? 'TD' : 'TN'}</th>
+                      <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200"><LocalizedText text={"Disponibilidad total"} /></th>
                     </tr>
                  </thead>
                  <tbody>
@@ -10337,6 +10362,7 @@ function ReporteTurnoTabla({ informesOperacionales, tasks, realProduction, lineS
   }
 
   const OrdenTrabajoRow = memo(({ row, editingRows, setEditingRows, setFilasNoEditables, errorValidacion, setErrorValidacion, isCicloDateBlocked, ordenesTrabajo, setOrdenesTrabajo, removeOrdenTrabajo, user, canEditPendingOrders, onChangeHora, tiempoTranscurrido, normalizarHora, formatearFecha }: any) => {
+    const { translate } = useLanguage();
     const rowEdit = editingRows[row.id] || row;
     const esAdmin = user?.id === 'alex.mds' || user?.id === 'maria.mds';
     const esUsuarioPlanta = canEditPendingOrders;
@@ -10406,12 +10432,12 @@ function ReporteTurnoTabla({ informesOperacionales, tasks, realProduction, lineS
           {rowEdit.orden}
           {estaBloqueado && (
             <span className="ml-1.5 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-black uppercase text-[8px] tracking-widest">
-              <CheckCircle2 className="h-2.5 w-2.5" />COMPLETADO
+              <CheckCircle2 className="h-2.5 w-2.5" /><LocalizedText text={"COMPLETADO"} />
             </span>
           )}
           {!estaBloqueado && esUsuarioPlanta && (
             <span className="ml-1.5 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700 font-black uppercase text-[8px] tracking-widest">
-              Pendiente
+              <LocalizedText text={"Pendiente"} />
             </span>
           )}
         </TableCell>
@@ -10423,7 +10449,7 @@ function ReporteTurnoTabla({ informesOperacionales, tasks, realProduction, lineS
           setEditingRows({ ...editingRows, [row.id]: { ...rowEdit, fechaEmision: e.target.value } });
           setErrorValidacion('');
         }} className="h-8 text-[10px]" /></TableCell> : <TableCell className="px-2 py-2 text-[11px] font-medium text-slate-700 whitespace-nowrap">{rowEdit.fechaEmision}</TableCell>}
-        <TableCell className="px-2 py-2 text-[11px] font-medium text-slate-500 text-center">Sem {rowEdit.semana}</TableCell>
+        <TableCell className="px-2 py-2 text-[11px] font-medium text-slate-500 text-center"><LocalizedText text={"Sem"} /> {rowEdit.semana}</TableCell>
         <TableCell className="px-2 py-2 text-[11px] font-bold uppercase text-slate-600 text-center">{rowEdit.turno}</TableCell>
         {editable('solicitante') ? (
           <TableCell className="w-[90px] min-w-[90px] max-w-[90px] px-2 py-2">
@@ -10435,17 +10461,17 @@ function ReporteTurnoTabla({ informesOperacionales, tasks, realProduction, lineS
         <TableCell className="px-2 py-2 text-[11px] font-bold text-slate-900 whitespace-nowrap sticky left-[150px] z-20 bg-white even:bg-slate-50/60">{rowEdit.linea}</TableCell>
         {editable('aviso') ? <TableCell className="px-2 py-2"><Input value={rowEdit.aviso || ''} onChange={(e) => setEditingRows({ ...editingRows, [row.id]: { ...rowEdit, aviso: e.target.value } })} className="h-8 text-[10px]" /></TableCell> : <TableCell className="px-2 py-2 text-[11px] text-slate-700 whitespace-nowrap">{rowEdit.aviso}</TableCell>}
         <TableCell className="px-2 py-2 text-[11px] text-slate-700 whitespace-nowrap">{rowEdit.maquina}</TableCell>
-        {editable('inicioParada') ? <TableCell className="px-2 py-2"><Input type="text" inputMode="numeric" placeholder="HH:MM" autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} maxLength={5} value={rowEdit.inicioParada || ''} onChange={onChangeHora((v: string) => setEditingRows({ ...editingRows, [row.id]: { ...rowEdit, inicioParada: v } }))} className="h-8 text-[10px] w-24" /></TableCell> : <TableCell className="px-2 py-2 text-[11px] text-slate-600 text-center tabular-nums">{normalizarHora(rowEdit.inicioParada)}</TableCell>}
-        {editable('inicioMtto') ? <TableCell className="px-2 py-2"><Input type="text" inputMode="numeric" placeholder="HH:MM" autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} maxLength={5} value={rowEdit.inicioMtto || ''} onChange={onChangeHora((v: string) => setEditingRows({ ...editingRows, [row.id]: { ...rowEdit, inicioMtto: v } }))} className="h-8 text-[10px] w-24" /></TableCell> : <TableCell className="px-2 py-2 text-[11px] text-slate-600 text-center tabular-nums">{normalizarHora(rowEdit.inicioMtto)}</TableCell>}
-        {editable('finMtto') ? <TableCell className="px-2 py-2"><Input type="text" inputMode="numeric" placeholder="HH:MM" autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} maxLength={5} value={rowEdit.finMtto || ''} onChange={onChangeHora((v: string) => setEditingRows({ ...editingRows, [row.id]: { ...rowEdit, finMtto: v } }))} className="h-8 text-[10px] w-24" /></TableCell> : <TableCell className="px-2 py-2 text-[11px] text-slate-600 text-center tabular-nums">{normalizarHora(rowEdit.finMtto)}</TableCell>}
-        {editable('finParada') ? <TableCell className="px-2 py-2"><Input type="text" inputMode="numeric" placeholder="HH:MM" autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} maxLength={5} value={rowEdit.finParada || ''} onChange={onChangeHora((v: string) => setEditingRows({ ...editingRows, [row.id]: { ...rowEdit, finParada: v } }))} className="h-8 text-[10px] w-24" /></TableCell> : <TableCell className="px-2 py-2 text-[11px] text-slate-600 text-center tabular-nums">{normalizarHora(rowEdit.finParada)}</TableCell>}
+        {editable('inicioParada') ? <TableCell className="px-2 py-2"><Input type="text" inputMode="numeric" placeholder={translate("HH:MM")} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} maxLength={5} value={rowEdit.inicioParada || ''} onChange={onChangeHora((v: string) => setEditingRows({ ...editingRows, [row.id]: { ...rowEdit, inicioParada: v } }))} className="h-8 text-[10px] w-24" /></TableCell> : <TableCell className="px-2 py-2 text-[11px] text-slate-600 text-center tabular-nums">{normalizarHora(rowEdit.inicioParada)}</TableCell>}
+        {editable('inicioMtto') ? <TableCell className="px-2 py-2"><Input type="text" inputMode="numeric" placeholder={translate("HH:MM")} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} maxLength={5} value={rowEdit.inicioMtto || ''} onChange={onChangeHora((v: string) => setEditingRows({ ...editingRows, [row.id]: { ...rowEdit, inicioMtto: v } }))} className="h-8 text-[10px] w-24" /></TableCell> : <TableCell className="px-2 py-2 text-[11px] text-slate-600 text-center tabular-nums">{normalizarHora(rowEdit.inicioMtto)}</TableCell>}
+        {editable('finMtto') ? <TableCell className="px-2 py-2"><Input type="text" inputMode="numeric" placeholder={translate("HH:MM")} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} maxLength={5} value={rowEdit.finMtto || ''} onChange={onChangeHora((v: string) => setEditingRows({ ...editingRows, [row.id]: { ...rowEdit, finMtto: v } }))} className="h-8 text-[10px] w-24" /></TableCell> : <TableCell className="px-2 py-2 text-[11px] text-slate-600 text-center tabular-nums">{normalizarHora(rowEdit.finMtto)}</TableCell>}
+        {editable('finParada') ? <TableCell className="px-2 py-2"><Input type="text" inputMode="numeric" placeholder={translate("HH:MM")} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} maxLength={5} value={rowEdit.finParada || ''} onChange={onChangeHora((v: string) => setEditingRows({ ...editingRows, [row.id]: { ...rowEdit, finParada: v } }))} className="h-8 text-[10px] w-24" /></TableCell> : <TableCell className="px-2 py-2 text-[11px] text-slate-600 text-center tabular-nums">{normalizarHora(rowEdit.finParada)}</TableCell>}
         <TableCell className="px-2 py-2 text-[11px] font-bold text-slate-800 text-center tabular-nums">{tMttoCalc || rowEdit.tMtto}</TableCell>
          <TableCell className="px-2 py-2 text-[11px] font-bold text-slate-800 text-center tabular-nums">{tParadaCalc || rowEdit.tParada}</TableCell>
          <TableCell className="px-2 py-2">
           {editable('mtto') ? (
             <Select value={rowEdit.mtto || ''} onValueChange={(v: string) => setEditingRows({ ...editingRows, [row.id]: { ...rowEdit, mtto: v } })}>
               <SelectTrigger className="h-8 text-[10px] w-40 border-slate-200">
-                <SelectValue placeholder="MTTO" />
+                <SelectValue placeholder={translate("MTTO")} />
               </SelectTrigger>
               <SelectContent>
                 {MTTO_OPCIONES.map((o) => (<SelectItem key={o} value={o} className="text-[10px] capitalize">{o}</SelectItem>))}
@@ -10459,7 +10485,7 @@ function ReporteTurnoTabla({ informesOperacionales, tasks, realProduction, lineS
           {editable('falla') ? (
             <Select value={rowEdit.falla || ''} onValueChange={(v: string) => setEditingRows({ ...editingRows, [row.id]: { ...rowEdit, falla: v } })}>
               <SelectTrigger className="h-8 w-full max-w-[180px] text-[10px] border-slate-200">
-                <SelectValue placeholder="FALLA" />
+                <SelectValue placeholder={translate("FALLA")} />
               </SelectTrigger>
               <SelectContent>
                 {FALLA_OPCIONES.map((o) => (<SelectItem key={o} value={o} className="text-[10px] capitalize">{o}</SelectItem>))}
@@ -10469,7 +10495,7 @@ function ReporteTurnoTabla({ informesOperacionales, tasks, realProduction, lineS
             <span className="block max-w-[180px] whitespace-pre-wrap break-words text-[11px] text-slate-600 capitalize [overflow-wrap:anywhere]">{rowEdit.falla}</span>
           )}
         </TableCell>
-        {editable('mttoEsp') ? <TableCell className="px-2 py-2"><Input value={rowEdit.mttoEsp || ''} onChange={(e) => setEditingRows({ ...editingRows, [row.id]: { ...rowEdit, mttoEsp: e.target.value } })} className="h-8 text-[10px] w-28" placeholder="MTTO / ESP" /></TableCell> : <TableCell className="px-2 py-2 text-[11px] text-slate-600">{rowEdit.mttoEsp}</TableCell>}
+        {editable('mttoEsp') ? <TableCell className="px-2 py-2"><Input value={rowEdit.mttoEsp || ''} onChange={(e) => setEditingRows({ ...editingRows, [row.id]: { ...rowEdit, mttoEsp: e.target.value } })} className="h-8 text-[10px] w-28" placeholder={translate("MTTO / ESP")} /></TableCell> : <TableCell className="px-2 py-2 text-[11px] text-slate-600">{rowEdit.mttoEsp}</TableCell>}
         {editable('descripcionFalla') ? (
           <TableCell className="w-[180px] min-w-[180px] max-w-[180px] px-2 py-2">
             <textarea
@@ -10477,8 +10503,8 @@ function ReporteTurnoTabla({ informesOperacionales, tasks, realProduction, lineS
               onChange={(e) => setEditingRows({ ...editingRows, [row.id]: { ...rowEdit, descripcionFalla: e.target.value } })}
               rows={2}
               className="w-full max-w-[180px] resize-y whitespace-pre-wrap break-words rounded-md border border-input bg-background px-2 py-1 text-[10px] [overflow-wrap:anywhere]"
-              placeholder="Desc. falla"
-              aria-label="Descripción de la falla por el solicitante"
+              placeholder={translate("Desc. falla")}
+              aria-label={translate("Descripción de la falla por el solicitante")}
             />
           </TableCell>
         ) : (
@@ -10491,14 +10517,14 @@ function ReporteTurnoTabla({ informesOperacionales, tasks, realProduction, lineS
               onChange={(e) => setEditingRows({ ...editingRows, [row.id]: { ...rowEdit, descripcionAccion: e.target.value } })}
               rows={2}
               className="w-full max-w-[180px] resize-y whitespace-pre-wrap break-words rounded-md border border-input bg-background px-2 py-1 text-[10px] [overflow-wrap:anywhere]"
-              placeholder="Desc. acción"
-              aria-label="Descripción de la acción de mantenimiento"
+              placeholder={translate("Desc. acción")}
+              aria-label={translate("Descripción de la acción de mantenimiento")}
             />
           </TableCell>
         ) : (
           <TableCell className="w-[180px] min-w-[180px] max-w-[180px] whitespace-pre-wrap break-words px-2 py-2 text-[11px] text-slate-600 [overflow-wrap:anywhere]" title={rowEdit.descripcionAccion}>{rowEdit.descripcionAccion}</TableCell>
         )}
-        {editable('observaciones') ? <TableCell className="px-2 py-2"><Input value={rowEdit.observaciones || ''} onChange={(e) => setEditingRows({ ...editingRows, [row.id]: { ...rowEdit, observaciones: e.target.value } })} className="h-8 text-[10px] w-52" placeholder="Observaciones" /></TableCell> : <TableCell className="px-2 py-2 text-[11px] text-slate-600 max-w-[200px] truncate" title={rowEdit.observaciones}>{rowEdit.observaciones}</TableCell>}
+        {editable('observaciones') ? <TableCell className="px-2 py-2"><Input value={rowEdit.observaciones || ''} onChange={(e) => setEditingRows({ ...editingRows, [row.id]: { ...rowEdit, observaciones: e.target.value } })} className="h-8 text-[10px] w-52" placeholder={translate("Observaciones")} /></TableCell> : <TableCell className="px-2 py-2 text-[11px] text-slate-600 max-w-[200px] truncate" title={rowEdit.observaciones}>{rowEdit.observaciones}</TableCell>}
         {(user?.id === 'alex.mds' || user?.id === 'maria.mds') && (
           <TableCell className="px-2 py-2 text-[11px] text-slate-700 whitespace-nowrap">{rowEdit.usuario || ''}</TableCell>
         )}
@@ -10522,7 +10548,7 @@ function ReporteTurnoTabla({ informesOperacionales, tasks, realProduction, lineS
                     }}><Trash2 className="h-3.5 w-3.5" /></Button>
                   </TooltipTrigger>
                   <TooltipContent>
-                    <span className="text-xs font-black uppercase text-slate-800">Eliminar</span>
+                    <span className="text-xs font-black uppercase text-slate-800"><LocalizedText text={"Eliminar"} /></span>
                   </TooltipContent>
                 </Tooltip>
               )}

@@ -1,6 +1,7 @@
 "use client";
 
-import React from 'react';
+
+import { LocalizedText , useLanguage } from '@/components/LanguageProvider';import React from 'react';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { jsPDF } from 'jspdf';
@@ -19,6 +20,7 @@ interface PlanProduccionReportProps {
 }
 
 export function PlanProduccionReport({ section = 'mds', salesProjection, finishedProductInventory, productionPlan, periodLabel }: PlanProduccionReportProps) {
+  const { dateLocale } = useLanguage();
   const sectionLabel = section?.toUpperCase();
 
   const handleExportPDF = async () => {
@@ -61,21 +63,21 @@ export function PlanProduccionReport({ section = 'mds', salesProjection, finishe
     <div id="report" className="purchasing-summary-report bg-white p-4 max-w-none mx-auto">
       <div className="flex justify-end mb-2 no-print">
         <button onClick={handleExportPDF} className="pointer-events-auto px-4 py-2 text-white rounded hover:opacity-90 transition" style={{ backgroundColor: '#A67B5B' }}>
-          Exportar PDF
+          <LocalizedText text={"Exportar PDF"} />
         </button>
       </div>
 
       <div className="mb-4 flex items-center justify-between gap-6 border-b-2 border-[#A67B5B] pb-3">
         <div className="flex-1">
-          <p className="mb-1 text-[8px] font-black uppercase tracking-[0.2em] text-[#A67B5B]">Data Pro · Reporte de Compras</p>
-          <h1 className="text-xl font-black uppercase leading-tight text-slate-900">Planificación de Producción · {sectionLabel}</h1>
-          <p className="mt-1 text-[9px] font-bold uppercase tracking-wider text-slate-500">Balance de ventas, inventario y plan de producción</p>
-          {periodLabel && <p className="mt-1 text-[9px] font-black uppercase tracking-wide text-[#5C4033]">Período: {periodLabel}</p>}
+          <p className="mb-1 text-[8px] font-black uppercase tracking-[0.2em] text-[#A67B5B]"><LocalizedText text={"Data Pro · Reporte de Compras"} /></p>
+          <h1 className="text-xl font-black uppercase leading-tight text-slate-900"><LocalizedText text={"Planificación de Producción ·"} /> {sectionLabel}</h1>
+          <p className="mt-1 text-[9px] font-bold uppercase tracking-wider text-slate-500"><LocalizedText text={"Balance de ventas, inventario y plan de producción"} /></p>
+          {periodLabel && <p className="mt-1 text-[9px] font-black uppercase tracking-wide text-[#5C4033]"><LocalizedText text={"Período:"} /> {periodLabel}</p>}
         </div>
         <div className="shrink-0 text-right">
-          <p className="mb-1 text-[8px] font-black uppercase tracking-widest text-[#A67B5B]">Confidencial · Planta</p>
-          <p className="text-[9px] font-bold uppercase text-slate-600">{format(new Date(), "dd 'de' MMMM yyyy", { locale: es })}</p>
-          <p className="mt-1 text-[8px] font-medium text-slate-400">Emitido {format(new Date(), 'HH:mm')}</p>
+          <p className="mb-1 text-[8px] font-black uppercase tracking-widest text-[#A67B5B]"><LocalizedText text={"Confidencial · Planta"} /></p>
+          <p className="text-[9px] font-bold uppercase text-slate-600">{format(new Date(), "dd 'de' MMMM yyyy", { locale: dateLocale })}</p>
+          <p className="mt-1 text-[8px] font-medium text-slate-400"><LocalizedText text={"Emitido"} /> {format(new Date(), 'HH:mm')}</p>
         </div>
       </div>
 
@@ -84,12 +86,12 @@ export function PlanProduccionReport({ section = 'mds', salesProjection, finishe
           <table className="purchasing-report-table w-full border-collapse text-[9px]">
             <thead>
               <tr className="text-white font-black uppercase text-center" style={{ backgroundColor: '#A67B5B' }}>
-                <th className="px-3 py-2 text-left">Sabor / SKU</th>
-                <th className="px-3 py-2 text-center">Formato</th>
-                <th className="px-3 py-2 text-right">Proy. ventas</th>
-                <th className="px-3 py-2 text-right">Inv. PT inicial</th>
-                <th className="px-3 py-2 text-right">Plan producción</th>
-                <th className="px-3 py-2 text-right" style={{ backgroundColor: '#5C4033' }}>Saldo final</th>
+                <th className="px-3 py-2 text-left"><LocalizedText text={"Sabor / SKU"} /></th>
+                <th className="px-3 py-2 text-center"><LocalizedText text={"Formato"} /></th>
+                <th className="px-3 py-2 text-right"><LocalizedText text={"Proy. ventas"} /></th>
+                <th className="px-3 py-2 text-right"><LocalizedText text={"Inv. PT inicial"} /></th>
+                <th className="px-3 py-2 text-right"><LocalizedText text={"Plan producción"} /></th>
+                <th className="px-3 py-2 text-right" style={{ backgroundColor: '#5C4033' }}><LocalizedText text={"Saldo final"} /></th>
               </tr>
             </thead>
             <tbody>
@@ -132,8 +134,8 @@ export function PlanProduccionReport({ section = 'mds', salesProjection, finishe
       )}
 
       <div className="mt-4 flex items-center justify-between border-t border-slate-200 pt-2 text-[8px] font-black uppercase tracking-widest text-slate-400">
-        <span>Data Pro · Sistema de Gestión de Compras</span>
-        <span>Uso interno · {sectionLabel}</span>
+        <span><LocalizedText text={"Data Pro · Sistema de Gestión de Compras"} /></span>
+        <span><LocalizedText text={"Uso interno ·"} /> {sectionLabel}</span>
       </div>
     </div>
   );

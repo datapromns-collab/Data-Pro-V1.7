@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo } from 'react';
+
+import { LocalizedText , useLanguage } from '@/components/LanguageProvider';import { useMemo } from 'react';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { format, startOfMonth, endOfMonth, eachDayOfInterval, setHours, setMinutes, startOfDay, addDays, startOfWeek } from 'date-fns';
@@ -20,11 +21,12 @@ interface MonthlyComplianceReportProps {
 const LINES = ["1", "2", "3", "4", "5", "6", "7", "8"];
 
 export function MonthlyComplianceReport({ weeklyData, realProductionAuto, selectedMonth, selectedYear, title = 'Cumplimiento Mensual de Planta', subtitle }: MonthlyComplianceReportProps) {
+  const { dateLocale , translate} = useLanguage();
   const glupLogo = PlaceHolderImages.find(img => img.id === 'glup-logo');
 
   const monthName = useMemo(() => {
     try {
-      return format(new Date(parseInt(selectedYear), parseInt(selectedMonth) - 1), 'MMMM yyyy', { locale: es }).toUpperCase();
+      return format(new Date(parseInt(selectedYear), parseInt(selectedMonth) - 1), 'MMMM yyyy', { locale: dateLocale }).toUpperCase();
     } catch (e) {
       return "REPORTE MENSUAL";
     }
@@ -136,14 +138,14 @@ export function MonthlyComplianceReport({ weeklyData, realProductionAuto, select
   const renderHeader = (subtitle: string) => (
     <div className="mb-4 border-b-2 border-slate-900 pb-2 flex justify-between items-center shrink-0">
       <div className="flex-1">
-        <h1 className="text-2xl font-headline font-black text-slate-900 leading-none uppercase tracking-tight">Cumplimiento Mensual de Planta</h1>
+        <h1 className="text-2xl font-headline font-black text-slate-900 leading-none uppercase tracking-tight"><LocalizedText text={"Cumplimiento Mensual de Planta"} /></h1>
         <p className="text-primary font-black text-[11px] uppercase tracking-widest mt-1">{subtitle}</p>
       </div>
       <div className="flex-1 flex justify-center">
-        {glupLogo && <Image src={glupLogo.imageUrl} alt="Logo" width={110} height={40} className="object-contain" />}
+        {glupLogo && <Image src={glupLogo.imageUrl} alt={translate("Logo")} width={110} height={40} className="object-contain" />}
       </div>
       <div className="flex-1 text-right">
-        <p className="text-[7px] font-black text-slate-400 uppercase tracking-[0.2em] mb-0.5">Confidencial - Gestión</p>
+        <p className="text-[7px] font-black text-slate-400 uppercase tracking-[0.2em] mb-0.5"><LocalizedText text={"Confidencial - Gestión"} /></p>
         <p className="text-xl font-black text-slate-900 uppercase leading-none">{monthName}</p>
       </div>
     </div>
@@ -152,11 +154,11 @@ export function MonthlyComplianceReport({ weeklyData, realProductionAuto, select
   const renderFooter = (label: string) => (
     <div className="mt-4 flex justify-between items-end border-t border-slate-200 pt-2 text-[8px] font-black text-slate-400 uppercase tracking-widest shrink-0">
       <div className="space-y-0.5">
-        <p>SISTEMA DE GESTIÓN DE PLANTA - {label}</p>
-        <p>EMITIDO: {format(new Date(), 'dd/MM/yyyy HH:mm', { locale: es })}</p>
+        <p><LocalizedText text={"SISTEMA DE GESTIÓN DE PLANTA -"} /> {label}</p>
+        <p><LocalizedText text={"EMITIDO:"} /> {format(new Date(), 'dd/MM/yyyy HH:mm', { locale: dateLocale })}</p>
       </div>
       <div className="text-right">
-        <p>MULTINACIONAL DE SABORES</p>
+        <p><LocalizedText text={"MULTINACIONAL DE SABORES"} /></p>
       </div>
     </div>
   );
@@ -168,16 +170,16 @@ export function MonthlyComplianceReport({ weeklyData, realProductionAuto, select
         {renderHeader(finalSubtitle)}
 
         <div className="flex-1 flex flex-col items-center justify-center">
-          <h2 className="text-[12px] font-black text-slate-900 mb-4 uppercase tracking-widest border-b border-slate-200 pb-1 w-full text-center">Cumplimiento Detallado por Línea</h2>
+          <h2 className="text-[12px] font-black text-slate-900 mb-4 uppercase tracking-widest border-b border-slate-200 pb-1 w-full text-center"><LocalizedText text={"Cumplimiento Detallado por Línea"} /></h2>
           <div className="w-full max-w-4xl border border-slate-900 overflow-hidden rounded-sm shadow-sm">
             <table className="w-full border-collapse text-[11pt]">
               <thead>
                 <tr className="bg-[#4a7ebb] text-white font-black uppercase h-10">
-                  <th className="px-6 py-0 border border-slate-900 text-left">LINEAS</th>
-                  <th className="px-6 py-0 border border-slate-900 text-right">PLANIFICADO (CJS)</th>
-                   <th className="px-6 py-0 border border-slate-900 text-right">PRODUCCIÓN (CJS)</th>
-                   <th className="px-6 py-0 border border-slate-900 text-right">FALTANTE (CJS)</th>
-                   <th className="px-6 py-0 border border-slate-900 text-right">CUMPLIMIENTO (%)</th>
+                  <th className="px-6 py-0 border border-slate-900 text-left"><LocalizedText text={"LINEAS"} /></th>
+                  <th className="px-6 py-0 border border-slate-900 text-right"><LocalizedText text={"PLANIFICADO (CJS)"} /></th>
+                   <th className="px-6 py-0 border border-slate-900 text-right"><LocalizedText text={"PRODUCCIÓN (CJS)"} /></th>
+                   <th className="px-6 py-0 border border-slate-900 text-right"><LocalizedText text={"FALTANTE (CJS)"} /></th>
+                   <th className="px-6 py-0 border border-slate-900 text-right"><LocalizedText text={"CUMPLIMIENTO (%)"} /></th>
                 </tr>
               </thead>
               <tbody className="bg-[#dce6f1]">
@@ -200,7 +202,7 @@ export function MonthlyComplianceReport({ weeklyData, realProductionAuto, select
               </tbody>
               <tfoot className="bg-[#b8cce4] font-black text-slate-900 border-t-2 border-slate-900">
                 <tr className="h-12">
-                  <td className="px-6 py-0 border-r border-slate-900 uppercase text-[12pt]">TOTAL PLANTA</td>
+                  <td className="px-6 py-0 border-r border-slate-900 uppercase text-[12pt]"><LocalizedText text={"TOTAL PLANTA"} /></td>
                   <td className="px-6 py-0 border-r border-slate-900 text-right tabular-nums text-[12pt]">
                     {monthlyData.reduce((a, b) => a + b.planned, 0).toLocaleString('es-ES')}
                   </td>
@@ -232,7 +234,7 @@ export function MonthlyComplianceReport({ weeklyData, realProductionAuto, select
         {renderHeader(`${finalSubtitle} - Análisis Gráfico`)}
 
         <div className="flex-1 flex flex-col min-h-0 mt-4">
-          <h2 className="text-[12px] font-black text-slate-900 mb-4 uppercase tracking-widest border-b border-slate-200 pb-1 w-full text-center">Planificado vs Real (Análisis Gráfico)</h2>
+          <h2 className="text-[12px] font-black text-slate-900 mb-4 uppercase tracking-widest border-b border-slate-200 pb-1 w-full text-center"><LocalizedText text={"Planificado vs Real (Análisis Gráfico)"} /></h2>
           <div className="flex-1 border-2 border-slate-200 rounded-2xl p-10 bg-slate-50/40 flex flex-col relative">
              
              {/* ÁREA DE GRÁFICO (BARRAS + LÍNEA) */}
@@ -295,7 +297,7 @@ export function MonthlyComplianceReport({ weeklyData, realProductionAuto, select
                     </div>
                     {/* Etiqueta de Línea */}
                     <div className="mt-6 pt-3 border-t-4 border-slate-200 w-full text-center">
-                      <span className="text-[14pt] font-black text-slate-700 uppercase tracking-tighter">LÍNEA {idx + 1}</span>
+                      <span className="text-[14pt] font-black text-slate-700 uppercase tracking-tighter"><LocalizedText text={"LÍNEA"} /> {idx + 1}</span>
                     </div>
                   </div>
                 ))}
@@ -305,15 +307,15 @@ export function MonthlyComplianceReport({ weeklyData, realProductionAuto, select
              <div className="mt-8 flex justify-center gap-14 py-5 border-2 border-slate-200 bg-white shadow-lg rounded-full mx-auto px-16 shrink-0">
                 <div className="flex items-center gap-4">
                   <div className="w-8 h-8 bg-primary rounded-lg shadow-md border-2 border-primary/20" />
-                  <span className="text-[12pt] font-black text-slate-700 uppercase tracking-widest">Planificado</span>
+                  <span className="text-[12pt] font-black text-slate-700 uppercase tracking-widest"><LocalizedText text={"Planificado"} /></span>
                 </div>
                 <div className="flex items-center gap-4">
                   <div className="w-8 h-8 bg-emerald-500 rounded-lg shadow-md border-2 border-emerald-600/20" />
-                  <span className="text-[12pt] font-black text-slate-700 uppercase tracking-widest">Producción Real</span>
+                  <span className="text-[12pt] font-black text-slate-700 uppercase tracking-widest"><LocalizedText text={"Producción Real"} /></span>
                 </div>
                 <div className="flex items-center gap-4">
                   <div className="w-10 h-1 bg-[#f59e0b] rounded-full shadow-sm" />
-                  <span className="text-[12pt] font-black text-slate-700 uppercase tracking-widest">Cumplimiento %</span>
+                  <span className="text-[12pt] font-black text-slate-700 uppercase tracking-widest"><LocalizedText text={"Cumplimiento %"} /></span>
                 </div>
              </div>
           </div>

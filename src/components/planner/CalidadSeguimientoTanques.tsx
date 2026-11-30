@@ -1,6 +1,7 @@
 "use client";
 
-import { Fragment, useState } from 'react';
+
+import { LocalizedText , useLanguage } from '@/components/LanguageProvider';import { Fragment, useState } from 'react';
 import { addDays, format, getISOWeek, startOfWeek } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
@@ -235,6 +236,7 @@ const EMPTY_PREPARATION_ROW: PreparationRow = {
 };
 
 export function CalidadSeguimientoTanques({ canEdit = true }: { canEdit?: boolean }) {
+  const { dateLocale, translate } = useLanguage();
   const [selectedFlavor, setSelectedFlavor] = useState('');
   const [weekStart, setWeekStart] = useState(() => startOfWeek(new Date(), { weekStartsOn: 1 }));
   const trackingStore = useRemoteCollection<TankTrackingData>(
@@ -315,10 +317,10 @@ export function CalidadSeguimientoTanques({ canEdit = true }: { canEdit?: boolea
   };
 
   return (
-    <section aria-label="Seguimiento en tanques" className="min-h-0 flex-1 overflow-auto rounded-2xl bg-slate-50/70 p-3">
+    <section aria-label={translate("Seguimiento en tanques")} className="min-h-0 flex-1 overflow-auto rounded-2xl bg-slate-50/70 p-3">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3">
         <label htmlFor="calidad-tanques-sabor" className="text-[10px] font-black uppercase tracking-widest text-slate-600">
-          Sabor
+          <LocalizedText text={"Sabor"} />
         </label>
         <select
           id="calidad-tanques-sabor"
@@ -326,7 +328,7 @@ export function CalidadSeguimientoTanques({ canEdit = true }: { canEdit?: boolea
           onChange={(event) => setSelectedFlavor(event.target.value)}
           className="h-9 min-w-56 rounded-full border border-slate-200 bg-white px-4 text-[10px] font-bold uppercase tracking-widest text-slate-700 shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
         >
-          <option value="">Selecciona un sabor</option>
+          <option value=""><LocalizedText text={"Selecciona un sabor"} /></option>
           {FLAVORS.map((flavor) => (
             <option key={flavor} value={flavor}>{flavor}</option>
           ))}
@@ -339,18 +341,18 @@ export function CalidadSeguimientoTanques({ canEdit = true }: { canEdit?: boolea
             <button
               type="button"
               onClick={() => setWeekStart((current) => addDays(current, -7))}
-              aria-label="Semana anterior"
+              aria-label={translate("Semana anterior")}
               className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
             <span className="text-center text-[10px] font-bold uppercase tracking-widest text-slate-500">
-              Semana {getISOWeek(weekStart)} del {format(weekStart, 'd/M/yyyy', { locale: es })} a {format(weekEnd, 'd/M/yyyy', { locale: es })}
+              <LocalizedText text={"Semana"} /> {getISOWeek(weekStart)} <LocalizedText text={"del"} /> {format(weekStart, 'd/M/yyyy', { locale: dateLocale })} <LocalizedText text={"a"} /> {format(weekEnd, 'd/M/yyyy', { locale: dateLocale })}
             </span>
             <button
               type="button"
               onClick={() => setWeekStart((current) => addDays(current, 7))}
-              aria-label="Semana siguiente"
+              aria-label={translate("Semana siguiente")}
               className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
             >
               <ChevronRight className="h-4 w-4" />
@@ -384,13 +386,13 @@ export function CalidadSeguimientoTanques({ canEdit = true }: { canEdit?: boolea
                   </tr>
                   <tr style={{ backgroundColor: selectedFlavorColor }} className="text-slate-900">
                     <th scope="row" className="border border-slate-200 px-2 py-2 font-black uppercase tracking-widest">
-                      Producto
+                      <LocalizedText text={"Producto"} />
                     </th>
                     {Array.from({ length: isJusty ? 1 : 3 }, (_, groupIndex) => (
                       <Fragment key={groupIndex}>
-                        <th scope="col" className="border border-slate-200 px-2 py-2 font-black uppercase tracking-widest">Rango del Brix</th>
-                        <th scope="col" className="border border-slate-200 px-2 py-2 font-black uppercase tracking-widest">pH</th>
-                        <th scope="col" className="border border-slate-200 px-2 py-2 font-black uppercase tracking-widest">A.T</th>
+                        <th scope="col" className="border border-slate-200 px-2 py-2 font-black uppercase tracking-widest"><LocalizedText text={"Rango del Brix"} /></th>
+                        <th scope="col" className="border border-slate-200 px-2 py-2 font-black uppercase tracking-widest"><LocalizedText text={"pH"} /></th>
+                        <th scope="col" className="border border-slate-200 px-2 py-2 font-black uppercase tracking-widest"><LocalizedText text={"A.T"} /></th>
                       </Fragment>
                     ))}
                   </tr>
@@ -416,22 +418,22 @@ export function CalidadSeguimientoTanques({ canEdit = true }: { canEdit?: boolea
             >
               {trackingStore.loadError && (
                 <p role="alert" className="border-b border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">
-                  No se pudieron cargar los registros compartidos: {trackingStore.loadError}
+                  <LocalizedText text={"No se pudieron cargar los registros compartidos:"} /> {trackingStore.loadError}
                 </p>
               )}
               {trackingStore.syncError && (
                 <p role="alert" className="border-b border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">
-                  No se pudieron sincronizar los cambios: {trackingStore.syncError}
+                  <LocalizedText text={"No se pudieron sincronizar los cambios:"} /> {trackingStore.syncError}
                 </p>
               )}
               {!trackingStore.isLoaded && !trackingStore.loadError && (
                 <p role="status" className="border-b border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-500">
-                  Cargando registros compartidos…
+                  <LocalizedText text={"Cargando registros compartidos…"} />
                 </p>
               )}
               {trackingStore.hasPendingChanges && (
                 <p role="status" className="border-b border-sky-200 bg-sky-50 px-3 py-2 text-xs font-semibold text-sky-700">
-                  Sincronizando cambios…
+                  <LocalizedText text={"Sincronizando cambios…"} />
                 </p>
               )}
               <table className={`w-full ${isJusty ? 'min-w-[1800px]' : 'min-w-[2450px]'} table-fixed border-collapse text-center text-[10px]`}>
@@ -459,7 +461,7 @@ export function CalidadSeguimientoTanques({ canEdit = true }: { canEdit?: boolea
                       style={{ backgroundColor: selectedFlavorColor }}
                       className="sticky top-0 z-20 border border-slate-200 px-3 py-2 align-middle font-black uppercase tracking-widest"
                     >
-                      Observaciones
+                      <LocalizedText text={"Observaciones"} />
                     </th>
                   </tr>
                   <tr style={{ backgroundColor: selectedFlavorColor }} className="text-slate-900">
@@ -522,7 +524,7 @@ export function CalidadSeguimientoTanques({ canEdit = true }: { canEdit?: boolea
                         disabled={!trackingStore.isLoaded}
                         className="inline-flex h-8 items-center justify-center rounded-full bg-rose-700 px-5 text-[10px] font-black uppercase tracking-widest text-white shadow-sm hover:bg-rose-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 disabled:cursor-not-allowed disabled:opacity-50"
                       >
-                        Cargar
+                        <LocalizedText text={"Cargar"} />
                       </button>}
                     </td>
                   </tr>

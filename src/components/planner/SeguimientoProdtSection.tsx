@@ -1,6 +1,7 @@
 'use client';
 
-import { useMemo, useRef, useState, type ChangeEvent } from 'react';
+
+import { LocalizedText } from '@/components/LanguageProvider';import { useMemo, useRef, useState, type ChangeEvent } from 'react';
 import ExcelJS from 'exceljs';
 import { AlertCircle, BarChart3, LoaderCircle, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -229,16 +230,16 @@ export function SeguimientoProdtSection({
         <div>
           <div className="flex items-center gap-2 text-slate-900">
             <BarChart3 className="h-5 w-5 text-blue-600" />
-            <h2 className="text-lg font-black">Seguimiento de producción</h2>
+            <h2 className="text-lg font-black"><LocalizedText text={"Seguimiento de producción"} /></h2>
           </div>
           <p className="mt-1 text-sm text-slate-500">
-            Periodo {weekStartDate.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })}. La producción SAP se acumula hasta hoy o hasta el cierre del mes si es un periodo anterior.
+            <LocalizedText text={"Periodo"} /> {weekStartDate.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })}<LocalizedText text={". La producción SAP se acumula hasta hoy o hasta el cierre del mes si es un periodo anterior."} />
           </p>
         </div>
         {!isLoaded && (
           <div className="flex items-center gap-2 text-xs font-semibold text-slate-500" role="status">
             <LoaderCircle className="h-4 w-4 animate-spin" />
-            Cargando pronóstico, inventario y producción...
+            <LocalizedText text={"Cargando pronóstico, inventario y producción..."} />
           </div>
         )}
       </div>
@@ -260,7 +261,7 @@ export function SeguimientoProdtSection({
           className="hidden"
           onChange={handleForecastUpload}
         />
-        <span className="text-xs text-slate-500">El Excel puede incluir una columna Artículo y otra Pronóstico, Stock, Existencia, Inventario o Cantidad.</span>
+        <span className="text-xs text-slate-500"><LocalizedText text={"El Excel puede incluir una columna Artículo y otra Pronóstico, Stock, Existencia, Inventario o Cantidad."} /></span>
       </div>}
       {uploadMessage && (
         <p
@@ -277,7 +278,7 @@ export function SeguimientoProdtSection({
       {loadError && (
         <div className="flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900" role="alert">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>{loadError} Los valores afectados se muestran como no disponibles.</span>
+          <span>{loadError} <LocalizedText text={"Los valores afectados se muestran como no disponibles."} /></span>
         </div>
       )}
 
@@ -288,14 +289,14 @@ export function SeguimientoProdtSection({
               <table className="w-full min-w-[1050px] border-collapse text-left text-xs">
                 <thead>
                   <tr className="border-b-2 border-slate-900 bg-white">
-                    <th className="w-[125px] border-r border-slate-300 px-2 py-2 font-bold text-slate-900">Artículo</th>
-                    <th className="border-r border-slate-300 px-2 py-2 font-bold text-slate-900">Denominación</th>
-                    <th className="w-[115px] border-r border-slate-300 px-2 py-2 text-center font-bold text-slate-900">Presentación</th>
-                    <th className="border-r border-slate-300 px-2 py-2 text-right font-bold text-slate-900">Pronóstico de producción</th>
-                    <th className="border-r border-slate-300 px-2 py-2 text-right font-bold text-slate-900">Inventario inicial</th>
-                    <th className="border-r border-slate-300 px-2 py-2 text-right font-bold text-slate-900">Cantidad a producir</th>
-                    <th className="border-r border-slate-300 px-2 py-2 text-right font-bold text-slate-900">Producción hasta la fecha</th>
-                    <th className="px-2 py-2 text-right font-bold text-slate-900">Faltante por producir</th>
+                    <th className="w-[125px] border-r border-slate-300 px-2 py-2 font-bold text-slate-900"><LocalizedText text={"Artículo"} /></th>
+                    <th className="border-r border-slate-300 px-2 py-2 font-bold text-slate-900"><LocalizedText text={"Denominación"} /></th>
+                    <th className="w-[115px] border-r border-slate-300 px-2 py-2 text-center font-bold text-slate-900"><LocalizedText text={"Presentación"} /></th>
+                    <th className="border-r border-slate-300 px-2 py-2 text-right font-bold text-slate-900"><LocalizedText text={"Pronóstico de producción"} /></th>
+                    <th className="border-r border-slate-300 px-2 py-2 text-right font-bold text-slate-900"><LocalizedText text={"Inventario inicial"} /></th>
+                    <th className="border-r border-slate-300 px-2 py-2 text-right font-bold text-slate-900"><LocalizedText text={"Cantidad a producir"} /></th>
+                    <th className="border-r border-slate-300 px-2 py-2 text-right font-bold text-slate-900"><LocalizedText text={"Producción hasta la fecha"} /></th>
+                    <th className="px-2 py-2 text-right font-bold text-slate-900"><LocalizedText text={"Faltante por producir"} /></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -322,7 +323,7 @@ export function SeguimientoProdtSection({
         </div>
       </div>
       <p className="text-[11px] text-slate-500">
-        Pronóstico e inventario corresponden al periodo mensual seleccionado. Cantidad a producir = pronóstico − inventario inicial; faltante = cantidad a producir − producción acumulada.
+        <LocalizedText text={"Pronóstico e inventario corresponden al periodo mensual seleccionado. Cantidad a producir = pronóstico − inventario inicial; faltante = cantidad a producir − producción acumulada."} />
       </p>
     </section>
   );

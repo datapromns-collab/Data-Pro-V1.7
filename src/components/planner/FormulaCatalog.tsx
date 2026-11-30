@@ -1,6 +1,7 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+
+import { LocalizedText , useLanguage } from '@/components/LanguageProvider';import { useMemo, useState } from 'react';
 import { Calculator, Search } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 
@@ -199,6 +200,7 @@ const FORMULAS: FormulaEntry[] = [
 ];
 
 export function FormulaCatalog() {
+  const { translate } = useLanguage();
   const [module, setModule] = useState('Todos los módulos');
   const [selectedFormula, setSelectedFormula] = useState('');
   const [search, setSearch] = useState('');
@@ -233,9 +235,9 @@ export function FormulaCatalog() {
             <Calculator className="h-5 w-5" />
           </div>
           <div>
-            <h1 className="text-xl font-black uppercase text-slate-900">Catálogo de fórmulas</h1>
+            <h1 className="text-xl font-black uppercase text-slate-900"><LocalizedText text={"Catálogo de fórmulas"} /></h1>
             <p className="mt-1 text-sm text-slate-600">
-              Consulta qué cálculo genera una columna o celda y cómo se interpreta.
+              <LocalizedText text={"Consulta qué cálculo genera una columna o celda y cómo se interpreta."} />
             </p>
           </div>
         </div>
@@ -243,25 +245,25 @@ export function FormulaCatalog() {
 
       <div className="grid gap-3 md:grid-cols-[minmax(220px,0.7fr)_minmax(260px,1fr)]">
         <label className="flex flex-col gap-1 text-xs font-bold text-slate-600">
-          Módulo
+          <LocalizedText text={"Módulo"} />
           <select
             value={module}
             onChange={(event) => handleModuleChange(event.target.value)}
             className="h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900"
           >
-            <option>Todos los módulos</option>
+            <option><LocalizedText text={"Todos los módulos"} /></option>
             {MODULES.map((item) => <option key={item}>{item}</option>)}
           </select>
         </label>
         <label className="flex flex-col gap-1 text-xs font-bold text-slate-600">
-          Buscar tabla, celda o fórmula
+          <LocalizedText text={"Buscar tabla, celda o fórmula"} />
           <div className="relative">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <Input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               className="pl-9"
-              placeholder="Ej.: necesidad de compra, porcentaje, consumo…"
+              placeholder={translate("Ej.: necesidad de compra, porcentaje, consumo…")}
             />
           </div>
         </label>
@@ -270,7 +272,7 @@ export function FormulaCatalog() {
       <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[minmax(280px,0.85fr)_minmax(0,1.5fr)]">
         <div className="min-h-[280px] overflow-y-auto rounded-xl border border-slate-200 bg-white p-2">
           <p className="px-3 py-2 text-[10px] font-black uppercase tracking-wider text-slate-400">
-            {visibleFormulas.length} fórmula(s) disponible(s)
+            {visibleFormulas.length} <LocalizedText text={"fórmula(s) disponible(s)"} />
           </p>
           {visibleFormulas.map((formula) => (
             <button
@@ -291,7 +293,7 @@ export function FormulaCatalog() {
           ))}
           {visibleFormulas.length === 0 && (
             <p className="px-3 py-6 text-sm text-slate-500">
-              No hay fórmulas catalogadas para esta búsqueda. Las celdas de captura manual no tienen una fórmula calculada que mostrar.
+              <LocalizedText text={"No hay fórmulas catalogadas para esta búsqueda. Las celdas de captura manual no tienen una fórmula calculada que mostrar."} />
             </p>
           )}
         </div>
@@ -304,25 +306,25 @@ export function FormulaCatalog() {
               </p>
               <h2 className="mt-2 text-lg font-black text-slate-900">{activeFormula.cell}</h2>
               <div className="mt-5 rounded-xl border border-slate-800 bg-slate-950 p-4">
-                <p className="mb-2 text-[10px] font-black uppercase tracking-wider text-slate-400">Expresión</p>
+                <p className="mb-2 text-[10px] font-black uppercase tracking-wider text-slate-400"><LocalizedText text={"Expresión"} /></p>
                 <code className="block whitespace-pre-wrap break-words font-mono text-sm leading-6 text-emerald-300">
                   {activeFormula.expression}
                 </code>
               </div>
               <div className="mt-4">
-                <h3 className="text-xs font-black uppercase tracking-wider text-slate-500">Cómo se calcula</h3>
+                <h3 className="text-xs font-black uppercase tracking-wider text-slate-500"><LocalizedText text={"Cómo se calcula"} /></h3>
                 <p className="mt-1 text-sm leading-6 text-slate-700">{activeFormula.explanation}</p>
               </div>
               <p className="mt-5 border-t border-slate-100 pt-3 text-xs text-slate-500">
-                Referencia técnica: <span className="font-mono text-slate-700">{activeFormula.source}</span>
+                <LocalizedText text={"Referencia técnica:"} /> <span className="font-mono text-slate-700">{activeFormula.source}</span>
               </p>
             </>
           ) : (
             <div className="flex h-full min-h-[240px] flex-col items-center justify-center text-center">
               <Calculator className="h-8 w-8 text-slate-300" />
-              <p className="mt-3 text-sm font-semibold text-slate-600">Selecciona una fórmula para ver su expresión</p>
+              <p className="mt-3 text-sm font-semibold text-slate-600"><LocalizedText text={"Selecciona una fórmula para ver su expresión"} /></p>
               <p className="mt-1 max-w-md text-xs leading-5 text-slate-400">
-                Este catálogo es informativo: no modifica ni ejecuta los cálculos del sistema. Las fórmulas se documentan a partir de cálculos existentes en el código.
+                <LocalizedText text={"Este catálogo es informativo: no modifica ni ejecuta los cálculos del sistema. Las fórmulas se documentan a partir de cálculos existentes en el código."} />
               </p>
             </div>
           )}

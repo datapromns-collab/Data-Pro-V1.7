@@ -1,6 +1,7 @@
 "use client";
 
-import { Component, useEffect, useRef, useState, type ErrorInfo, type ReactNode } from 'react';
+
+import { LocalizedText , useLanguage } from '@/components/LanguageProvider';import { Component, useEffect, useRef, useState, type ErrorInfo, type ReactNode } from 'react';
 import {
   ModuleId,
   PermissionLevel,
@@ -94,15 +95,15 @@ class PermisosErrorBoundary extends Component<{ children: ReactNode }, { hasErro
     if (this.state.hasError) {
       return (
         <div role="alert" className="m-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
-          <p className="font-bold">No se pudo mostrar el módulo de permisos.</p>
-          <p className="mt-1">Reintenta el módulo. Si el problema continúa, actualiza la página.</p>
+          <p className="font-bold"><LocalizedText text={"No se pudo mostrar el módulo de permisos."} /></p>
+          <p className="mt-1"><LocalizedText text={"Reintenta el módulo. Si el problema continúa, actualiza la página."} /></p>
           <Button
             type="button"
             variant="outline"
             className="mt-3 border-red-300 bg-white"
             onClick={() => this.setState({ hasError: false })}
           >
-            Reintentar módulo
+            <LocalizedText text={"Reintentar módulo"} />
           </Button>
         </div>
       );
@@ -113,6 +114,7 @@ class PermisosErrorBoundary extends Component<{ children: ReactNode }, { hasErro
 }
 
 function PermisosModuleContent() {
+  const { translate } = useLanguage();
   const {
     isLoaded,
     syncError,
@@ -181,7 +183,7 @@ function PermisosModuleContent() {
   }, [selectedUser, selectedUserId]);
 
   if (!isLoaded) {
-    return <div className="py-8 text-center text-sm font-bold text-slate-500">Cargando permisos...</div>;
+    return <div className="py-8 text-center text-sm font-bold text-slate-500"><LocalizedText text={"Cargando permisos..."} /></div>;
   }
 
   const sections = permissionSections[selectedModule] ?? [];
@@ -292,10 +294,10 @@ function PermisosModuleContent() {
           </div>
           <div>
             <h2 className="text-lg font-black uppercase tracking-tight text-slate-900">
-              Permisos de Acceso
+              <LocalizedText text={"Permisos de Acceso"} />
             </h2>
             <p className="text-xs font-bold text-slate-400">
-              Administra usuarios, módulos, secciones y niveles de edición
+              <LocalizedText text={"Administra usuarios, módulos, secciones y niveles de edición"} />
             </p>
           </div>
         </div>
@@ -305,7 +307,7 @@ function PermisosModuleContent() {
           onClick={resetToDefaults}
           className="font-bold text-[10px] uppercase tracking-widest"
         >
-          Restaurar valores por defecto
+          <LocalizedText text={"Restaurar valores por defecto"} />
         </Button>
       </div>
 
@@ -314,7 +316,7 @@ function PermisosModuleContent() {
           <div className="space-y-4 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm 2xl:max-h-[min(70vh,640px)] 2xl:overflow-y-auto 2xl:overscroll-contain">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Usuarios</p>
+              <p className="text-[10px] font-black uppercase tracking-widest text-slate-400"><LocalizedText text={"Usuarios"} /></p>
             </div>
             <Button
               type="button"
@@ -328,7 +330,7 @@ function PermisosModuleContent() {
               }}
             >
               <UserPlus className="mr-2 h-3.5 w-3.5" />
-              Nuevo
+              <LocalizedText text={"Nuevo"} />
             </Button>
           </div>
 
@@ -338,8 +340,8 @@ function PermisosModuleContent() {
               type="search"
               value={userSearch}
               onChange={(event) => setUserSearch(event.target.value)}
-              aria-label="Buscar usuarios"
-              placeholder="Buscar usuario..."
+              aria-label={translate("Buscar usuarios")}
+              placeholder={translate("Buscar usuario...")}
               className="h-10 w-full rounded-xl border border-slate-200 bg-white pl-9 pr-3 text-xs font-semibold text-slate-800 outline-none placeholder:font-medium placeholder:text-slate-400 focus:border-primary"
             />
           </label>
@@ -376,35 +378,35 @@ function PermisosModuleContent() {
             ))}
             {filteredUsers.length === 0 && (
               <p className="rounded-xl border border-dashed border-slate-200 px-3 py-5 text-center text-xs font-semibold text-slate-500">
-                No se encontraron usuarios.
+                <LocalizedText text={"No se encontraron usuarios."} />
               </p>
             )}
           </div>
           </div>
 
           <div className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm 2xl:order-4 2xl:max-h-[min(70vh,640px)] 2xl:overflow-y-auto 2xl:overscroll-contain">
-            <div className="mb-3 text-[10px] font-black uppercase tracking-widest text-slate-500">Usuario seleccionado</div>
+            <div className="mb-3 text-[10px] font-black uppercase tracking-widest text-slate-500"><LocalizedText text={"Usuario seleccionado"} /></div>
             <div className="space-y-3">
               <label className="block text-[10px] font-black uppercase tracking-widest text-slate-500">
-                Usuario
+                <LocalizedText text={"Usuario"} />
                 <input
                   value={form.id}
                   onChange={(event) => setForm((current) => ({ ...current, id: event.target.value }))}
                   className="mt-1 h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-bold text-slate-800 outline-none focus:border-primary"
-                  placeholder="usuario"
+                  placeholder={translate("usuario")}
                 />
               </label>
               <label className="block text-[10px] font-black uppercase tracking-widest text-slate-500">
-                Nombre
+                <LocalizedText text={"Nombre"} />
                 <input
                   value={form.name}
                   onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))}
                   className="mt-1 h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-bold text-slate-800 outline-none focus:border-primary"
-                  placeholder="Nombre completo"
+                  placeholder={translate("Nombre completo")}
                 />
               </label>
               <label className="block text-[10px] font-black uppercase tracking-widest text-slate-500">
-                Contraseña
+                <LocalizedText text={"Contraseña"} />
                 <input
                   type="text"
                   value={form.password}
@@ -414,25 +416,25 @@ function PermisosModuleContent() {
                 />
               </label>
               <label className="block text-[10px] font-black uppercase tracking-widest text-slate-500">
-                Rol
+                <LocalizedText text={"Rol"} />
                 <select
                   value={form.role}
                   onChange={(event) => setForm((current) => ({ ...current, role: event.target.value as UserRole }))}
                   className="mt-1 h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-bold text-slate-800 outline-none focus:border-primary"
                 >
-                  <option value="ADMIN">ADMIN</option>
-                  <option value="STANDARD">STANDARD</option>
-                  <option value="INVENTORY">INVENTORY</option>
-                  <option value="PURCHASING">PURCHASING</option>
+                  <option value="ADMIN"><LocalizedText text={"ADMIN"} /></option>
+                  <option value="STANDARD"><LocalizedText text={"STANDARD"} /></option>
+                  <option value="INVENTORY"><LocalizedText text={"INVENTORY"} /></option>
+                  <option value="PURCHASING"><LocalizedText text={"PURCHASING"} /></option>
                 </select>
               </label>
               <label className="block text-[10px] font-black uppercase tracking-widest text-slate-500">
-                Rol mostrado
+                <LocalizedText text={"Rol mostrado"} />
                 <input
                   value={form.displayRole}
                   onChange={(event) => setForm((current) => ({ ...current, displayRole: event.target.value }))}
                   className="mt-1 h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-bold text-slate-800 outline-none focus:border-primary"
-                  placeholder="Ej: GERENTE DE PRODUCCIÓN"
+                  placeholder={translate("Ej: GERENTE DE PRODUCCIÓN")}
                 />
               </label>
               <label className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
@@ -447,7 +449,7 @@ function PermisosModuleContent() {
                 />
                 <span>
                   <span className="block text-[10px] font-black uppercase tracking-widest text-slate-700">
-                    Puede enviar notificaciones
+                    <LocalizedText text={"Puede enviar notificaciones"} />
                   </span>
                   <span className="mt-1 block text-[10px] font-semibold text-slate-500">
                     {selectedUser?.role === 'ADMIN'
@@ -464,8 +466,8 @@ function PermisosModuleContent() {
                   fallbackClassName="rounded-full"
                 />
                 <div className="min-w-0 flex-1">
-                  <p className="text-[10px] font-black uppercase tracking-widest text-slate-600">Foto de perfil</p>
-                  <p className="mt-1 text-[10px] text-slate-400">Imagen hasta 10 MB. Se ajusta para el perfil.</p>
+                  <p className="text-[10px] font-black uppercase tracking-widest text-slate-600"><LocalizedText text={"Foto de perfil"} /></p>
+                  <p className="mt-1 text-[10px] text-slate-400"><LocalizedText text={"Imagen hasta 10 MB. Se ajusta para el perfil."} /></p>
                   <button
                     type="button"
                     disabled={isSavingProfileImage}
@@ -494,7 +496,7 @@ function PermisosModuleContent() {
                     type="button"
                     variant="ghost"
                     size="icon"
-                    aria-label="Quitar foto de perfil"
+                    aria-label={translate("Quitar foto de perfil")}
                     onClick={() => {
                       setForm((current) => ({ ...current, avatarUrl: '' }));
                       setNotice('Foto quitada. Guarda los cambios para aplicarlo.');
@@ -513,7 +515,7 @@ function PermisosModuleContent() {
               {selectedUser && (
                 <Button type="button" variant="destructive" onClick={handleDeleteUser} className="font-black uppercase text-[10px] tracking-widest">
                   <Trash2 className="mr-2 h-3.5 w-3.5" />
-                  Eliminar
+                  <LocalizedText text={"Eliminar"} />
                 </Button>
               )}
             </div>
@@ -530,16 +532,16 @@ function PermisosModuleContent() {
             )}
             {syncError && (
               <p role="alert" className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[10px] font-bold uppercase tracking-[0.12em] text-red-700">
-                No se pudieron sincronizar los permisos con la base de datos compartida.
+                <LocalizedText text={"No se pudieron sincronizar los permisos con la base de datos compartida."} />
               </p>
             )}
           </div>
         </section>
 
-        <section aria-label="Selección de módulos" className="h-fit rounded-3xl border border-slate-200 bg-white p-4 shadow-sm 2xl:order-2 2xl:max-h-[min(70vh,640px)] 2xl:overflow-y-auto 2xl:overscroll-contain">
+        <section aria-label={translate("Selección de módulos")} className="h-fit rounded-3xl border border-slate-200 bg-white p-4 shadow-sm 2xl:order-2 2xl:max-h-[min(70vh,640px)] 2xl:overflow-y-auto 2xl:overscroll-contain">
           <div className="mb-3">
-            <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-500">Módulos</h3>
-            <p className="mt-1 text-[10px] font-semibold text-slate-400">Selecciona un módulo para configurar sus secciones.</p>
+            <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-500"><LocalizedText text={"Módulos"} /></h3>
+            <p className="mt-1 text-[10px] font-semibold text-slate-400"><LocalizedText text={"Selecciona un módulo para configurar sus secciones."} /></p>
           </div>
           <div className="space-y-2">
             {allModules.map((module) => {
@@ -572,7 +574,7 @@ function PermisosModuleContent() {
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
             <div>
               <h3 className="text-base font-black uppercase tracking-tight text-slate-900">{MODULE_LABELS[selectedModule]}</h3>
-              <p className="text-xs font-bold text-slate-400">{selectedUser?.name ?? 'Nuevo usuario'} · configura el acceso por sección</p>
+              <p className="text-xs font-bold text-slate-400">{selectedUser?.name ?? 'Nuevo usuario'} <LocalizedText text={"· configura el acceso por sección"} /></p>
             </div>
             <PermissionSelect
               value={selectedUserId ? getModuleLevel(selectedUserId, selectedModule) : 'none'}
@@ -587,7 +589,7 @@ function PermisosModuleContent() {
           ) : (
             <div className="flex min-h-32 items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-6 py-8 text-center">
               <p className="max-w-md text-xs font-semibold text-slate-500">
-                Este módulo no tiene secciones configurables.
+                <LocalizedText text={"Este módulo no tiene secciones configurables."} />
               </p>
             </div>
           )}

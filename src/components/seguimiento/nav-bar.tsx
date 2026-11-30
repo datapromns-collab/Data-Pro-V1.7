@@ -1,6 +1,7 @@
 'use client';
 
-import Link from 'next/link';
+
+import { LocalizedText } from '@/components/LanguageProvider';import Link from 'next/link';
 
 export function NavBar() {
   return (
@@ -22,17 +23,17 @@ export function NavBar() {
           <div className="flex flex-col">
             <Link href="/" className="flex flex-col group">
               <h1 className="text-xl font-black tracking-tighter text-[#00263E] leading-none uppercase">
-                Eficiencia De Enfardadoras
+                <LocalizedText text={"Eficiencia De Enfardadoras"} />
               </h1>
               <p className="text-[8px] font-bold text-[#A5ADB5] tracking-[0.2em] mt-1 uppercase">
-                PRO EDITION - UNA EXTENSIÓN DE DATA PRO
+                <LocalizedText text={"PRO EDITION - UNA EXTENSIÓN DE DATA PRO"} />
               </p>
             </Link>
           </div>
         </div>
         <div className="flex items-center">
           <span className="text-[10px] font-semibold text-[#A5ADB5] uppercase tracking-wider">
-            Héctor Pereira
+            <LocalizedText text={"Héctor Pereira"} />
           </span>
         </div>
       </div>

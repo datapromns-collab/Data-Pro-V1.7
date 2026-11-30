@@ -1,7 +1,8 @@
 
 "use client";
 
-import { useState } from 'react';
+
+import { LocalizedText , useLanguage } from '@/components/LanguageProvider';import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -25,6 +26,7 @@ interface ProductionEntryDialogProps {
 }
 
 export function ProductionEntryDialog({ isOpen, onClose, onSave }: ProductionEntryDialogProps) {
+  const { translate } = useLanguage();
   const [dateStr, setDateStr] = useState<string>(format(new Date(), 'yyyy-MM-dd'));
   const [lineId, setLineId] = useState<string>("");
   const [flavor, setFlavor] = useState<string>("");
@@ -59,15 +61,15 @@ export function ProductionEntryDialog({ isOpen, onClose, onSave }: ProductionEnt
               <BarChart3 className="h-6 w-6 text-emerald-600" />
             </div>
             <div>
-              <DialogTitle className="font-headline text-2xl text-slate-900">Cargar Producción Real</DialogTitle>
-              <DialogDescription className="text-slate-500">Registra el resultado final de la jornada.</DialogDescription>
+              <DialogTitle className="font-headline text-2xl text-slate-900"><LocalizedText text={"Cargar Producción Real"} /></DialogTitle>
+              <DialogDescription className="text-slate-500"><LocalizedText text={"Registra el resultado final de la jornada."} /></DialogDescription>
             </div>
           </div>
         </DialogHeader>
 
         <div className="grid gap-6 py-4">
           <div className="grid gap-2">
-            <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Fecha de Producción</Label>
+            <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1"><LocalizedText text={"Fecha de Producción"} /></Label>
             <div className="relative">
               <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-emerald-500 z-10" />
               <Input
@@ -81,22 +83,22 @@ export function ProductionEntryDialog({ isOpen, onClose, onSave }: ProductionEnt
 
           <div className="grid grid-cols-2 gap-4">
             <div className="grid gap-2">
-              <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Línea</Label>
+              <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1"><LocalizedText text={"Línea"} /></Label>
               <Select value={lineId} onValueChange={setLineId}>
                 <SelectTrigger className="h-12 rounded-2xl border-slate-100 bg-slate-50 font-bold">
-                  <SelectValue placeholder="Línea" />
+                  <SelectValue placeholder={translate("Línea")} />
                 </SelectTrigger>
                 <SelectContent className="rounded-xl">
-                  {LINES.map(l => <SelectItem key={l} value={l} className="font-bold">Línea {l}</SelectItem>)}
+                  {LINES.map(l => <SelectItem key={l} value={l} className="font-bold"><LocalizedText text={"Línea"} /> {l}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
 
             <div className="grid gap-2">
-              <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Producto</Label>
+              <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1"><LocalizedText text={"Producto"} /></Label>
               <Select value={flavor} onValueChange={setFlavor}>
                 <SelectTrigger className="h-12 rounded-2xl border-slate-100 bg-slate-50 font-bold">
-                  <SelectValue placeholder="Sabor" />
+                  <SelectValue placeholder={translate("Sabor")} />
                 </SelectTrigger>
                 <SelectContent className="rounded-xl">
                   {PRODUCT_LIST.map(p => <SelectItem key={p} value={p} className="font-bold">{p}</SelectItem>)}
@@ -106,12 +108,12 @@ export function ProductionEntryDialog({ isOpen, onClose, onSave }: ProductionEnt
           </div>
 
           <div className="grid gap-2">
-            <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1 text-emerald-600">Producción Real (Cajas)</Label>
+            <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1 text-emerald-600"><LocalizedText text={"Producción Real (Cajas)"} /></Label>
             <div className="relative">
               <Package className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-emerald-500" />
               <Input
                 type="number"
-                placeholder="0"
+                placeholder={translate("0")}
                 value={quantity}
                 onChange={(e) => setQuantity(e.target.value)}
                 className="h-16 pl-12 rounded-2xl border-emerald-100 bg-emerald-50/30 font-black text-2xl text-emerald-700 focus:ring-emerald-500/20"
@@ -122,7 +124,7 @@ export function ProductionEntryDialog({ isOpen, onClose, onSave }: ProductionEnt
 
         <DialogFooter className="gap-3 mt-4">
           <Button variant="ghost" onClick={resetAndClose} className="rounded-2xl h-12 font-bold px-6">
-            Cancelar
+            <LocalizedText text={"Cancelar"} />
           </Button>
           <Button 
             onClick={handleSave} 

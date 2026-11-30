@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from 'react';
+
+import { LocalizedText , useLanguage } from '@/components/LanguageProvider';import { useEffect, useMemo, useState } from 'react';
 import { addDays, endOfMonth, endOfWeek, format, getISOWeek, startOfMonth, startOfWeek } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { Bar, CartesianGrid, ComposedChart, Legend, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
@@ -22,6 +23,7 @@ interface ProductoNoConformeReporteProps {
 }
 
 export function ProductoNoConformeReporte({ reportMonthDate }: ProductoNoConformeReporteProps) {
+  const { dateLocale, translate } = useLanguage();
   const [period, setPeriod] = useState<SummaryPeriod>('semanal');
   const [summaryType, setSummaryType] = useState<NonConformingSummaryType>('por-lineas');
   const [weekStart, setWeekStart] = useState(() => startOfWeek(reportMonthDate, { weekStartsOn: 1 }));
@@ -124,7 +126,7 @@ export function ProductoNoConformeReporte({ reportMonthDate }: ProductoNoConform
         <div className="mb-2 flex flex-wrap items-center gap-2 no-print">
           <button
             type="button"
-            aria-label="Semana anterior"
+            aria-label={translate("Semana anterior")}
             disabled={currentWeekIndex <= 0}
             onClick={() => currentWeekIndex > 0 && setWeekStart(weekStarts[currentWeekIndex - 1])}
             className="pointer-events-auto inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 disabled:opacity-40"
@@ -132,11 +134,11 @@ export function ProductoNoConformeReporte({ reportMonthDate }: ProductoNoConform
             ‹
           </button>
           <span className="text-[10px] font-black uppercase tracking-widest text-slate-600">
-            Semana {getISOWeek(weekStart)} · {format(weekStart, 'dd/MM/yyyy')} al {format(weekEnd, 'dd/MM/yyyy')}
+            <LocalizedText text={"Semana"} /> {getISOWeek(weekStart)} · {format(weekStart, 'dd/MM/yyyy')} <LocalizedText text={"al"} /> {format(weekEnd, 'dd/MM/yyyy')}
           </span>
           <button
             type="button"
-            aria-label="Semana siguiente"
+            aria-label={translate("Semana siguiente")}
             disabled={currentWeekIndex < 0 || currentWeekIndex >= weekStarts.length - 1}
             onClick={() => currentWeekIndex >= 0 && currentWeekIndex < weekStarts.length - 1 && setWeekStart(weekStarts[currentWeekIndex + 1])}
             className="pointer-events-auto inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 disabled:opacity-40"
@@ -169,9 +171,9 @@ export function ProductoNoConformeReporte({ reportMonthDate }: ProductoNoConform
       {period === 'diario' ? (
         <div className="min-h-0 flex-1 overflow-auto rounded-[2rem] bg-white p-3 sm:p-5">
           <div className="mb-4">
-            <h3 className="text-sm font-black uppercase tracking-widest text-slate-800">Productos no conformes · detalle diario</h3>
+            <h3 className="text-sm font-black uppercase tracking-widest text-slate-800"><LocalizedText text={"Productos no conformes · detalle diario"} /></h3>
             <p className="mt-1 text-xs capitalize text-slate-500">
-              Semana {getISOWeek(weekStart)} · {format(weekStart, 'dd/MM/yyyy')} al {format(weekEnd, 'dd/MM/yyyy')}
+              <LocalizedText text={"Semana"} /> {getISOWeek(weekStart)} · {format(weekStart, 'dd/MM/yyyy')} <LocalizedText text={"al"} /> {format(weekEnd, 'dd/MM/yyyy')}
             </p>
           </div>
           {loadError && (
@@ -180,22 +182,22 @@ export function ProductoNoConformeReporte({ reportMonthDate }: ProductoNoConform
             </div>
           )}
           {isLoading ? (
-            <div role="status" className="py-10 text-center text-sm text-slate-500">Cargando datos de Producción...</div>
+            <div role="status" className="py-10 text-center text-sm text-slate-500"><LocalizedText text={"Cargando datos de Producción..."} /></div>
           ) : (
             <div className="flex flex-col gap-4">
               {dailyRows.map(({ dateKey, date, rows }) => (
-                <section key={dateKey} aria-label={`Productos no conformes del ${format(date, 'EEEE d/MM/yyyy', { locale: es })}`} className="overflow-x-auto rounded-2xl border border-slate-200">
+                <section key={dateKey} aria-label={`Productos no conformes del ${format(date, 'EEEE d/MM/yyyy', { locale: dateLocale })}`} className="overflow-x-auto rounded-2xl border border-slate-200">
                   <h4 className="bg-slate-100 px-3 py-2 text-xs font-black uppercase tracking-widest text-slate-700">
-                    {format(date, 'EEEE d/MM/yyyy', { locale: es })}
+                    {format(date, 'EEEE d/MM/yyyy', { locale: dateLocale })}
                   </h4>
                   <table className="w-full min-w-[700px] border-collapse text-left text-xs">
                     <thead>
                       <tr className="bg-indigo-700 text-white">
-                        <th className="px-3 py-3 font-black uppercase tracking-widest">Línea</th>
-                        <th className="px-3 py-3 font-black uppercase tracking-widest">Código</th>
-                        <th className="px-3 py-3 font-black uppercase tracking-widest">Descripción</th>
-                        <th className="px-3 py-3 font-black uppercase tracking-widest">No conformidad</th>
-                        <th className="px-3 py-3 text-right font-black uppercase tracking-widest">Cantidad</th>
+                        <th className="px-3 py-3 font-black uppercase tracking-widest"><LocalizedText text={"Línea"} /></th>
+                        <th className="px-3 py-3 font-black uppercase tracking-widest"><LocalizedText text={"Código"} /></th>
+                        <th className="px-3 py-3 font-black uppercase tracking-widest"><LocalizedText text={"Descripción"} /></th>
+                        <th className="px-3 py-3 font-black uppercase tracking-widest"><LocalizedText text={"No conformidad"} /></th>
+                        <th className="px-3 py-3 text-right font-black uppercase tracking-widest"><LocalizedText text={"Cantidad"} /></th>
                       </tr>
                     </thead>
                     <tbody>
@@ -210,7 +212,7 @@ export function ProductoNoConformeReporte({ reportMonthDate }: ProductoNoConform
                       )) : (
                         <tr>
                           <td colSpan={5} className="px-3 py-5 text-center text-slate-500">
-                            No hay productos no conformes registrados para este día.
+                            <LocalizedText text={"No hay productos no conformes registrados para este día."} />
                           </td>
                         </tr>
                       )}
@@ -225,12 +227,12 @@ export function ProductoNoConformeReporte({ reportMonthDate }: ProductoNoConform
       <div className="min-h-0 flex-1 overflow-auto rounded-[2rem] bg-white p-3 sm:p-5">
         <div className="mb-4">
           <h3 className="text-sm font-black uppercase tracking-widest text-slate-800">
-            Resumen {summaryType === 'por-lineas' ? 'por líneas' : 'por no conformidad'}
+            <LocalizedText text={"Resumen"} /> {summaryType === 'por-lineas' ? 'por líneas' : 'por no conformidad'}
           </h3>
           <p className="mt-1 text-xs capitalize text-slate-500">
             {period === 'semanal'
               ? `Semana ${getISOWeek(weekStart)} · ${format(weekStart, 'dd/MM/yyyy')} al ${format(weekEnd, 'dd/MM/yyyy')}`
-              : format(monthStart, 'MMMM yyyy', { locale: es })}
+              : format(monthStart, 'MMMM yyyy', { locale: dateLocale })}
           </p>
         </div>
 
@@ -240,19 +242,19 @@ export function ProductoNoConformeReporte({ reportMonthDate }: ProductoNoConform
           </div>
         )}
         {isLoading ? (
-          <div role="status" className="py-10 text-center text-sm text-slate-500">Cargando datos de Producción...</div>
+          <div role="status" className="py-10 text-center text-sm text-slate-500"><LocalizedText text={"Cargando datos de Producción..."} /></div>
         ) : (
           <div className="flex flex-col gap-5">
-            <section aria-label="Tabla resumen" className="overflow-x-auto rounded-2xl border border-slate-200">
+            <section aria-label={translate("Tabla resumen")} className="overflow-x-auto rounded-2xl border border-slate-200">
               <table className="w-full border-collapse text-left text-xs">
                 <thead>
                   <tr className="bg-indigo-700 text-white">
                     <th className="px-3 py-3 font-black uppercase tracking-widest">
                       {summaryType === 'por-lineas' ? 'Línea' : 'No conformidad'}
                     </th>
-                    <th className="px-3 py-3 text-right font-black uppercase tracking-widest">Registros</th>
-                    <th className="px-3 py-3 text-right font-black uppercase tracking-widest">Cantidad</th>
-                    <th className="px-3 py-3 text-right font-black uppercase tracking-widest">% del total</th>
+                    <th className="px-3 py-3 text-right font-black uppercase tracking-widest"><LocalizedText text={"Registros"} /></th>
+                    <th className="px-3 py-3 text-right font-black uppercase tracking-widest"><LocalizedText text={"Cantidad"} /></th>
+                    <th className="px-3 py-3 text-right font-black uppercase tracking-widest"><LocalizedText text={"% del total"} /></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -266,7 +268,7 @@ export function ProductoNoConformeReporte({ reportMonthDate }: ProductoNoConform
                   )) : (
                     <tr>
                       <td colSpan={4} className="px-3 py-8 text-center text-slate-500">
-                        No hay cantidades registradas para este periodo.
+                        <LocalizedText text={"No hay cantidades registradas para este periodo."} />
                       </td>
                     </tr>
                   )}
@@ -274,7 +276,7 @@ export function ProductoNoConformeReporte({ reportMonthDate }: ProductoNoConform
                 {summaryRows.length > 0 && (
                   <tfoot>
                     <tr className="border-t-2 border-indigo-200 bg-indigo-50 font-black text-indigo-950">
-                      <td className="px-3 py-3">Totales</td>
+                      <td className="px-3 py-3"><LocalizedText text={"Totales"} /></td>
                       <td className="px-3 py-3 text-right">{totalRecords.toLocaleString('es-VE')}</td>
                       <td className="px-3 py-3 text-right">{formatQuantity(totalQuantity)}</td>
                       <td className="px-3 py-3 text-right">{summaryRows.some((row) => row.quantity > 0) ? '100%' : '0%'}</td>
@@ -284,9 +286,9 @@ export function ProductoNoConformeReporte({ reportMonthDate }: ProductoNoConform
               </table>
             </section>
 
-            <section aria-label="Gráfica de barras Pareto">
+            <section aria-label={translate("Gráfica de barras Pareto")}>
               <h4 className="mb-2 text-xs font-black uppercase tracking-widest text-slate-700">
-                Gráfica de barras Pareto
+                <LocalizedText text={"Gráfica de barras Pareto"} />
               </h4>
               {summaryRows.some((row) => row.quantity > 0) ? (
                 <div className="h-[28rem] min-w-0 rounded-2xl border border-slate-100 p-3">
@@ -305,13 +307,13 @@ export function ProductoNoConformeReporte({ reportMonthDate }: ProductoNoConform
                             <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 shadow-lg">
                               <p className="mb-1 font-semibold text-slate-900">{label}</p>
                               <p className="text-indigo-600">
-                                Cantidad: {Number(data.quantity).toLocaleString('es-VE')}
+                                <LocalizedText text={"Cantidad:"} /> {Number(data.quantity).toLocaleString('es-VE')}
                               </p>
                               <p className="text-slate-700">
-                                % que representa: {formatNonConformingPercent(Number(data.percentOfTotal))}
+                                <LocalizedText text={"% que representa:"} /> {formatNonConformingPercent(Number(data.percentOfTotal))}
                               </p>
                               <p className="text-orange-600">
-                                % acumulado: {formatNonConformingPercent(Number(data.cumulativePercent))}
+                                <LocalizedText text={"% acumulado:"} /> {formatNonConformingPercent(Number(data.cumulativePercent))}
                               </p>
                             </div>
                           );
@@ -325,11 +327,11 @@ export function ProductoNoConformeReporte({ reportMonthDate }: ProductoNoConform
                 </div>
               ) : summaryRows.length ? (
                 <div className="flex h-64 items-center justify-center rounded-2xl border border-dashed border-amber-200 bg-amber-50 px-6 text-center text-sm text-amber-800">
-                  Hay {totalRecords.toLocaleString('es-VE')} registro(s), pero ninguno tiene una cantidad mayor que cero. Completa la cantidad en Diarios para generar el Pareto por cantidad.
+                  <LocalizedText text={"Hay"} /> {totalRecords.toLocaleString('es-VE')} <LocalizedText text={"registro(s), pero ninguno tiene una cantidad mayor que cero. Completa la cantidad en Diarios para generar el Pareto por cantidad."} />
                 </div>
               ) : (
                 <div className="flex h-64 items-center justify-center rounded-2xl border border-dashed border-slate-200 text-sm text-slate-500">
-                  Sin datos para graficar en este periodo.
+                  <LocalizedText text={"Sin datos para graficar en este periodo."} />
                 </div>
               )}
             </section>

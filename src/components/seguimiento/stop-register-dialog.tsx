@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+
+import { LocalizedText , useLanguage } from '@/components/LanguageProvider';import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -29,6 +30,7 @@ interface StopRegisterDialogProps {
 }
 
 export function StopRegisterDialog({ lineId, lineName, onRegister }: StopRegisterDialogProps) {
+  const { translate } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const [startTime, setStartTime] = useState("");
   const [endTime, setEndTime] = useState("");
@@ -58,17 +60,17 @@ export function StopRegisterDialog({ lineId, lineName, onRegister }: StopRegiste
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
         <Button className="w-full bg-accent text-accent-foreground hover:bg-accent/90">
-          <PlusCircle className="mr-2 h-4 w-4" /> Registrar Parada
+          <PlusCircle className="mr-2 h-4 w-4" /> <LocalizedText text={"Registrar Parada"} />
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <form onSubmit={handleSubmit}>
           <DialogHeader>
-            <DialogTitle>Nueva Parada - {lineName}</DialogTitle>
+            <DialogTitle><LocalizedText text={"Nueva Parada -"} /> {lineName}</DialogTitle>
           </DialogHeader>
           <div className="grid gap-4 py-4">
             <div className="grid gap-2">
-              <Label htmlFor="startTime">Inicio de Parada</Label>
+              <Label htmlFor="startTime"><LocalizedText text={"Inicio de Parada"} /></Label>
               <Input
                 id="startTime"
                 type="time"
@@ -78,7 +80,7 @@ export function StopRegisterDialog({ lineId, lineName, onRegister }: StopRegiste
               />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="endTime">Fin de Parada</Label>
+              <Label htmlFor="endTime"><LocalizedText text={"Fin de Parada"} /></Label>
               <Input
                 id="endTime"
                 type="time"
@@ -88,37 +90,37 @@ export function StopRegisterDialog({ lineId, lineName, onRegister }: StopRegiste
               />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="reason">Motivo</Label>
+              <Label htmlFor="reason"><LocalizedText text={"Motivo"} /></Label>
               <Textarea
                 id="reason"
-                placeholder="Describa brevemente la causa de la parada..."
+                placeholder={translate("Describa brevemente la causa de la parada...")}
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 required
               />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="equipment">Equipo / Tipo</Label>
+              <Label htmlFor="equipment"><LocalizedText text={"Equipo / Tipo"} /></Label>
               <Select onValueChange={setEquipment} required>
                 <SelectTrigger id="equipment">
-                  <SelectValue placeholder="Seleccione equipo o tipo" />
+                  <SelectValue placeholder={translate("Seleccione equipo o tipo")} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="enfardadora">Enfardadora</SelectItem>
-                  <SelectItem value="transportador">Transportador</SelectItem>
-                  <SelectItem value="etiquetadora">Etiquetadora</SelectItem>
-                  <SelectItem value="paletizador">Paletizador</SelectItem>
-                  <SelectItem value="motor">Motor / Reductor</SelectItem>
-                  <SelectItem value="electrico">Componente Eléctrico</SelectItem>
-                  <SelectItem value="neumatico">Componente Neumático</SelectItem>
-                  <SelectItem value="otro">Otro</SelectItem>
+                  <SelectItem value="enfardadora"><LocalizedText text={"Enfardadora"} /></SelectItem>
+                  <SelectItem value="transportador"><LocalizedText text={"Transportador"} /></SelectItem>
+                  <SelectItem value="etiquetadora"><LocalizedText text={"Etiquetadora"} /></SelectItem>
+                  <SelectItem value="paletizador"><LocalizedText text={"Paletizador"} /></SelectItem>
+                  <SelectItem value="motor"><LocalizedText text={"Motor / Reductor"} /></SelectItem>
+                  <SelectItem value="electrico"><LocalizedText text={"Componente Eléctrico"} /></SelectItem>
+                  <SelectItem value="neumatico"><LocalizedText text={"Componente Neumático"} /></SelectItem>
+                  <SelectItem value="otro"><LocalizedText text={"Otro"} /></SelectItem>
                 </SelectContent>
               </Select>
             </div>
           </div>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => setIsOpen(false)}>Cancelar</Button>
-            <Button type="submit">Guardar Registro</Button>
+            <Button type="button" variant="outline" onClick={() => setIsOpen(false)}><LocalizedText text={"Cancelar"} /></Button>
+            <Button type="submit"><LocalizedText text={"Guardar Registro"} /></Button>
           </DialogFooter>
         </form>
       </DialogContent>

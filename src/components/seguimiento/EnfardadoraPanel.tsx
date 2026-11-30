@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+
+import { LocalizedText , useLanguage } from '@/components/LanguageProvider';import { useState, useEffect, useCallback, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { PlusCircle, Calendar as CalendarIcon, FileDown, ClipboardList, Activity, TrendingUp, Settings } from "lucide-react";
 import {
@@ -175,6 +176,7 @@ function EnfardadoraInner({ readOnly = false }: { readOnly?: boolean }) {
 }
 
 function ParadasControl({ readOnly = false }: { readOnly?: boolean }) {
+  const { dateLocale, translate } = useLanguage();
   const { data, setData } = useSeguimiento();
   const [isOpen, setIsOpen] = useState(false);
   const [date, setDate] = useState<Date | undefined>(undefined);
@@ -345,10 +347,10 @@ function ParadasControl({ readOnly = false }: { readOnly?: boolean }) {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h2 className="text-2xl font-extrabold text-[#00263E] tracking-tight uppercase">
-            Control de Paradas
+            <LocalizedText text={"Control de Paradas"} />
           </h2>
           <p className="text-sm text-[#A5ADB5] font-medium">
-            Monitoreo y registro de eventos de línea
+            <LocalizedText text={"Monitoreo y registro de eventos de línea"} />
           </p>
         </div>
 
@@ -363,7 +365,7 @@ function ParadasControl({ readOnly = false }: { readOnly?: boolean }) {
                 )}
               >
                 <CalendarIcon className="mr-3 h-5 w-5 text-primary" />
-                {date ? format(date, "PPP", { locale: es }) : <span>Seleccionar fecha</span>}
+                {date ? format(date, "PPP", { locale: dateLocale }) : <span><LocalizedText text={"Seleccionar fecha"} /></span>}
               </Button>
             </PopoverTrigger>
             <PopoverContent className="w-auto p-0" align="end">
@@ -372,7 +374,7 @@ function ParadasControl({ readOnly = false }: { readOnly?: boolean }) {
                 selected={date}
                 onSelect={(d) => d && setDate(d)}
                 initialFocus
-                locale={es}
+                locale={dateLocale}
               />
             </PopoverContent>
           </Popover>
@@ -383,7 +385,7 @@ function ParadasControl({ readOnly = false }: { readOnly?: boolean }) {
             onClick={handlePreviewDaily}
           >
             <FileDown className="mr-2 h-4 w-4" />
-            DIARIO PDF
+            <LocalizedText text={"DIARIO PDF"} />
           </Button>
 
           <Button
@@ -392,7 +394,7 @@ function ParadasControl({ readOnly = false }: { readOnly?: boolean }) {
             onClick={handlePreviewWeekly}
           >
             <ClipboardList className="mr-2 h-4 w-4" />
-            RESUMEN SEMANAL
+            <LocalizedText text={"RESUMEN SEMANAL"} />
           </Button>
 
           <Dialog open={isOpen} onOpenChange={(open) => {
@@ -406,7 +408,7 @@ function ParadasControl({ readOnly = false }: { readOnly?: boolean }) {
                 disabled={readOnly}
               >
                 <PlusCircle className="mr-2 h-5 w-5" />
-                PARADA
+                <LocalizedText text={"PARADA"} />
               </Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-[425px] border-none shadow-2xl">
@@ -419,16 +421,16 @@ function ParadasControl({ readOnly = false }: { readOnly?: boolean }) {
                 <div className="grid gap-4 py-6">
                   <div className="grid gap-2">
                     <Label htmlFor="lineId" className="text-slate-900 font-bold text-xs uppercase">
-                      Línea de Producción
+                      <LocalizedText text={"Línea de Producción"} />
                     </Label>
                     <Select value={selectedLine} onValueChange={setSelectedLine} required>
                       <SelectTrigger id="lineId" className="border-slate-200 focus:ring-primary">
-                        <SelectValue placeholder="Seleccione una línea" />
+                        <SelectValue placeholder={translate("Seleccione una línea")} />
                       </SelectTrigger>
                       <SelectContent>
                         {PRODUCTION_LINES.map((line) => (
                           <SelectItem key={line.id} value={line.id}>
-                            Línea {line.id.replace('L', '')}
+                            <LocalizedText text={"Línea"} /> {line.id.replace('L', '')}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -437,7 +439,7 @@ function ParadasControl({ readOnly = false }: { readOnly?: boolean }) {
                   <div className="grid grid-cols-2 gap-4">
                     <div className="grid gap-2">
                       <Label htmlFor="startTime" className="text-slate-900 font-bold text-xs uppercase">
-                        Inicio (HH:MM)
+                        <LocalizedText text={"Inicio (HH:MM)"} />
                       </Label>
                       <Input
                         id="startTime"
@@ -450,7 +452,7 @@ function ParadasControl({ readOnly = false }: { readOnly?: boolean }) {
                     </div>
                     <div className="grid gap-2">
                       <Label htmlFor="endTime" className="text-slate-900 font-bold text-xs uppercase">
-                        Fin (HH:MM)
+                        <LocalizedText text={"Fin (HH:MM)"} />
                       </Label>
                       <Input
                         id="endTime"
@@ -464,12 +466,12 @@ function ParadasControl({ readOnly = false }: { readOnly?: boolean }) {
                   </div>
                   <div className="grid gap-2">
                     <Label htmlFor="reason" className="text-slate-900 font-bold text-xs uppercase">
-                      Observación
+                      <LocalizedText text={"Observación"} />
                     </Label>
                     <Textarea
                       id="reason"
                       name="reason"
-                      placeholder="Describa la observación..."
+                      placeholder={translate("Describa la observación...")}
                       defaultValue={editingStop?.reason || ""}
                       className="border-slate-200 focus:ring-primary min-h-[60px]"
                       required
@@ -478,11 +480,11 @@ function ParadasControl({ readOnly = false }: { readOnly?: boolean }) {
                   <div className="grid grid-cols-2 gap-4">
                     <div className="grid gap-2">
                       <Label htmlFor="equipment" className="text-slate-900 font-bold text-xs uppercase">
-                        Equipo
+                        <LocalizedText text={"Equipo"} />
                       </Label>
                       <Select value={selectedEquipment} onValueChange={setSelectedEquipment} required>
                         <SelectTrigger id="equipment" className="border-slate-200 focus:ring-primary">
-                          <SelectValue placeholder="Equipo" />
+                          <SelectValue placeholder={translate("Equipo")} />
                         </SelectTrigger>
                         <SelectContent>
                           {EQUIPOS.map((eq) => (
@@ -493,11 +495,11 @@ function ParadasControl({ readOnly = false }: { readOnly?: boolean }) {
                     </div>
                     <div className="grid gap-2">
                       <Label htmlFor="stopType" className="text-slate-900 font-bold text-xs uppercase">
-                        Tipo
+                        <LocalizedText text={"Tipo"} />
                       </Label>
                       <Select value={selectedStopType} onValueChange={setSelectedStopType} required>
                         <SelectTrigger id="stopType" className="border-slate-200 focus:ring-primary">
-                          <SelectValue placeholder="Tipo" />
+                          <SelectValue placeholder={translate("Tipo")} />
                         </SelectTrigger>
                         <SelectContent>
                           {TIPOS.map((t) => (
@@ -518,7 +520,7 @@ function ParadasControl({ readOnly = false }: { readOnly?: boolean }) {
                     }}
                     className="text-slate-400 font-bold"
                   >
-                    CANCELAR
+                    <LocalizedText text={"CANCELAR"} />
                   </Button>
                   <Button
                     type="submit"

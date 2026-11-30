@@ -1,6 +1,7 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+
+import { LocalizedText , useLanguage } from '@/components/LanguageProvider';import { useMemo, useRef, useState } from 'react';
 import { addDays, format, getISOWeek, getISOWeekYear, setHours, setISOWeek, setMinutes, startOfDay, startOfWeek } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { FileDown } from 'lucide-react';
@@ -32,6 +33,7 @@ interface LineDayPlan {
 const LINES = ['1', '2', '3', '4', '5', '6', '7', '8'];
 
 export function WeeklyPlanSection({ tasks, weekStartDate, weeklyData }: WeeklyPlanSectionProps) {
+  const { dateLocale, translate } = useLanguage();
   const [activePlan, setActivePlan] = useState<'cajas' | 'tanques'>('cajas');
   const [isExporting, setIsExporting] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
@@ -188,7 +190,7 @@ export function WeeklyPlanSection({ tasks, weekStartDate, weeklyData }: WeeklyPl
     <div className="weekly-plan-section space-y-4 pb-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
-          <div className="pointer-events-auto flex items-center gap-2" role="tablist" aria-label="Tipo de plan semanal">
+          <div className="pointer-events-auto flex items-center gap-2" role="tablist" aria-label={translate("Tipo de plan semanal")}>
             {([
               { id: 'cajas', label: 'Plan Cajas' },
               { id: 'tanques', label: 'Plan Tanques' },
@@ -212,17 +214,17 @@ export function WeeklyPlanSection({ tasks, weekStartDate, weeklyData }: WeeklyPl
           <div className="flex items-center gap-2">
             <button
               type="button"
-              aria-label="Semana anterior"
+              aria-label={translate("Semana anterior")}
               onClick={() => setSelectedWeekStart((current) => addDays(current, -7))}
               className="pointer-events-auto rounded-full border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50"
             >
               ‹
             </button>
             <label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-600">
-              Semana
+              <LocalizedText text={"Semana"} />
               <input
                 type="week"
-                aria-label="Seleccionar semana del plan"
+                aria-label={translate("Seleccionar semana del plan")}
                 value={`${getISOWeekYear(selectedWeekStart)}-W${String(getISOWeek(selectedWeekStart)).padStart(2, '0')}`}
                 onChange={(event) => {
                   const match = /^(\d{4})-W(\d{2})$/.exec(event.target.value);
@@ -235,7 +237,7 @@ export function WeeklyPlanSection({ tasks, weekStartDate, weeklyData }: WeeklyPl
             </label>
             <button
               type="button"
-              aria-label="Semana siguiente"
+              aria-label={translate("Semana siguiente")}
               onClick={() => setSelectedWeekStart((current) => addDays(current, 7))}
               className="pointer-events-auto rounded-full border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50"
             >
@@ -273,14 +275,14 @@ export function WeeklyPlanSection({ tasks, weekStartDate, weeklyData }: WeeklyPl
           <thead>
             <tr className="bg-slate-100">
               <th className="sticky left-0 z-20 min-w-24 border-b border-r border-slate-200 bg-slate-100 px-4 py-3 text-[10px] font-black uppercase tracking-widest text-slate-600">
-                Línea
+                <LocalizedText text={"Línea"} />
               </th>
               {weekDays.map((day) => (
                 <th
                   key={format(day, 'yyyy-MM-dd')}
                   className="border-b border-r border-slate-200 px-3 py-3 text-center text-[10px] font-black uppercase tracking-widest text-slate-600 last:border-r-0"
                 >
-                  {format(day, 'EEEE d/M', { locale: es })}
+                  {format(day, 'EEEE d/M', { locale: dateLocale })}
                 </th>
               ))}
             </tr>
@@ -289,7 +291,7 @@ export function WeeklyPlanSection({ tasks, weekStartDate, weeklyData }: WeeklyPl
             {LINES.map((lineId) => (
               <tr key={lineId} className="even:bg-slate-50/60">
                 <th className="weekly-plan-outside-accent sticky left-0 z-10 border-b border-r border-slate-200 bg-white px-4 py-3 text-center text-sm font-black text-emerald-800 even:bg-slate-50">
-                  Línea {lineId}
+                  <LocalizedText text={"Línea"} /> {lineId}
                 </th>
                 {weekDays.map((day) => {
                   const dayPlan = weeklyPlan[lineId][format(day, 'yyyy-MM-dd')];
@@ -326,7 +328,7 @@ export function WeeklyPlanSection({ tasks, weekStartDate, weeklyData }: WeeklyPl
                           ))}
                           {total > 0 && (
                             <div className="border-t border-slate-200 pt-1.5 text-right text-[9px] font-black uppercase text-slate-500">
-                              Total:                               <span className="weekly-plan-outside-accent tabular-nums text-emerald-700">{formatPlanValue(total)} {planUnit}</span>
+                              <LocalizedText text={"Total:"} />                               <span className="weekly-plan-outside-accent tabular-nums text-emerald-700">{formatPlanValue(total)} {planUnit}</span>
                             </div>
                           )}
                         </div>

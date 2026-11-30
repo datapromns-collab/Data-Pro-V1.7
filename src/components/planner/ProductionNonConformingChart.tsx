@@ -1,6 +1,7 @@
 'use client';
 
-import {
+
+import { LocalizedText } from '@/components/LanguageProvider';import {
   Bar,
   CartesianGrid,
   ComposedChart,
@@ -39,13 +40,13 @@ export function ProductionNonConformingChart({ data }: Props) {
               <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 shadow-lg">
                 <p className="mb-1 font-semibold text-slate-900">{label}</p>
                 <p className="text-indigo-600">
-                  Cantidad: {Number(row.quantity).toLocaleString('es-VE')}
+                  <LocalizedText text={"Cantidad:"} /> {Number(row.quantity).toLocaleString('es-VE')}
                 </p>
                 <p className="text-slate-700">
-                  % que representa: {formatNonConformingPercent(Number(row.percentOfTotal))}
+                  <LocalizedText text={"% que representa:"} /> {formatNonConformingPercent(Number(row.percentOfTotal))}
                 </p>
                 <p className="text-orange-600">
-                  % acumulado: {formatNonConformingPercent(Number(row.cumulativePercent))}
+                  <LocalizedText text={"% acumulado:"} /> {formatNonConformingPercent(Number(row.cumulativePercent))}
                 </p>
               </div>
             );

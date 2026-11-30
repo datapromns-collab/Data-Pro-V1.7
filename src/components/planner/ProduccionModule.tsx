@@ -1,6 +1,7 @@
 "use client";
 
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+
+import { LocalizedText , useLanguage } from '@/components/LanguageProvider';import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { ArrowLeftRight, Box, CalendarDays, CalendarIcon, CalendarRange, Droplets, FileDown, Package, Recycle, RotateCcw, Truck } from 'lucide-react';
 import { addDays, endOfWeek, format, getISOWeek, getISOWeekYear, setISOWeek, startOfISOWeek, startOfMonth, startOfWeek } from 'date-fns';
@@ -14,7 +15,7 @@ import { getWasteRowsWithGeneratedCaps } from '@/lib/waste-report-utils';
 
 const MermasDesperdiciosReporte = dynamic(() =>
   import('@/components/planner/MermasDesperdiciosReporte').then((module) => module.MermasDesperdiciosReporte), {
-  loading: () => <div className="py-8 text-center text-sm text-slate-500">Cargando reporte...</div>,
+  loading: () => <div className="py-8 text-center text-sm text-slate-500"><LocalizedText text={"Cargando reporte..."} /></div>,
 });
 const ProductionNonConformingChart = dynamic(() =>
   import('@/components/planner/ProductionNonConformingChart').then((module) => module.ProductionNonConformingChart), {
@@ -684,6 +685,7 @@ interface ProduccionModuleProps {
 }
 
 export default function ProduccionModule({ weeklyOnly = false }: ProduccionModuleProps) {
+  const { dateLocale, translate } = useLanguage();
   const { user } = useAuthStore();
   const [activeProduccionSection, setActiveProduccionSection] = useState<'inventarios' | 'recepciones' | 'consumo-materiales' | 'mermas-desperdicios' | 'rechazos-devoluciones' | 'productos-no-conformes'>('inventarios');
   const [activeRecepcionesSubSection, setActiveRecepcionesSubSection] = useState<'diarias' | 'resumen-semanal'>('diarias');
@@ -958,7 +960,7 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
               : currentInventory;
             return {
               id: format(start, 'yyyy-MM-dd'),
-              label: `Semana ${getISOWeek(weekStart)} · ${format(start, 'MMMM', { locale: es })}`,
+              label: `Semana ${getISOWeek(weekStart)} · ${format(start, 'MMMM', { locale: dateLocale })}`,
               initial: segmentInitial,
               reception: segmentReception,
               final: segmentFinal,
@@ -1039,7 +1041,7 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
               : weeklyInventoryByKey.get(format(weekStart, 'yyyy-MM-dd')) || emptyProductionValues();
             return {
               id: format(segmentStart, 'yyyy-MM-dd'),
-              label: `Semana ${getISOWeek(segmentStart)} · ${format(segmentStart, 'MMMM', { locale: es })}`,
+              label: `Semana ${getISOWeek(segmentStart)} · ${format(segmentStart, 'MMMM', { locale: dateLocale })}`,
               initial: segmentInitial,
               reception: segmentReception,
               final: segmentFinal,
@@ -1957,23 +1959,23 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
   const renderSeparadoresTable = (data: ProductionTableValues = activeProductionData, update: ProductionUpdater = updateActiveProduction, readOnly = false) => (
     <div className="rounded-2xl border border-slate-200 bg-white overflow-x-auto mt-4">
       <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
-        <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-700">Separadores</h3>
+        <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-700"><LocalizedText text={"Separadores"} /></h3>
       </div>
       <table className="w-full border-collapse text-center [&_th:not(:last-child)]:!border-r-2 [&_th:not(:last-child)]:!border-r-slate-400 [&_td:not(:last-child)]:!border-r-2 [&_td:not(:last-child)]:!border-r-slate-400 [&_th:nth-child(4)]:!border-r-2 [&_th:nth-child(4)]:!border-r-slate-500 [&_td:nth-child(4)]:!border-r-2 [&_td:nth-child(4)]:!border-r-slate-500">
         <thead>
           <tr className="bg-slate-100">
-            <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[110px]">Código</th>
-            <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[260px]">Descripción</th>
-            <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[160px]">Producto</th>
-            <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[120px]">Total</th>
-            <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-slate-200 min-w-[120px]">Total separadores</th>
+            <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[110px]"><LocalizedText text={"Código"} /></th>
+            <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[260px]"><LocalizedText text={"Descripción"} /></th>
+            <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[160px]"><LocalizedText text={"Producto"} /></th>
+            <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[120px]"><LocalizedText text={"Total"} /></th>
+            <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-slate-200 min-w-[120px]"><LocalizedText text={"Total separadores"} /></th>
           </tr>
         </thead>
         <tbody className="[&>tr>td]:border-b-2 [&>tr>td]:border-slate-400">
           <tr>
-            <td className="px-2 py-2 text-[10px] font-bold text-slate-700 border-r border-b border-slate-200 text-center">EMP_0134</td>
-            <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-b border-slate-200 text-center">SEPARADORES DE CARTÓN (USADOS)</td>
-            <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-b border-slate-200 text-center">150 und</td>
+            <td className="px-2 py-2 text-[10px] font-bold text-slate-700 border-r border-b border-slate-200 text-center"><LocalizedText text={"EMP_0134"} /></td>
+            <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-b border-slate-200 text-center"><LocalizedText text={"SEPARADORES DE CARTÓN (USADOS)"} /></td>
+            <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-b border-slate-200 text-center"><LocalizedText text={"150 und"} /></td>
             <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-b border-slate-200 text-center">
               <input
                 type="text"
@@ -1986,9 +1988,9 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
             <td className="px-2 py-2 text-[10px] text-slate-600 border-b border-slate-200 text-center">{data.separadores.EMP_0134 || ''}</td>
           </tr>
           <tr>
-            <td className="px-2 py-2 text-[10px] font-bold text-slate-700 border-r border-b border-slate-200 text-center">EMP_0138</td>
-            <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-b border-slate-200 text-center">SEPARADORES DE CARTÓN 1x30x0,88 (NUEVOS)</td>
-            <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-slate-200 text-center">250 und</td>
+            <td className="px-2 py-2 text-[10px] font-bold text-slate-700 border-r border-b border-slate-200 text-center"><LocalizedText text={"EMP_0138"} /></td>
+            <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-b border-slate-200 text-center"><LocalizedText text={"SEPARADORES DE CARTÓN 1x30x0,88 (NUEVOS)"} /></td>
+            <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-slate-200 text-center"><LocalizedText text={"250 und"} /></td>
             <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-slate-200 text-center">
               <input
                 type="text"
@@ -2008,98 +2010,98 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
   const renderPreformasTable = (data: ProductionTableValues = activeProductionData, update: ProductionUpdater = updateActiveProduction, readOnly = false) => (
     <div className="rounded-2xl border border-slate-200 bg-white overflow-x-auto mt-4">
       <div className="px-4 py-3 border-b border-slate-200">
-        <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-700">Preformas</h3>
+        <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-700"><LocalizedText text={"Preformas"} /></h3>
       </div>
       <table className="w-full border-collapse text-center [&_th:not(:last-child)]:!border-r-2 [&_th:not(:last-child)]:!border-r-slate-400 [&_td:not(:last-child)]:!border-r-2 [&_td:not(:last-child)]:!border-r-slate-400 [&_th:nth-child(4)]:!border-r-2 [&_th:nth-child(4)]:!border-r-slate-500 [&_td:nth-child(4)]:!border-r-2 [&_td:nth-child(4)]:!border-r-slate-500">
         <thead>
           <tr className="bg-slate-100">
-            <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[110px]">Código</th>
-            <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[300px]">Descripción</th>
-            <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[180px]">Producto</th>
-            <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[180px]">Preformas</th>
-            <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-slate-200 min-w-[120px]">Total</th>
+            <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[110px]"><LocalizedText text={"Código"} /></th>
+            <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[300px]"><LocalizedText text={"Descripción"} /></th>
+            <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[180px]"><LocalizedText text={"Producto"} /></th>
+            <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[180px]"><LocalizedText text={"Preformas"} /></th>
+            <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-slate-200 min-w-[120px]"><LocalizedText text={"Total"} /></th>
           </tr>
         </thead>
         <tbody className="[&>tr:nth-child(1)>td]:border-b-2 [&>tr:nth-child(1)>td]:border-slate-400 [&>tr:nth-child(2)>td]:border-b-2 [&>tr:nth-child(2)>td]:border-slate-400 [&>tr:nth-child(3)>td[rowspan]]:border-b-2 [&>tr:nth-child(3)>td[rowspan]]:border-slate-400 [&>tr:nth-child(4)>td]:border-b-2 [&>tr:nth-child(4)>td]:border-slate-400 [&>tr:nth-child(5)>td[rowspan]]:border-b-2 [&>tr:nth-child(5)>td[rowspan]]:border-slate-400 [&>tr:nth-child(6)>td]:border-b-2 [&>tr:nth-child(6)>td]:border-slate-400 [&>tr:nth-child(7)>td[rowspan]]:border-b-2 [&>tr:nth-child(7)>td[rowspan]]:border-slate-400 [&>tr:nth-child(8)>td]:border-b-2 [&>tr:nth-child(8)>td]:border-slate-400 [&>tr:nth-child(9)>td[rowspan]]:border-b-2 [&>tr:nth-child(9)>td[rowspan]]:border-slate-400 [&>tr:nth-child(10)>td]:border-b-2 [&>tr:nth-child(10)>td]:border-slate-400 [&>tr:nth-child(11)>td[rowspan]]:border-b-2 [&>tr:nth-child(11)>td[rowspan]]:border-slate-400 [&>tr:nth-child(12)>td]:border-b-2 [&>tr:nth-child(12)>td]:border-slate-400">
           <tr>
-            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-200">EMP_0009</td>
-            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200">PREFORMA TRANSPARENTE 29,6GR 1881</td>
-            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200 text-left">ultrapack 8600 und</td>
+            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-200"><LocalizedText text={"EMP_0009"} /></td>
+            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200"><LocalizedText text={"PREFORMA TRANSPARENTE 29,6GR 1881"} /></td>
+            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200 text-left"><LocalizedText text={"ultrapack 8600 und"} /></td>
             <td className="px-2 py-1 !border-r-2 !border-r-slate-500 border-b border-slate-200">{renderPreformaInput('EMP_0009', data, update, readOnly)}</td>
             <td className="px-2 py-1 border-b border-slate-200">{renderPreformasTotal('EMP_0009', data)}</td>
           </tr>
           <tr>
-            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-200">EMP_0068</td>
-            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200">PREFORMA TRANSPARENTE 36 GR-1881</td>
-            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200 text-left">ultrapack 7650 und</td>
+            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-200"><LocalizedText text={"EMP_0068"} /></td>
+            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200"><LocalizedText text={"PREFORMA TRANSPARENTE 36 GR-1881"} /></td>
+            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200 text-left"><LocalizedText text={"ultrapack 7650 und"} /></td>
             <td className="px-2 py-1 !border-r-2 !border-r-slate-500 border-b border-slate-200">{renderPreformaInput('EMP_0068', data, update, readOnly)}</td>
             <td className="px-2 py-1 border-b border-slate-200">{renderPreformasTotal('EMP_0068', data)}</td>
           </tr>
           <tr>
-            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-200" rowSpan={2}>EMP_0093</td>
-            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200" rowSpan={2}>PREFORMA TRANSPARENTE 42,64 GR-1881</td>
-            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200 text-left">Alpla 7560 und</td>
+            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-200" rowSpan={2}><LocalizedText text={"EMP_0093"} /></td>
+            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200" rowSpan={2}><LocalizedText text={"PREFORMA TRANSPARENTE 42,64 GR-1881"} /></td>
+            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200 text-left"><LocalizedText text={"Alpla 7560 und"} /></td>
             <td className="px-2 py-1 !border-r-2 !border-r-slate-500 border-b border-slate-200">{renderPreformaInput('EMP_0093-Alpla', data, update, readOnly)}</td>
             <td className="px-2 py-1 border-b border-slate-200" rowSpan={2}>{renderPreformasTotal('EMP_0093', data)}</td>
           </tr>
           <tr>
-            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200 text-left">ultrapack 6912 und</td>
+            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200 text-left"><LocalizedText text={"ultrapack 6912 und"} /></td>
             <td className="px-2 py-1 !border-r-2 !border-r-slate-500 border-b border-slate-200">{renderPreformaInput('EMP_0093-Ultrapack', data, update, readOnly)}</td>
           </tr>
           <tr>
-            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-200" rowSpan={2}>EMP_0103</td>
-            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200" rowSpan={2}>PREFORMA VERDE 42,64 GR-1881</td>
-            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200 text-left">Alpla 7488 und</td>
+            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-200" rowSpan={2}><LocalizedText text={"EMP_0103"} /></td>
+            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200" rowSpan={2}><LocalizedText text={"PREFORMA VERDE 42,64 GR-1881"} /></td>
+            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200 text-left"><LocalizedText text={"Alpla 7488 und"} /></td>
             <td className="px-2 py-1 !border-r-2 !border-r-slate-500 border-b border-slate-200">{renderPreformaInput('EMP_0103-Alpla', data, update, readOnly)}</td>
             <td className="px-2 py-1 border-b border-slate-200" rowSpan={2}>{renderPreformasTotal('EMP_0103', data)}</td>
           </tr>
           <tr>
-            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200 text-left">ultrapack 6912 und</td>
+            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200 text-left"><LocalizedText text={"ultrapack 6912 und"} /></td>
             <td className="px-2 py-1 !border-r-2 !border-r-slate-500 border-b border-slate-200">{renderPreformaInput('EMP_0103-Ultrapack', data, update, readOnly)}</td>
           </tr>
           <tr>
-            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-200" rowSpan={2}>EMP_0120</td>
-            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200" rowSpan={2}>PREFORMA VERDE 29.6GR 1881</td>
-            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200 text-left">Alpla 7560 und</td>
+            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-200" rowSpan={2}><LocalizedText text={"EMP_0120"} /></td>
+            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200" rowSpan={2}><LocalizedText text={"PREFORMA VERDE 29.6GR 1881"} /></td>
+            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200 text-left"><LocalizedText text={"Alpla 7560 und"} /></td>
             <td className="px-2 py-1 !border-r-2 !border-r-slate-500 border-b border-slate-200">{renderPreformaInput('EMP_0120-Alpla', data, update, readOnly)}</td>
             <td className="px-2 py-1 border-b border-slate-200" rowSpan={2}>{renderPreformasTotal('EMP_0120', data)}</td>
           </tr>
           <tr>
-            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200 text-left">ultrapack 8600 und</td>
+            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200 text-left"><LocalizedText text={"ultrapack 8600 und"} /></td>
             <td className="px-2 py-1 !border-r-2 !border-r-slate-500 border-b border-slate-200">{renderPreformaInput('EMP_0120-Ultrapack', data, update, readOnly)}</td>
           </tr>
           <tr>
-            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-200" rowSpan={2}>EMP_0126</td>
-            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200" rowSpan={2}>PREFORMA TRANSPARENTE 20,55GR-1881</td>
-            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200 text-left">Alpla 16200 und</td>
+            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-200" rowSpan={2}><LocalizedText text={"EMP_0126"} /></td>
+            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200" rowSpan={2}><LocalizedText text={"PREFORMA TRANSPARENTE 20,55GR-1881"} /></td>
+            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200 text-left"><LocalizedText text={"Alpla 16200 und"} /></td>
             <td className="px-2 py-1 !border-r-2 !border-r-slate-500 border-b border-slate-200">{renderPreformaInput('EMP_0126-Alpla', data, update, readOnly)}</td>
             <td className="px-2 py-1 border-b border-slate-200" rowSpan={2}>{renderPreformasTotal('EMP_0126', data)}</td>
           </tr>
           <tr>
-            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200 text-left">ultrapack 15360 und</td>
+            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200 text-left"><LocalizedText text={"ultrapack 15360 und"} /></td>
             <td className="px-2 py-1 !border-r-2 !border-r-slate-500 border-b border-slate-200">{renderPreformaInput('EMP_0126-Ultrapack', data, update, readOnly)}</td>
           </tr>
           <tr>
-            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-200" rowSpan={2}>EMP_0135</td>
-            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200" rowSpan={2}>PREFORMA VERDE 20,5-1881</td>
-            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200 text-left">Alpla 16200 und</td>
+            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-200" rowSpan={2}><LocalizedText text={"EMP_0135"} /></td>
+            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200" rowSpan={2}><LocalizedText text={"PREFORMA VERDE 20,5-1881"} /></td>
+            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200 text-left"><LocalizedText text={"Alpla 16200 und"} /></td>
             <td className="px-2 py-1 !border-r-2 !border-r-slate-500 border-b border-slate-200">{renderPreformaInput('EMP_0135-Alpla', data, update, readOnly)}</td>
             <td className="px-2 py-1 border-b border-slate-200" rowSpan={2}>{renderPreformasTotal('EMP_0135', data)}</td>
           </tr>
           <tr>
-            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200 text-left">ultrapack 15360 und</td>
+            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200 text-left"><LocalizedText text={"ultrapack 15360 und"} /></td>
             <td className="px-2 py-1 !border-r-2 !border-r-slate-500 border-b border-slate-200">{renderPreformaInput('EMP_0135-Ultrapack', data, update, readOnly)}</td>
           </tr>
           <tr>
-            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b-2 border-slate-400">EMP_0166</td>
-            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b-2 border-slate-400">PREFORMA TRANSPARENTE 33 GR-1881</td>
-            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b-2 border-slate-400 text-left">ultrapack 8600 und</td>
+            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b-2 border-slate-400"><LocalizedText text={"EMP_0166"} /></td>
+            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b-2 border-slate-400"><LocalizedText text={"PREFORMA TRANSPARENTE 33 GR-1881"} /></td>
+            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b-2 border-slate-400 text-left"><LocalizedText text={"ultrapack 8600 und"} /></td>
             <td className="px-2 py-1 !border-r-2 !border-r-slate-500 border-r border-b-2 border-slate-400">{renderPreformaInput('EMP_0166', data, update, readOnly)}</td>
             <td className="px-2 py-1 border-b-2 border-slate-400">{renderPreformasTotal('EMP_0166', data)}</td>
           </tr>
           <tr>
-            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-200">EMP_0171</td>
-            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200">PREFORMA VERDE 33 GR-1881</td>
+            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-200"><LocalizedText text={"EMP_0171"} /></td>
+            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200"><LocalizedText text={"PREFORMA VERDE 33 GR-1881"} /></td>
             <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200 text-left"></td>
             <td className="px-2 py-1 !border-r-2 !border-r-slate-500 border-r border-b border-slate-200">{renderPreformaInput('EMP_0171', data, update, readOnly)}</td>
             <td className="px-2 py-1 border-b border-slate-200">{renderPreformasTotal('EMP_0171', data)}</td>
@@ -2112,23 +2114,23 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
   const renderAdhesivoTable = (data: ProductionTableValues = activeProductionData, update: ProductionUpdater = updateActiveProduction, readOnly = false) => (
     <div className="rounded-2xl border border-slate-200 bg-white overflow-x-auto mt-4">
       <div className="px-4 py-3 border-b border-slate-200">
-        <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-700">Adhesivo</h3>
+        <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-700"><LocalizedText text={"Adhesivo"} /></h3>
       </div>
       <table className="w-full border-collapse text-center [&_th:not(:last-child)]:!border-r-2 [&_th:not(:last-child)]:!border-r-slate-400 [&_td:not(:last-child)]:!border-r-2 [&_td:not(:last-child)]:!border-r-slate-400">
         <thead>
           <tr className="bg-slate-100">
-            <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[110px]">Código</th>
-            <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[300px]">Descripción</th>
-            <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[180px]">Cajas</th>
-            <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[180px]">Cantidad</th>
-            <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-slate-200 min-w-[140px]">Total kilos</th>
+            <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[110px]"><LocalizedText text={"Código"} /></th>
+            <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[300px]"><LocalizedText text={"Descripción"} /></th>
+            <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[180px]"><LocalizedText text={"Cajas"} /></th>
+            <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[180px]"><LocalizedText text={"Cantidad"} /></th>
+            <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-slate-200 min-w-[140px]"><LocalizedText text={"Total kilos"} /></th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-slate-200">EMP_0078</td>
-            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-slate-200">ADHESIVO KRONES COLFIX HMI 1195 N</td>
-            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-slate-200 text-left">14 kg</td>
+            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-slate-200"><LocalizedText text={"EMP_0078"} /></td>
+            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-slate-200"><LocalizedText text={"ADHESIVO KRONES COLFIX HMI 1195 N"} /></td>
+            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-slate-200 text-left"><LocalizedText text={"14 kg"} /></td>
             <td className="px-2 py-1 border-r border-slate-200">
               <input
                 type="text"
@@ -2148,55 +2150,55 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
   const renderPlasticosTable = (data: ProductionTableValues = activeProductionData, update: ProductionUpdater = updateActiveProduction, readOnly = false) => (
     <div className="rounded-2xl border border-slate-200 bg-white overflow-x-auto mt-4">
       <div className="px-4 py-3 border-b border-slate-200">
-        <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-700">Plásticos</h3>
+        <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-700"><LocalizedText text={"Plásticos"} /></h3>
       </div>
       <table className="w-full border-collapse text-center [&_th:not(:last-child)]:!border-r-2 [&_th:not(:last-child)]:!border-r-slate-400 [&_td:not(:last-child)]:!border-r-2 [&_td:not(:last-child)]:!border-r-slate-400 [&_th:nth-child(4)]:!border-r-2 [&_th:nth-child(4)]:!border-r-slate-500 [&_td:nth-child(4)]:!border-r-2 [&_td:nth-child(4)]:!border-r-slate-500">
         <thead>
           <tr className="bg-slate-100">
-            <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[110px]">Código</th>
-            <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[300px]">Descripción</th>
-            <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[180px]">Producto</th>
-            <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[180px]">Kilos</th>
-            <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-slate-200 min-w-[140px]">Total</th>
+            <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[110px]"><LocalizedText text={"Código"} /></th>
+            <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[300px]"><LocalizedText text={"Descripción"} /></th>
+            <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[180px]"><LocalizedText text={"Producto"} /></th>
+            <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[180px]"><LocalizedText text={"Kilos"} /></th>
+            <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-slate-200 min-w-[140px]"><LocalizedText text={"Total"} /></th>
           </tr>
         </thead>
         <tbody className="[&>tr:nth-child(1)>td]:border-b-2 [&>tr:nth-child(1)>td]:border-slate-400 [&>tr:nth-child(2)>td]:border-b-2 [&>tr:nth-child(2)>td]:border-slate-400 [&>tr:nth-child(4)>td]:border-b-2 [&>tr:nth-child(4)>td]:border-slate-400 [&>tr:nth-child(5)>td]:border-b-2 [&>tr:nth-child(5)>td]:border-slate-400 [&>tr:nth-child(6)>td]:border-b-2 [&>tr:nth-child(6)>td]:border-slate-400">
           <tr>
-            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-200">EMP_0017</td>
-            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200">POLIETILENO TERMOENCOGIBLE 55 X 0.07</td>
-            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200 text-left">Plastven</td>
+            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-200"><LocalizedText text={"EMP_0017"} /></td>
+            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200"><LocalizedText text={"POLIETILENO TERMOENCOGIBLE 55 X 0.07"} /></td>
+            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200 text-left"><LocalizedText text={"Plastven"} /></td>
             <td className="px-2 py-1 border-r border-b border-slate-200">{renderPlasticosInput('EMP_0017', data, update, readOnly)}</td>
             <td className="px-2 py-1 border-b border-slate-200">{getPlasticosCodeTotal('EMP_0017', data)}</td>
           </tr>
           <tr>
-            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-200">EMP_0019</td>
-            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200">FILM POLIESTRECH 23 MIC</td>
-            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200 text-left">ew</td>
+            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-200"><LocalizedText text={"EMP_0019"} /></td>
+            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200"><LocalizedText text={"FILM POLIESTRECH 23 MIC"} /></td>
+            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200 text-left"><LocalizedText text={"ew"} /></td>
             <td className="px-2 py-1 border-r border-b border-slate-200">{renderPlasticosInput('EMP_0019', data, update, readOnly)}</td>
             <td className="px-2 py-1 border-b border-slate-200">{getPlasticosCodeTotal('EMP_0019', data)}</td>
           </tr>
           <tr>
-            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b-2 border-slate-400" rowSpan={2}>EMP_0080</td>
-            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b-2 border-slate-400" rowSpan={2}>POLIETILENO TERMOENCOGIBLE 48x0.06</td>
-            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200 text-left">Plastven</td>
+            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b-2 border-slate-400" rowSpan={2}><LocalizedText text={"EMP_0080"} /></td>
+            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b-2 border-slate-400" rowSpan={2}><LocalizedText text={"POLIETILENO TERMOENCOGIBLE 48x0.06"} /></td>
+            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200 text-left"><LocalizedText text={"Plastven"} /></td>
             <td className="px-2 py-1 border-r border-b border-slate-200">{renderPlasticosInput('EMP_0080-Plastven', data, update, readOnly)}</td>
             <td className="px-2 py-1 border-b-2 border-slate-400" rowSpan={2}>{getPlasticosCodeTotal('EMP_0080', data)}</td>
           </tr>
           <tr>
-            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200 text-left">plastico empaque</td>
+            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200 text-left"><LocalizedText text={"plastico empaque"} /></td>
             <td className="px-2 py-1 !border-r-2 !border-r-slate-500 border-b border-slate-200">{renderPlasticosInput('EMP_0080-plastico-empaque', data, update, readOnly)}</td>
           </tr>
           <tr>
-            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-200">EMP_0084</td>
-            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200">FILM POLIESTRECH 20 MIC</td>
-            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200 text-left">24kg</td>
+            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-200"><LocalizedText text={"EMP_0084"} /></td>
+            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200"><LocalizedText text={"FILM POLIESTRECH 20 MIC"} /></td>
+            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200 text-left"><LocalizedText text={"24kg"} /></td>
             <td className="px-2 py-1 border-r border-b border-slate-200">{renderPlasticosInput('EMP_0084', data, update, readOnly)}</td>
             <td className="px-2 py-1 border-b border-slate-200">{getPlasticosCodeTotal('EMP_0084', data)}</td>
           </tr>
           <tr>
-            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-slate-200">EMP_0130</td>
-            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-slate-200">POLIETILENO TERMOENCOGIBLE 43 x 0.06</td>
-            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-slate-200 text-left">plastven</td>
+            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-slate-200"><LocalizedText text={"EMP_0130"} /></td>
+            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-slate-200"><LocalizedText text={"POLIETILENO TERMOENCOGIBLE 43 x 0.06"} /></td>
+            <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-slate-200 text-left"><LocalizedText text={"plastven"} /></td>
             <td className="px-2 py-1 border-r border-slate-200">{renderPlasticosInput('EMP_0130', data, update, readOnly)}</td>
             <td className="px-2 py-1">{getPlasticosCodeTotal('EMP_0130', data)}</td>
           </tr>
@@ -2250,15 +2252,15 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
     return (
       <div className="rounded-2xl border border-slate-200 bg-white overflow-x-auto mt-4">
         <div className="px-4 py-3 border-b border-slate-200">
-          <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-700">Etiquetas</h3>
+          <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-700"><LocalizedText text={"Etiquetas"} /></h3>
         </div>
         <table className="w-full border-collapse text-center [&_th:not(:last-child)]:!border-r-2 [&_th:not(:last-child)]:!border-r-slate-400 [&_td:not(:last-child)]:!border-r-2 [&_td:not(:last-child)]:!border-r-slate-400">
           <thead>
             <tr className="bg-slate-100">
-              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[110px]">Código</th>
-              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[300px]">Descripción</th>
-              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[180px]">Cantidad</th>
-              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-slate-200 min-w-[180px]">TOTAL kilos</th>
+              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[110px]"><LocalizedText text={"Código"} /></th>
+              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[300px]"><LocalizedText text={"Descripción"} /></th>
+              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[180px]"><LocalizedText text={"Cantidad"} /></th>
+              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-slate-200 min-w-[180px]"><LocalizedText text={"TOTAL kilos"} /></th>
             </tr>
           </thead>
           <tbody>
@@ -2287,23 +2289,23 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
   const renderAzucarTable = () => (
     <div className="rounded-2xl border border-slate-200 bg-white overflow-x-auto mt-4">
       <div className="px-4 py-3 border-b border-slate-200">
-        <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-700">Azúcar</h3>
+        <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-700"><LocalizedText text={"Azúcar"} /></h3>
       </div>
       <table className="w-full border-collapse text-center [&_th:not(:last-child)]:!border-r-2 [&_th:not(:last-child)]:!border-r-slate-400 [&_td:not(:last-child)]:!border-r-2 [&_td:not(:last-child)]:!border-r-slate-400">
         <thead>
           <tr className="bg-slate-100">
-            <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[110px]">Código</th>
-            <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[300px]">Descripción</th>
-            <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[180px]">Estado</th>
-            <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[180px]">Cantidad</th>
-            <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-slate-200 min-w-[120px]">TOTAL kilos</th>
+            <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[110px]"><LocalizedText text={"Código"} /></th>
+            <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[300px]"><LocalizedText text={"Descripción"} /></th>
+            <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[180px]"><LocalizedText text={"Estado"} /></th>
+            <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[180px]"><LocalizedText text={"Cantidad"} /></th>
+            <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-slate-200 min-w-[120px]"><LocalizedText text={"TOTAL kilos"} /></th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td rowSpan={2} className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-200">MATP_0001</td>
-            <td rowSpan={2} className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200">AZUCAR REFINADA</td>
-            <td className="px-2 py-1 text-[10px] text-slate-600 !border-r-2 !border-r-slate-500 border-b border-slate-200">En Preparación</td>
+            <td rowSpan={2} className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-200"><LocalizedText text={"MATP_0001"} /></td>
+            <td rowSpan={2} className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200"><LocalizedText text={"AZUCAR REFINADA"} /></td>
+            <td className="px-2 py-1 text-[10px] text-slate-600 !border-r-2 !border-r-slate-500 border-b border-slate-200"><LocalizedText text={"En Preparación"} /></td>
             <td className="px-2 py-1 !border-r-2 !border-r-slate-500 border-b border-slate-200">
               <input
                 type="text"
@@ -2317,7 +2319,7 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
             </td>
           </tr>
           <tr>
-            <td className="px-2 py-1 text-[10px] text-slate-600 !border-r-2 !border-r-slate-500 border-slate-200">sacos x 50kg</td>
+            <td className="px-2 py-1 text-[10px] text-slate-600 !border-r-2 !border-r-slate-500 border-slate-200"><LocalizedText text={"sacos x 50kg"} /></td>
             <td className="px-2 py-1 !border-r-2 !border-r-slate-500 border-slate-200">
               <input
                 type="text"
@@ -2349,16 +2351,16 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
     return (
       <div className="rounded-2xl border border-slate-200 bg-white overflow-x-auto mt-4">
         <div className="px-4 py-3 border-b border-slate-200">
-          <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-700">Concentrados GLUP</h3>
+          <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-700"><LocalizedText text={"Concentrados GLUP"} /></h3>
         </div>
         <table className="w-full border-collapse text-center [&_th:not(:last-child)]:!border-r-2 [&_th:not(:last-child)]:!border-r-slate-400 [&_td:not(:last-child)]:!border-r-2 [&_td:not(:last-child)]:!border-r-slate-400">
           <thead>
             <tr className="bg-slate-100">
-              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[110px]">Código</th>
-              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[300px]">Descripción</th>
-              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[180px]">Pailas</th>
-              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[180px]">Cantidad</th>
-              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-slate-200 min-w-[120px]">TOTAL LTS</th>
+              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[110px]"><LocalizedText text={"Código"} /></th>
+              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[300px]"><LocalizedText text={"Descripción"} /></th>
+              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[180px]"><LocalizedText text={"Pailas"} /></th>
+              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[180px]"><LocalizedText text={"Cantidad"} /></th>
+              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-slate-200 min-w-[120px]"><LocalizedText text={"TOTAL LTS"} /></th>
             </tr>
           </thead>
           <tbody>
@@ -2366,7 +2368,7 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
               <tr key={code}>
                 <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-200">{code}</td>
                 <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200">{description}</td>
-                <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200">18,93 Lts</td>
+                <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200"><LocalizedText text={"18,93 Lts"} /></td>
                 <td className="px-2 py-1 border-r border-b border-slate-200">
                   <input
                     type="text"
@@ -2397,16 +2399,16 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
     return (
       <div className="rounded-2xl border border-slate-200 bg-white overflow-x-auto mt-4">
         <div className="px-4 py-3 border-b border-slate-200">
-          <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-700">Concentrados JUSTY</h3>
+          <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-700"><LocalizedText text={"Concentrados JUSTY"} /></h3>
         </div>
         <table className="w-full border-collapse text-center [&_th:not(:last-child)]:!border-r-2 [&_th:not(:last-child)]:!border-r-slate-400 [&_td:not(:last-child)]:!border-r-2 [&_td:not(:last-child)]:!border-r-slate-400">
           <thead>
             <tr className="bg-slate-100">
-              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[110px]">Código</th>
-              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[300px]">Descripción</th>
-              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[180px]">Pailas</th>
-              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[180px]">Cantidad</th>
-              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-slate-200 min-w-[120px]">TOTAL Kilos</th>
+              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[110px]"><LocalizedText text={"Código"} /></th>
+              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[300px]"><LocalizedText text={"Descripción"} /></th>
+              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[180px]"><LocalizedText text={"Pailas"} /></th>
+              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[180px]"><LocalizedText text={"Cantidad"} /></th>
+              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-slate-200 min-w-[120px]"><LocalizedText text={"TOTAL Kilos"} /></th>
             </tr>
           </thead>
           <tbody>
@@ -2414,7 +2416,7 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
               <tr key={code}>
                 <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-200">{code}</td>
                 <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200">{description}</td>
-                <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200">20 Kg</td>
+                <td className="px-2 py-1 text-[10px] text-slate-600 border-r border-b border-slate-200"><LocalizedText text={"20 Kg"} /></td>
                 <td className="px-2 py-1 border-r border-b border-slate-200">
                   <input
                     type="text"
@@ -2443,16 +2445,16 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
     return (
       <div className="rounded-2xl border border-slate-200 bg-white overflow-x-auto mt-4">
         <div className="px-4 py-3 border-b border-slate-200">
-          <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-700">Aditivos</h3>
+          <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-700"><LocalizedText text={"Aditivos"} /></h3>
         </div>
         <table className="w-full border-collapse text-center [&_th:not(:last-child)]:!border-r-2 [&_th:not(:last-child)]:!border-r-slate-400 [&_td:not(:last-child)]:!border-r-2 [&_td:not(:last-child)]:!border-r-slate-400">
           <thead>
             <tr className="bg-slate-100">
-              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[110px]">Código</th>
-              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[300px]">Descripción</th>
-              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[180px]">Pailas/Galones</th>
-              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[180px]">Cantidad</th>
-              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-slate-200 min-w-[120px]">TOTAL Kg/Lts</th>
+              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[110px]"><LocalizedText text={"Código"} /></th>
+              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[300px]"><LocalizedText text={"Descripción"} /></th>
+              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[180px]"><LocalizedText text={"Pailas/Galones"} /></th>
+              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[180px]"><LocalizedText text={"Cantidad"} /></th>
+              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-slate-200 min-w-[120px]"><LocalizedText text={"TOTAL Kg/Lts"} /></th>
             </tr>
           </thead>
           <tbody>
@@ -2503,16 +2505,16 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
     return (
       <div className="rounded-2xl border border-slate-200 bg-white overflow-x-auto mt-4">
         <div className="px-4 py-3 border-b border-slate-200">
-          <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-700">Sólidos</h3>
+          <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-700"><LocalizedText text={"Sólidos"} /></h3>
         </div>
         <table className="w-full border-collapse text-center [&_th:not(:last-child)]:!border-r-2 [&_th:not(:last-child)]:!border-r-slate-400 [&_td:not(:last-child)]:!border-r-2 [&_td:not(:last-child)]:!border-r-slate-400">
           <thead>
             <tr className="bg-slate-100">
-              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[110px]">Código</th>
-              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[300px]">Descripción</th>
-              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[180px]">Sacos/Cajas</th>
-              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[180px]">Cantidad</th>
-              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-slate-200 min-w-[120px]">TOTAL Kg</th>
+              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[110px]"><LocalizedText text={"Código"} /></th>
+              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[300px]"><LocalizedText text={"Descripción"} /></th>
+              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[180px]"><LocalizedText text={"Sacos/Cajas"} /></th>
+              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[180px]"><LocalizedText text={"Cantidad"} /></th>
+              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-slate-200 min-w-[120px]"><LocalizedText text={"TOTAL Kg"} /></th>
             </tr>
           </thead>
           <tbody>
@@ -2584,16 +2586,16 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
     return (
       <div className="rounded-2xl border border-slate-200 bg-white overflow-x-auto mt-4">
         <div className="px-4 py-3 border-b border-slate-200">
-          <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-700">Químicos e Insumos</h3>
+          <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-700"><LocalizedText text={"Químicos e Insumos"} /></h3>
         </div>
         <table className="w-full border-collapse text-center [&_th:not(:last-child)]:!border-r-2 [&_th:not(:last-child)]:!border-r-slate-400 [&_td:not(:last-child)]:!border-r-2 [&_td:not(:last-child)]:!border-r-slate-400">
           <thead>
             <tr className="bg-slate-100">
-              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[110px]">Código</th>
-              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[300px]">Descripción</th>
-              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[180px]">Tambor/Sacos</th>
-              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[180px]">Cantidad</th>
-              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-slate-200 min-w-[120px]">TOTAL Kg/Pzas</th>
+              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[110px]"><LocalizedText text={"Código"} /></th>
+              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[300px]"><LocalizedText text={"Descripción"} /></th>
+              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[180px]"><LocalizedText text={"Tambor/Sacos"} /></th>
+              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[180px]"><LocalizedText text={"Cantidad"} /></th>
+              <th className="px-2 py-1 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-slate-200 min-w-[120px]"><LocalizedText text={"TOTAL Kg/Pzas"} /></th>
             </tr>
           </thead>
           <tbody>
@@ -2635,44 +2637,44 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
     return (
       <div className="rounded-2xl border border-slate-200 bg-white overflow-x-auto">
         <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
-          <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-700">Tapas</h3>
+          <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-700"><LocalizedText text={"Tapas"} /></h3>
           <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">{periodLabel}</span>
         </div>
         <table className="w-full border-collapse text-center [&_th:not(:last-child)]:!border-r-2 [&_th:not(:last-child)]:!border-r-slate-400 [&_td:not(:last-child)]:!border-r-2 [&_td:not(:last-child)]:!border-r-slate-400 [&_tbody>tr>td:nth-child(4)]:!border-r-2 [&_tbody>tr>td:nth-child(4)]:!border-r-slate-500 [&_tbody>tr>td:nth-child(2):last-child]:!border-r-2 [&_tbody>tr>td:nth-child(2):last-child]:!border-r-slate-500">
           <thead>
             <tr className="bg-slate-100">
-              <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[110px]">Código</th>
-              <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[260px]">Descripción</th>
-              <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[160px]">Producto</th>
-              <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[120px]">Total</th>
-              <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-slate-200 min-w-[120px]">Total unds</th>
+              <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[110px]"><LocalizedText text={"Código"} /></th>
+              <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[260px]"><LocalizedText text={"Descripción"} /></th>
+              <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[160px]"><LocalizedText text={"Producto"} /></th>
+              <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[120px]"><LocalizedText text={"Total"} /></th>
+              <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-slate-200 min-w-[120px]"><LocalizedText text={"Total unds"} /></th>
             </tr>
           </thead>
           <tbody className="[&>tr:nth-child(1)>td[rowspan]]:border-b-2 [&>tr:nth-child(1)>td[rowspan]]:border-slate-400 [&>tr:nth-child(2)>td]:border-b-2 [&>tr:nth-child(2)>td]:border-slate-400 [&>tr:nth-child(3)>td[rowspan]]:border-b-2 [&>tr:nth-child(3)>td[rowspan]]:border-slate-400 [&>tr:nth-child(5)>td]:border-b-2 [&>tr:nth-child(5)>td]:border-slate-400">
             <tr>
-              <td rowSpan={2} className="px-2 py-2 text-[10px] font-bold text-slate-700 border-r border-b border-slate-200">EMP_0095</td>
-              <td rowSpan={2} className="px-2 py-2 text-[10px] text-slate-600 border-r border-b border-slate-200">TAPA VERDE REFRESCOS CON IMPRESIÓN-1881</td>
-              <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-b border-slate-200 text-left">Alpla (3500 und)</td>
+              <td rowSpan={2} className="px-2 py-2 text-[10px] font-bold text-slate-700 border-r border-b border-slate-200"><LocalizedText text={"EMP_0095"} /></td>
+              <td rowSpan={2} className="px-2 py-2 text-[10px] text-slate-600 border-r border-b border-slate-200"><LocalizedText text={"TAPA VERDE REFRESCOS CON IMPRESIÓN-1881"} /></td>
+              <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-b border-slate-200 text-left"><LocalizedText text={"Alpla (3500 und)"} /></td>
               <td className="px-2 py-2 border-r border-b border-slate-200"><input type="text" readOnly={readOnly} value={data.tapas['EMP_0095-Alpla']?.totalCajas || ''} onChange={(e) => updateTapas('EMP_0095-Alpla', e.target.value)} className="w-full bg-transparent text-center text-[10px] outline-none" /></td>
               <td rowSpan={2} className="px-2 py-2 border-b border-slate-200">{getCodeTotal(data.tapas, 'EMP_0095') || ''}</td>
             </tr>
             <tr>
-              <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-t border-slate-200 text-left">Importada (3000 und)</td>
+              <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-t border-slate-200 text-left"><LocalizedText text={"Importada (3000 und)"} /></td>
               <td className="px-2 py-2 border-r border-t border-slate-200"><input type="text" readOnly={readOnly} value={data.tapas['EMP_0095-Importada']?.totalCajas || ''} onChange={(e) => updateTapas('EMP_0095-Importada', e.target.value)} className="w-full bg-transparent text-center text-[10px] outline-none" /></td>
             </tr>
             <tr>
-              <td rowSpan={3} className="px-2 py-2 text-[10px] font-bold text-slate-700 border-r border-b border-slate-200">EMP_0105</td>
-              <td rowSpan={3} className="px-2 py-2 text-[10px] text-slate-600 border-r border-b border-slate-200">TAPA AZUL REFRESCOS CON IMPRESIÓN-1881</td>
-              <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-b border-slate-200 text-left">Alpla (3500 und)</td>
+              <td rowSpan={3} className="px-2 py-2 text-[10px] font-bold text-slate-700 border-r border-b border-slate-200"><LocalizedText text={"EMP_0105"} /></td>
+              <td rowSpan={3} className="px-2 py-2 text-[10px] text-slate-600 border-r border-b border-slate-200"><LocalizedText text={"TAPA AZUL REFRESCOS CON IMPRESIÓN-1881"} /></td>
+              <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-b border-slate-200 text-left"><LocalizedText text={"Alpla (3500 und)"} /></td>
               <td className="px-2 py-2 border-r border-b border-slate-200"><input type="text" readOnly={readOnly} value={data.tapas['EMP_0105-Alpla']?.totalCajas || ''} onChange={(e) => updateTapas('EMP_0105-Alpla', e.target.value)} className="w-full bg-transparent text-center text-[10px] outline-none" /></td>
               <td rowSpan={3} className="px-2 py-2 border-b border-slate-200">{getCodeTotal(data.tapas, 'EMP_0105') || ''}</td>
             </tr>
             <tr>
-              <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-t border-b border-slate-200 text-left">Importada EW (3000 und)</td>
+              <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-t border-b border-slate-200 text-left"><LocalizedText text={"Importada EW (3000 und)"} /></td>
               <td className="px-2 py-2 border-r border-t border-b border-slate-200"><input type="text" readOnly={readOnly} value={data.tapas['EMP_0105-ImportadaEW']?.totalCajas || ''} onChange={(e) => updateTapas('EMP_0105-ImportadaEW', e.target.value)} className="w-full bg-transparent text-center text-[10px] outline-none" /></td>
             </tr>
             <tr>
-              <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-t border-slate-200 text-left">Importada tipo 2 (4600 und)</td>
+              <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-t border-slate-200 text-left"><LocalizedText text={"Importada tipo 2 (4600 und)"} /></td>
               <td className="px-2 py-2 border-r border-t border-slate-200"><input type="text" readOnly={readOnly} value={data.tapas['EMP_0105-ImportadaTipo2']?.totalCajas || ''} onChange={(e) => updateTapas('EMP_0105-ImportadaTipo2', e.target.value)} className="w-full bg-transparent text-center text-[10px] outline-none" /></td>
             </tr>
           </tbody>
@@ -2700,13 +2702,13 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                 onClick={() => setProductionLoadRetry((attempt) => attempt + 1)}
                 className="mt-3 rounded-full bg-slate-900 px-4 py-2 text-xs font-bold text-white"
               >
-                Reintentar carga
+                <LocalizedText text={"Reintentar carga"} />
               </button>
             )}
           </div>
         </div>
       )}
-      <nav aria-label="Secciones principales de Producción" className="pointer-events-auto mb-3 w-full min-w-0 no-print">
+      <nav aria-label={translate("Secciones principales de Producción")} className="pointer-events-auto mb-3 w-full min-w-0 no-print">
         <div className="grid w-full grid-cols-2 gap-1 rounded-2xl border border-slate-200 bg-slate-100/50 p-1 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-6">
           {([
             { id: 'inventarios', label: 'Inventarios', icon: Package },
@@ -2755,7 +2757,7 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
             onClick={() => setInventorySaveRetry((attempt) => attempt + 1)}
             className="underline"
           >
-            Reintentar
+            <LocalizedText text={"Reintentar"} />
           </button>
         )}
       </div>
@@ -2812,7 +2814,7 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
             className="pointer-events-auto h-9 rounded-full border-slate-200 bg-white font-bold text-[10px] uppercase tracking-widest px-3 text-left"
           />
           <span className="text-[10px] font-black text-slate-600 uppercase tracking-widest">
-            Semana {getISOWeek(inventariosSemanalFecha)}
+            <LocalizedText text={"Semana"} /> {getISOWeek(inventariosSemanalFecha)}
           </span>
         </div>
       )}
@@ -2828,18 +2830,18 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
               }}
               className="pointer-events-auto h-9 rounded-full border-slate-200 bg-white font-bold text-[10px] uppercase tracking-widest px-3 text-left"
             >
-              <option value="0">Enero</option>
-              <option value="1">Febrero</option>
-              <option value="2">Marzo</option>
-              <option value="3">Abril</option>
-              <option value="4">Mayo</option>
-              <option value="5">Junio</option>
-              <option value="6">Julio</option>
-              <option value="7">Agosto</option>
-              <option value="8">Septiembre</option>
-              <option value="9">Octubre</option>
-              <option value="10">Noviembre</option>
-              <option value="11">Diciembre</option>
+              <option value="0"><LocalizedText text={"Enero"} /></option>
+              <option value="1"><LocalizedText text={"Febrero"} /></option>
+              <option value="2"><LocalizedText text={"Marzo"} /></option>
+              <option value="3"><LocalizedText text={"Abril"} /></option>
+              <option value="4"><LocalizedText text={"Mayo"} /></option>
+              <option value="5"><LocalizedText text={"Junio"} /></option>
+              <option value="6"><LocalizedText text={"Julio"} /></option>
+              <option value="7"><LocalizedText text={"Agosto"} /></option>
+              <option value="8"><LocalizedText text={"Septiembre"} /></option>
+              <option value="9"><LocalizedText text={"Octubre"} /></option>
+              <option value="10"><LocalizedText text={"Noviembre"} /></option>
+              <option value="11"><LocalizedText text={"Diciembre"} /></option>
             </select>
             <select
               value={inventariosMensualMes.getFullYear().toString()}
@@ -2882,7 +2884,7 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
             <>
               <div className="rounded-2xl border border-slate-200 bg-white overflow-x-auto">
                 <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
-                  <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-700">Tapas</h3>
+                  <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-700"><LocalizedText text={"Tapas"} /></h3>
                   <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">
                     {format(inventariosDiariosFecha, 'dd/MM/yyyy')}
                   </span>
@@ -2890,18 +2892,18 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                 <table className="w-full border-collapse text-center [&_th:not(:last-child)]:!border-r-2 [&_th:not(:last-child)]:!border-r-slate-400 [&_td:not(:last-child)]:!border-r-2 [&_td:not(:last-child)]:!border-r-slate-400 [&_tbody>tr>td:nth-child(4)]:!border-r-2 [&_tbody>tr>td:nth-child(4)]:!border-r-slate-500 [&_tbody>tr>td:nth-child(2):last-child]:!border-r-2 [&_tbody>tr>td:nth-child(2):last-child]:!border-r-slate-500">
                   <thead>
                     <tr className="bg-slate-100">
-                      <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[110px]">Código</th>
-                      <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[260px]">Descripción</th>
-                      <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[160px]">Producto</th>
-                      <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[120px]">Total</th>
-                      <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-slate-200 min-w-[120px]">Total unds</th>
+                      <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[110px]"><LocalizedText text={"Código"} /></th>
+                      <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[260px]"><LocalizedText text={"Descripción"} /></th>
+                      <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[160px]"><LocalizedText text={"Producto"} /></th>
+                      <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[120px]"><LocalizedText text={"Total"} /></th>
+                      <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-slate-200 min-w-[120px]"><LocalizedText text={"Total unds"} /></th>
                     </tr>
                   </thead>
                   <tbody className="[&>tr:nth-child(1)>td[rowspan]]:border-b-2 [&>tr:nth-child(1)>td[rowspan]]:border-slate-400 [&>tr:nth-child(2)>td]:border-b-2 [&>tr:nth-child(2)>td]:border-slate-400 [&>tr:nth-child(3)>td[rowspan]]:border-b-2 [&>tr:nth-child(3)>td[rowspan]]:border-slate-400 [&>tr:nth-child(5)>td]:border-b-2 [&>tr:nth-child(5)>td]:border-slate-400">
                     <tr className="code-boundary">
-                      <td className="px-2 py-2 text-[10px] font-bold text-slate-700 border-r border-b border-slate-200 text-center" rowSpan={2}>EMP_0095</td>
-                      <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-b border-slate-200 text-center" rowSpan={2}>TAPA VERDE REFRESCOS CON IMPRESIÓN-1881</td>
-                      <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-slate-200 align-top text-left border-b border-slate-200">Alpla (3500 und)</td>
+                      <td className="px-2 py-2 text-[10px] font-bold text-slate-700 border-r border-b border-slate-200 text-center" rowSpan={2}><LocalizedText text={"EMP_0095"} /></td>
+                      <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-b border-slate-200 text-center" rowSpan={2}><LocalizedText text={"TAPA VERDE REFRESCOS CON IMPRESIÓN-1881"} /></td>
+                      <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-slate-200 align-top text-left border-b border-slate-200"><LocalizedText text={"Alpla (3500 und)"} /></td>
                       <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-slate-200 border-b border-slate-200">
                         <input
                           type="text"
@@ -2920,7 +2922,7 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                       </td>
                     </tr>
                     <tr className="code-boundary">
-                      <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-slate-200 align-top text-left border-t border-slate-200">Importada (3000 und)</td>
+                      <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-slate-200 align-top text-left border-t border-slate-200"><LocalizedText text={"Importada (3000 und)"} /></td>
                       <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-slate-200 border-t border-slate-200">
                         <input
                           type="text"
@@ -2931,9 +2933,9 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                       </td>
                     </tr>
                     <tr>
-                      <td className="px-2 py-2 text-[10px] font-bold text-slate-700 border-r border-b border-slate-200 text-center" rowSpan={3}>EMP_0105</td>
-                      <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-b border-slate-200 text-center" rowSpan={3}>TAPA AZUL REFRESCOS CON IMPRESIÓN-1881</td>
-                      <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-slate-200 align-top text-left border-t border-b border-slate-200">Alpla (3500 und)</td>
+                      <td className="px-2 py-2 text-[10px] font-bold text-slate-700 border-r border-b border-slate-200 text-center" rowSpan={3}><LocalizedText text={"EMP_0105"} /></td>
+                      <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-b border-slate-200 text-center" rowSpan={3}><LocalizedText text={"TAPA AZUL REFRESCOS CON IMPRESIÓN-1881"} /></td>
+                      <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-slate-200 align-top text-left border-t border-b border-slate-200"><LocalizedText text={"Alpla (3500 und)"} /></td>
                       <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-slate-200 border-t border-b border-slate-200">
                         <input
                           type="text"
@@ -2952,7 +2954,7 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                       </td>
                     </tr>
                     <tr>
-                      <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-slate-200 align-top text-left border-t border-b border-slate-200">Importada EW (3000 und)</td>
+                      <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-slate-200 align-top text-left border-t border-b border-slate-200"><LocalizedText text={"Importada EW (3000 und)"} /></td>
                       <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-slate-200 border-t border-b border-slate-200">
                         <input
                           type="text"
@@ -2963,7 +2965,7 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                       </td>
                     </tr>
                     <tr>
-                      <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-slate-200 align-top text-left border-t border-slate-200">Importada tipo 2 (4600 und)</td>
+                      <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-slate-200 align-top text-left border-t border-slate-200"><LocalizedText text={"Importada tipo 2 (4600 und)"} /></td>
                       <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-slate-200 border-t border-slate-200">
                         <input
                           type="text"
@@ -2988,26 +2990,26 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
             <>
               <div className="rounded-2xl border border-slate-200 bg-white overflow-x-auto">
                 <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
-                  <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-700">Tapas</h3>
+                  <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-700"><LocalizedText text={"Tapas"} /></h3>
                   <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">
-                    Semana {getISOWeek(inventariosSemanalFecha)}
+                    <LocalizedText text={"Semana"} /> {getISOWeek(inventariosSemanalFecha)}
                   </span>
                 </div>
                 <table className="w-full border-collapse text-center [&_th:not(:last-child)]:!border-r-2 [&_th:not(:last-child)]:!border-r-slate-400 [&_td:not(:last-child)]:!border-r-2 [&_td:not(:last-child)]:!border-r-slate-400 [&_tbody>tr>td:nth-child(4)]:!border-r-2 [&_tbody>tr>td:nth-child(4)]:!border-r-slate-500 [&_tbody>tr>td:nth-child(2):last-child]:!border-r-2 [&_tbody>tr>td:nth-child(2):last-child]:!border-r-slate-500">
                   <thead>
                     <tr className="bg-slate-100">
-                      <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[110px]">Código</th>
-                      <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[260px]">Descripción</th>
-                      <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[160px]">Producto</th>
-                      <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[120px]">Total</th>
-                      <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-slate-200 min-w-[120px]">Total unds</th>
+                      <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[110px]"><LocalizedText text={"Código"} /></th>
+                      <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[260px]"><LocalizedText text={"Descripción"} /></th>
+                      <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[160px]"><LocalizedText text={"Producto"} /></th>
+                      <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[120px]"><LocalizedText text={"Total"} /></th>
+                      <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-slate-200 min-w-[120px]"><LocalizedText text={"Total unds"} /></th>
                     </tr>
                   </thead>
                   <tbody className="[&>tr:nth-child(1)>td[rowspan]]:border-b-2 [&>tr:nth-child(1)>td[rowspan]]:border-slate-400 [&>tr:nth-child(2)>td]:border-b-2 [&>tr:nth-child(2)>td]:border-slate-400 [&>tr:nth-child(3)>td[rowspan]]:border-b-2 [&>tr:nth-child(3)>td[rowspan]]:border-slate-400 [&>tr:nth-child(5)>td]:border-b-2 [&>tr:nth-child(5)>td]:border-slate-400">
                     <tr>
-                      <td className="px-2 py-2 text-[10px] font-bold text-slate-700 border-r border-b border-slate-200 text-center" rowSpan={2}>EMP_0095</td>
-                      <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-b border-slate-200 text-center" rowSpan={2}>TAPA VERDE REFRESCOS CON IMPRESIÓN-1881</td>
-                      <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-slate-200 align-top text-left border-b border-slate-200">Alpla (3500 und)</td>
+                      <td className="px-2 py-2 text-[10px] font-bold text-slate-700 border-r border-b border-slate-200 text-center" rowSpan={2}><LocalizedText text={"EMP_0095"} /></td>
+                      <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-b border-slate-200 text-center" rowSpan={2}><LocalizedText text={"TAPA VERDE REFRESCOS CON IMPRESIÓN-1881"} /></td>
+                      <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-slate-200 align-top text-left border-b border-slate-200"><LocalizedText text={"Alpla (3500 und)"} /></td>
                       <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-slate-200 border-b border-slate-200">
                         <input
                           type="text"
@@ -3026,7 +3028,7 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                       </td>
                     </tr>
                     <tr>
-                      <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-slate-200 align-top text-left border-t border-slate-200">Importada (3000 und)</td>
+                      <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-slate-200 align-top text-left border-t border-slate-200"><LocalizedText text={"Importada (3000 und)"} /></td>
                       <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-slate-200 border-t border-slate-200">
                         <input
                           type="text"
@@ -3037,9 +3039,9 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                       </td>
                     </tr>
                     <tr>
-                      <td className="px-2 py-2 text-[10px] font-bold text-slate-700 border-r border-b border-slate-200 text-center" rowSpan={3}>EMP_0105</td>
-                      <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-b border-slate-200 text-center" rowSpan={3}>TAPA AZUL REFRESCOS CON IMPRESIÓN-1881</td>
-                      <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-slate-200 align-top text-left border-t border-b border-slate-200">Alpla (3500 und)</td>
+                      <td className="px-2 py-2 text-[10px] font-bold text-slate-700 border-r border-b border-slate-200 text-center" rowSpan={3}><LocalizedText text={"EMP_0105"} /></td>
+                      <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-b border-slate-200 text-center" rowSpan={3}><LocalizedText text={"TAPA AZUL REFRESCOS CON IMPRESIÓN-1881"} /></td>
+                      <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-slate-200 align-top text-left border-t border-b border-slate-200"><LocalizedText text={"Alpla (3500 und)"} /></td>
                       <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-slate-200 border-t border-b border-slate-200">
                         <input
                           type="text"
@@ -3058,7 +3060,7 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                       </td>
                     </tr>
                     <tr>
-                      <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-slate-200 align-top text-left border-t border-b border-slate-200">Importada EW (3000 und)</td>
+                      <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-slate-200 align-top text-left border-t border-b border-slate-200"><LocalizedText text={"Importada EW (3000 und)"} /></td>
                       <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-slate-200 border-t border-b border-slate-200">
                         <input
                           type="text"
@@ -3069,7 +3071,7 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                       </td>
                     </tr>
                     <tr>
-                      <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-slate-200 align-top text-left border-t border-slate-200">Importada tipo 2 (4600 und)</td>
+                      <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-slate-200 align-top text-left border-t border-slate-200"><LocalizedText text={"Importada tipo 2 (4600 und)"} /></td>
                       <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-slate-200 border-t border-slate-200">
                         <input
                           type="text"
@@ -3096,26 +3098,26 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                 <>
                   <div className="rounded-2xl border border-slate-200 bg-white overflow-x-auto">
                     <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
-                      <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-700">Tapas</h3>
+                      <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-700"><LocalizedText text={"Tapas"} /></h3>
                       <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">
-                        {format(inventariosMensualMes, 'MMMM yyyy', { locale: es })}
+                        {format(inventariosMensualMes, 'MMMM yyyy', { locale: dateLocale })}
                       </span>
                     </div>
                     <table className="w-full border-collapse text-center [&_th:not(:last-child)]:!border-r-2 [&_th:not(:last-child)]:!border-r-slate-400 [&_td:not(:last-child)]:!border-r-2 [&_td:not(:last-child)]:!border-r-slate-400 [&_tbody>tr>td:nth-child(4)]:!border-r-2 [&_tbody>tr>td:nth-child(4)]:!border-r-slate-500 [&_tbody>tr>td:nth-child(2):last-child]:!border-r-2 [&_tbody>tr>td:nth-child(2):last-child]:!border-r-slate-500">
                       <thead>
                         <tr className="bg-slate-100">
-                          <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[110px]">Código</th>
-                          <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[260px]">Descripción</th>
-                          <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[160px]">Producto</th>
-                          <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[120px]">Total</th>
-                          <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-slate-200 min-w-[120px]">Total unds</th>
+                          <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[110px]"><LocalizedText text={"Código"} /></th>
+                          <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[260px]"><LocalizedText text={"Descripción"} /></th>
+                          <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[160px]"><LocalizedText text={"Producto"} /></th>
+                          <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[120px]"><LocalizedText text={"Total"} /></th>
+                          <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-slate-200 min-w-[120px]"><LocalizedText text={"Total unds"} /></th>
                         </tr>
                       </thead>
                       <tbody className="[&>tr:nth-child(1)>td[rowspan]]:border-b-2 [&>tr:nth-child(1)>td[rowspan]]:border-slate-400 [&>tr:nth-child(2)>td]:border-b-2 [&>tr:nth-child(2)>td]:border-slate-400 [&>tr:nth-child(3)>td[rowspan]]:border-b-2 [&>tr:nth-child(3)>td[rowspan]]:border-slate-400 [&>tr:nth-child(5)>td]:border-b-2 [&>tr:nth-child(5)>td]:border-slate-400">
                         <tr>
-                          <td className="px-2 py-2 text-[10px] font-bold text-slate-700 border-r border-b border-slate-200 text-center" rowSpan={2}>EMP_0095</td>
-                          <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-b border-slate-200 text-center" rowSpan={2}>TAPA VERDE REFRESCOS CON IMPRESIÓN-1881</td>
-                          <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-slate-200 align-top text-left border-b border-slate-200">Alpla (3500 und)</td>
+                          <td className="px-2 py-2 text-[10px] font-bold text-slate-700 border-r border-b border-slate-200 text-center" rowSpan={2}><LocalizedText text={"EMP_0095"} /></td>
+                          <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-b border-slate-200 text-center" rowSpan={2}><LocalizedText text={"TAPA VERDE REFRESCOS CON IMPRESIÓN-1881"} /></td>
+                          <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-slate-200 align-top text-left border-b border-slate-200"><LocalizedText text={"Alpla (3500 und)"} /></td>
                           <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-slate-200 border-b border-slate-200">
                             <input
                               type="text"
@@ -3134,7 +3136,7 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                           </td>
                         </tr>
                         <tr>
-                          <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-slate-200 align-top text-left border-t border-slate-200">Importada (3000 und)</td>
+                          <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-slate-200 align-top text-left border-t border-slate-200"><LocalizedText text={"Importada (3000 und)"} /></td>
                           <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-slate-200 border-t border-slate-200">
                             <input
                               type="text"
@@ -3145,9 +3147,9 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                           </td>
                         </tr>
                         <tr>
-                          <td className="px-2 py-2 text-[10px] font-bold text-slate-700 border-r border-b border-slate-200 text-center" rowSpan={3}>EMP_0105</td>
-                          <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-b border-slate-200 text-center" rowSpan={3}>TAPA AZUL REFRESCOS CON IMPRESIÓN-1881</td>
-                          <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-slate-200 align-top text-left border-t border-b border-slate-200">Alpla (3500 und)</td>
+                          <td className="px-2 py-2 text-[10px] font-bold text-slate-700 border-r border-b border-slate-200 text-center" rowSpan={3}><LocalizedText text={"EMP_0105"} /></td>
+                          <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-b border-slate-200 text-center" rowSpan={3}><LocalizedText text={"TAPA AZUL REFRESCOS CON IMPRESIÓN-1881"} /></td>
+                          <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-slate-200 align-top text-left border-t border-b border-slate-200"><LocalizedText text={"Alpla (3500 und)"} /></td>
                           <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-slate-200 border-t border-b border-slate-200">
                             <input
                               type="text"
@@ -3166,7 +3168,7 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                           </td>
                         </tr>
                         <tr>
-                          <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-slate-200 align-top text-left border-t border-b border-slate-200">Importada EW (3000 und)</td>
+                          <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-slate-200 align-top text-left border-t border-b border-slate-200"><LocalizedText text={"Importada EW (3000 und)"} /></td>
                           <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-slate-200 border-t border-b border-slate-200">
                             <input
                               type="text"
@@ -3177,7 +3179,7 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                           </td>
                         </tr>
                         <tr>
-                          <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-slate-200 align-top text-left border-t border-slate-200">Importada tipo 2 (4600 und)</td>
+                          <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-slate-200 align-top text-left border-t border-slate-200"><LocalizedText text={"Importada tipo 2 (4600 und)"} /></td>
                           <td className="px-2 py-2 text-[10px] text-slate-600 border-r border-slate-200 border-t border-slate-200">
                             <input
                               type="text"
@@ -3265,7 +3267,7 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                     onClick={() => setReceptionSaveRetry((attempt) => attempt + 1)}
                     className="text-[10px] font-bold underline"
                   >
-                    Reintentar
+                    <LocalizedText text={"Reintentar"} />
                   </button>
                 )}
               </div>
@@ -3287,7 +3289,7 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                   className="pointer-events-auto h-9 rounded-full border-slate-200 bg-white font-bold text-[10px] uppercase tracking-widest px-3 text-left"
                 />
                 <span className="text-[10px] font-black text-slate-600 uppercase tracking-widest">
-                  Semana {getISOWeek(recepcionesSemanalFecha)}
+                  <LocalizedText text={"Semana"} /> {getISOWeek(recepcionesSemanalFecha)}
                 </span>
                 <span className={cn(
                   'text-[10px] font-bold uppercase tracking-widest',
@@ -3301,7 +3303,7 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                     onClick={() => setReceptionSaveRetry((attempt) => attempt + 1)}
                     className="text-[10px] font-bold underline"
                   >
-                    Reintentar
+                    <LocalizedText text={"Reintentar"} />
                   </button>
                 )}
               </div>
@@ -3382,18 +3384,18 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                   }}
                   className="pointer-events-auto h-9 rounded-full border-slate-200 bg-white font-bold text-[10px] uppercase tracking-widest px-3 text-left"
                 >
-                  <option value="0">Enero</option>
-                  <option value="1">Febrero</option>
-                  <option value="2">Marzo</option>
-                  <option value="3">Abril</option>
-                  <option value="4">Mayo</option>
-                  <option value="5">Junio</option>
-                  <option value="6">Julio</option>
-                  <option value="7">Agosto</option>
-                  <option value="8">Septiembre</option>
-                  <option value="9">Octubre</option>
-                  <option value="10">Noviembre</option>
-                  <option value="11">Diciembre</option>
+                  <option value="0"><LocalizedText text={"Enero"} /></option>
+                  <option value="1"><LocalizedText text={"Febrero"} /></option>
+                  <option value="2"><LocalizedText text={"Marzo"} /></option>
+                  <option value="3"><LocalizedText text={"Abril"} /></option>
+                  <option value="4"><LocalizedText text={"Mayo"} /></option>
+                  <option value="5"><LocalizedText text={"Junio"} /></option>
+                  <option value="6"><LocalizedText text={"Julio"} /></option>
+                  <option value="7"><LocalizedText text={"Agosto"} /></option>
+                  <option value="8"><LocalizedText text={"Septiembre"} /></option>
+                  <option value="9"><LocalizedText text={"Octubre"} /></option>
+                  <option value="10"><LocalizedText text={"Noviembre"} /></option>
+                  <option value="11"><LocalizedText text={"Diciembre"} /></option>
                 </select>
                 <select
                   value={mermasMensualMes.getFullYear().toString()}
@@ -3449,7 +3451,7 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                               disabled={wasteSaveStatus === 'saving'}
                               className="rounded-full bg-amber-600 px-3 py-2 text-[10px] font-black uppercase tracking-widest text-white disabled:opacity-50"
                             >
-                              Habilitar
+                              <LocalizedText text={"Habilitar"} />
                             </button>
                           )}
                           <button
@@ -3467,8 +3469,8 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                                 type="button"
                                 onClick={addWasteDraftRow}
                                 className="h-8 w-8 rounded-full bg-slate-100 text-lg font-bold text-slate-800"
-                                aria-label="Agregar fila"
-                                title="Agregar fila"
+                                aria-label={translate("Agregar fila")}
+                                title={translate("Agregar fila")}
                               >
                                 +
                               </button>
@@ -3491,7 +3493,7 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                                 onClick={startWasteEntry}
                                 className="rounded-full bg-slate-900 px-4 py-2 text-[10px] font-black uppercase tracking-widest text-white"
                               >
-                                Editar
+                                <LocalizedText text={"Editar"} />
                               </button>
                             )
                           ) : (
@@ -3503,7 +3505,7 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                                 sectionColor
                               )}
                             >
-                              Cargar
+                              <LocalizedText text={"Cargar"} />
                             </button>
                           )}
                         </div>
@@ -3518,27 +3520,27 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                       )}
                       {wastePdfStatus === 'error' && (
                         <div role="alert" className="px-4 py-2 text-[10px] font-bold text-red-600">
-                          No se pudo generar el PDF. Verifica que el logo esté disponible e inténtalo de nuevo.
+                          <LocalizedText text={"No se pudo generar el PDF. Verifica que el logo esté disponible e inténtalo de nuevo."} />
                         </div>
                       )}
                       {wasteCopyStatus === 'error' && (
                         <div role="alert" className="px-4 py-2 text-[10px] font-bold text-red-600">
-                          No se pudo copiar la columna. Verifica los permisos del navegador e inténtalo de nuevo.
+                          <LocalizedText text={"No se pudo copiar la columna. Verifica los permisos del navegador e inténtalo de nuevo."} />
                         </div>
                       )}
                       <table className={cn('w-full border-collapse text-left text-xs', isMermas && 'production-mermas-table')}>
                         <thead>
                           <tr className={headerColor}>
-                            <th className="w-12 px-3 py-3 text-center font-black uppercase tracking-widest">N°</th>
-                            <th className="w-28 px-3 py-3 font-black uppercase tracking-widest">LINEA</th>
-                            <th className="w-32 px-3 py-3 font-black uppercase tracking-widest">CODIGO</th>
-                            <th className="px-3 py-3 font-black uppercase tracking-widest">MATERIAL</th>
-                            <th className="w-36 px-3 py-3 text-center font-black uppercase tracking-widest">CANTIDAD</th>
-                            <th className="w-24 px-3 py-3 font-black uppercase tracking-widest">UM</th>
+                            <th className="w-12 px-3 py-3 text-center font-black uppercase tracking-widest"><LocalizedText text={"N°"} /></th>
+                            <th className="w-28 px-3 py-3 font-black uppercase tracking-widest"><LocalizedText text={"LINEA"} /></th>
+                            <th className="w-32 px-3 py-3 font-black uppercase tracking-widest"><LocalizedText text={"CODIGO"} /></th>
+                            <th className="px-3 py-3 font-black uppercase tracking-widest"><LocalizedText text={"MATERIAL"} /></th>
+                            <th className="w-36 px-3 py-3 text-center font-black uppercase tracking-widest"><LocalizedText text={"CANTIDAD"} /></th>
+                            <th className="w-24 px-3 py-3 font-black uppercase tracking-widest"><LocalizedText text={"UM"} /></th>
                             {(section === 'rechazos' || section === 'devoluciones') && (
-                              <th className="min-w-56 px-3 py-3 font-black uppercase tracking-widest">Observaciones</th>
+                              <th className="min-w-56 px-3 py-3 font-black uppercase tracking-widest"><LocalizedText text={"Observaciones"} /></th>
                             )}
-                            {isWasteEditing && <th className="w-28 px-4 py-3 font-black uppercase tracking-widest">Acciones</th>}
+                            {isWasteEditing && <th className="w-28 px-4 py-3 font-black uppercase tracking-widest"><LocalizedText text={"Acciones"} /></th>}
                           </tr>
                         </thead>
                         <tbody>
@@ -3550,7 +3552,7 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                                   value={rowIndex + 1}
                                   readOnly
                                   className="w-full bg-transparent px-1 py-1 text-center outline-none"
-                                  aria-label="Número de fila"
+                                  aria-label={translate("Número de fila")}
                                 />
                               </td>
                               <td className="px-3 py-2">
@@ -3566,9 +3568,9 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                                     }}
                                     disabled={!isWasteEditing}
                                     className="w-full bg-transparent px-1 py-1 outline-none disabled:appearance-none disabled:text-slate-700"
-                                    aria-label="Línea"
+                                    aria-label={translate("Línea")}
                                   >
-                                    <option value="">Seleccionar línea</option>
+                                    <option value=""><LocalizedText text={"Seleccionar línea"} /></option>
                                     {Array.from({ length: 7 }, (_, lineIndex) => `Linea ${lineIndex + 1}`).map((line) => (
                                       <option key={line} value={line}>{line}</option>
                                     ))}
@@ -3578,12 +3580,12 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                                     value={row.kind ? `${row.line}::${row.kind}` : row.line ? `${row.line}::legacy` : ''}
                                     onChange={(event) => updateWasteOperation(row.id, event.target.value)}
                                     className="w-full bg-transparent px-1 py-1 outline-none"
-                                    aria-label="Línea y tipo de material"
+                                    aria-label={translate("Línea y tipo de material")}
                                   >
-                                    <option value="">Seleccionar línea</option>
+                                    <option value=""><LocalizedText text={"Seleccionar línea"} /></option>
                                     {Array.from({ length: 7 }, (_, lineIndex) => `Linea ${lineIndex + 1}`).flatMap((line) => [
-                                      <option key={`${line}-preformas`} value={`${line}::preformas`}>{line} preformas</option>,
-                                      <option key={`${line}-termo`} value={`${line}::termo`}>{line} termo</option>,
+                                      <option key={`${line}-preformas`} value={`${line}::preformas`}>{line} <LocalizedText text={"preformas"} /></option>,
+                                      <option key={`${line}-termo`} value={`${line}::termo`}>{line} <LocalizedText text={"termo"} /></option>,
                                     ])}
                                     {row.line && !row.kind && (
                                       <option value={`${row.line}::legacy`}>{row.line}</option>
@@ -3601,9 +3603,9 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                                         value={row.code}
                                         onChange={(event) => updateRejectMaterial(row.id, event.target.value)}
                                         className="w-full bg-transparent px-1 py-1 outline-none"
-                                        aria-label="Código y descripción del material"
+                                        aria-label={translate("Código y descripción del material")}
                                       >
-                                        <option value="">Seleccionar material</option>
+                                        <option value=""><LocalizedText text={"Seleccionar material"} /></option>
                                         {row.code && !REJECT_MATERIALS_BY_CODE.has(row.code) && (
                                           <option value={row.code}>{row.code} · {row.material}</option>
                                         )}
@@ -3631,9 +3633,9 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                                         onChange={(event) => updateWasteFlavor(row.id, event.target.value)}
                                         disabled={!row.line}
                                         className="w-full bg-transparent px-1 py-1 outline-none disabled:text-slate-400"
-                                        aria-label="Código"
+                                        aria-label={translate("Código")}
                                       >
-                                        <option value="">Seleccionar producto</option>
+                                        <option value=""><LocalizedText text={"Seleccionar producto"} /></option>
                                         {Object.keys(WASTE_PRODUCTS_BY_LINE[row.line] || {}).map((flavor) => (
                                           <option key={flavor} value={flavor}>{flavor}</option>
                                         ))}
@@ -3649,20 +3651,20 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                                       value={row.flavor}
                                       onChange={(event) => updateWasteFlavor(row.id, event.target.value)}
                                       className="w-full bg-transparent px-1 py-1 outline-none"
-                                      aria-label="Color de preforma"
+                                      aria-label={translate("Color de preforma")}
                                     >
-                                      <option value="">Seleccionar color</option>
-                                      <option value="transparente">Transparente</option>
-                                      {row.line !== 'Linea 5' && <option value="verde">Verde</option>}
+                                      <option value=""><LocalizedText text={"Seleccionar color"} /></option>
+                                      <option value="transparente"><LocalizedText text={"Transparente"} /></option>
+                                      {row.line !== 'Linea 5' && <option value="verde"><LocalizedText text={"Verde"} /></option>}
                                     </select>
                                     {row.line === 'Linea 7' && row.flavor === 'transparente' && (
                                       <select
                                         value={row.preformSize || ''}
                                         onChange={(event) => updateWastePreformSize(row.id, event.target.value)}
                                         className="mt-1 w-full bg-transparent px-1 py-1 outline-none"
-                                        aria-label="Tamaño de preforma"
+                                        aria-label={translate("Tamaño de preforma")}
                                       >
-                                        <option value="">Seleccionar tamaño</option>
+                                        <option value=""><LocalizedText text={"Seleccionar tamaño"} /></option>
                                         <option value="29">29</option>
                                         <option value="33">33</option>
                                         <option value="36">36</option>
@@ -3679,7 +3681,7 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                                     onChange={(event) => updateWasteDraftRow(row.id, 'code', event.target.value)}
                                     readOnly={!isWasteEditing}
                                     className="w-full bg-transparent px-1 py-1 outline-none read-only:text-slate-700"
-                                    aria-label="Código"
+                                    aria-label={translate("Código")}
                                   />
                                 )}
                               </td>
@@ -3695,7 +3697,7 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                                     onChange={(event) => updateWasteDraftRow(row.id, 'material', event.target.value)}
                                     readOnly={!isWasteEditing}
                                     className="w-full bg-transparent px-1 py-1 outline-none read-only:text-slate-700"
-                                    aria-label="Material"
+                                    aria-label={translate("Material")}
                                   />
                                 )}
                               </td>
@@ -3706,7 +3708,7 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                                   onChange={(event) => updateWasteDraftRow(row.id, 'quantity', event.target.value)}
                                   readOnly={!isWasteEditing || row.generated}
                                   className="w-full bg-transparent px-1 py-1 text-center outline-none read-only:text-slate-700"
-                                  aria-label="Cantidad"
+                                  aria-label={translate("Cantidad")}
                                 />
                               </td>
                               <td className="px-3 py-2">
@@ -3722,7 +3724,7 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                                     onChange={(event) => updateWasteDraftRow(row.id, 'unit', event.target.value)}
                                     readOnly={!isWasteEditing}
                                     className="w-full bg-transparent px-1 py-1 text-center outline-none read-only:text-slate-700"
-                                    aria-label="Unidad de medida"
+                                    aria-label={translate("Unidad de medida")}
                                   />
                                 )}
                               </td>
@@ -3734,7 +3736,7 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                                     readOnly={!isWasteEditing}
                                     rows={2}
                                     className="w-full min-w-48 resize-y bg-transparent px-1 py-1 outline-none read-only:text-slate-700"
-                                    aria-label="Observaciones"
+                                    aria-label={translate("Observaciones")}
                                   />
                                 </td>
                               )}
@@ -3746,7 +3748,7 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                                       onClick={() => removeWasteDraftRow(row.id)}
                                       className="rounded-full px-2 py-1 text-[10px] font-bold text-red-700 hover:bg-red-50"
                                     >
-                                      Eliminar
+                                      <LocalizedText text={"Eliminar"} />
                                     </button>
                                   )}
                                 </td>
@@ -3866,7 +3868,7 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                               <td className="px-3 py-2 whitespace-pre-wrap">{row.observation}</td>
                             </tr>
                           )) : (
-                            <tr><td colSpan={7} className="px-3 py-8 text-center text-slate-500">No hay registros para este mes.</td></tr>
+                            <tr><td colSpan={7} className="px-3 py-8 text-center text-slate-500"><LocalizedText text={"No hay registros para este mes."} /></td></tr>
                           )}
                         </tbody>
                       </table>
@@ -3921,7 +3923,7 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                                         setNonConformingDailyDate(new Date(year, month - 1, day));
                                       }}
                                       className="pointer-events-auto h-9 rounded-full border-slate-200 bg-white px-3 text-left text-[10px] font-bold uppercase tracking-widest"
-                                      aria-label="Fecha de productos no conformes"
+                                      aria-label={translate("Fecha de productos no conformes")}
                                     />
                                     {nonConformingSaveStatus !== 'idle' && (
                                       <span className={cn('text-[10px] font-bold', nonConformingSaveStatus === 'error' ? 'text-red-600' : 'text-slate-500')}>
@@ -3938,7 +3940,7 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                                         <div className="overflow-x-auto rounded-2xl border border-slate-200">
                                           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-3 py-3 sm:px-4">
                                             <h3 className="text-xs font-black uppercase tracking-widest text-slate-700">
-                                              Productos No Conformes - {format(nonConformingDailyDate, 'dd/MM/yyyy')}
+                                              <LocalizedText text={"Productos No Conformes -"} /> {format(nonConformingDailyDate, 'dd/MM/yyyy')}
                                             </h3>
                                             <div className="pointer-events-auto flex flex-wrap items-center gap-2">
                                               {canEnable && (
@@ -3948,7 +3950,7 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                                                   disabled={nonConformingSaveStatus === 'saving'}
                                                   className="rounded-full bg-amber-600 px-3 py-2 text-[10px] font-black uppercase tracking-widest text-white disabled:opacity-50"
                                                 >
-                                                  Habilitar
+                                                  <LocalizedText text={"Habilitar"} />
                                                 </button>
                                               )}
                                               {isNonConformingEditing ? (
@@ -3957,7 +3959,7 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                                                     type="button"
                                                     onClick={addNonConformingRow}
                                                     className="h-8 w-8 rounded-full bg-slate-100 text-lg font-bold text-slate-800"
-                                                    aria-label="Agregar fila"
+                                                    aria-label={translate("Agregar fila")}
                                                   >
                                                     +
                                                   </button>
@@ -3977,7 +3979,7 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                                                     onClick={startEditingNonConformingEntry}
                                                     className="rounded-full bg-slate-900 px-4 py-2 text-[10px] font-black uppercase tracking-widest text-white"
                                                   >
-                                                    Editar
+                                                    <LocalizedText text={"Editar"} />
                                                   </button>
                                                 )
                                               ) : (
@@ -3986,30 +3988,30 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                                                   onClick={startNonConformingEntry}
                                                   className="rounded-full bg-indigo-700 px-4 py-2 text-[10px] font-black uppercase tracking-widest text-white"
                                                 >
-                                                  Cargar
+                                                  <LocalizedText text={"Cargar"} />
                                                 </button>
                                               )}
                                             </div>
                                           </div>
                                           {nonConformingSaveStatus === 'error' && (
                                             <p role="alert" className="px-4 py-2 text-[10px] font-bold text-red-600">
-                                              No se pudieron guardar los datos. Pulsa «Listo» para reintentar.
+                                              <LocalizedText text={"No se pudieron guardar los datos. Pulsa «Listo» para reintentar."} />
                                             </p>
                                           )}
                                           {nonConformingCopyStatus === 'error' && (
                                             <p role="alert" className="px-4 py-2 text-[10px] font-bold text-red-600">
-                                              No se pudo copiar la columna; verifica los permisos del navegador.
+                                              <LocalizedText text={"No se pudo copiar la columna; verifica los permisos del navegador."} />
                                             </p>
                                           )}
                                           <table className="w-full min-w-[760px] border-collapse text-left text-xs">
                                             <thead>
                                               <tr className="bg-indigo-700 text-white">
-                                                <th className="w-32 px-3 py-3 font-black uppercase tracking-widest">Línea</th>
-                                                <th className="w-36 px-3 py-3 font-black uppercase tracking-widest">Código</th>
-                                                <th className="min-w-64 px-3 py-3 font-black uppercase tracking-widest">Descripción del artículo</th>
-                                                <th className="w-48 px-3 py-3 font-black uppercase tracking-widest">No conformidad</th>
-                                                <th className="w-36 px-3 py-3 text-center font-black uppercase tracking-widest">Cantidad</th>
-                                                {isNonConformingEditing && <th className="w-24 px-3 py-3 font-black uppercase tracking-widest">Acciones</th>}
+                                                <th className="w-32 px-3 py-3 font-black uppercase tracking-widest"><LocalizedText text={"Línea"} /></th>
+                                                <th className="w-36 px-3 py-3 font-black uppercase tracking-widest"><LocalizedText text={"Código"} /></th>
+                                                <th className="min-w-64 px-3 py-3 font-black uppercase tracking-widest"><LocalizedText text={"Descripción del artículo"} /></th>
+                                                <th className="w-48 px-3 py-3 font-black uppercase tracking-widest"><LocalizedText text={"No conformidad"} /></th>
+                                                <th className="w-36 px-3 py-3 text-center font-black uppercase tracking-widest"><LocalizedText text={"Cantidad"} /></th>
+                                                {isNonConformingEditing && <th className="w-24 px-3 py-3 font-black uppercase tracking-widest"><LocalizedText text={"Acciones"} /></th>}
                                               </tr>
                                             </thead>
                                             <tbody>
@@ -4021,9 +4023,9 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                                                         value={row.line}
                                                         onChange={(event) => updateNonConformingLine(row.id, event.target.value)}
                                                         className="w-full bg-transparent px-1 py-1 outline-none"
-                                                        aria-label="Línea"
+                                                        aria-label={translate("Línea")}
                                                       >
-                                                        <option value="">Seleccionar línea</option>
+                                                        <option value=""><LocalizedText text={"Seleccionar línea"} /></option>
                                                         {Array.from({ length: 7 }, (_, lineIndex) => `Linea ${lineIndex + 1}`).map((line) => (
                                                           <option key={line} value={line}>{line}</option>
                                                         ))}
@@ -4038,9 +4040,9 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                                                           onChange={(event) => updateNonConformingFlavor(row.id, event.target.value)}
                                                           disabled={!row.line}
                                                           className="w-full bg-transparent px-1 py-1 outline-none disabled:text-slate-400"
-                                                          aria-label="Código y producto"
+                                                          aria-label={translate("Código y producto")}
                                                         >
-                                                          <option value="">Seleccionar producto</option>
+                                                          <option value=""><LocalizedText text={"Seleccionar producto"} /></option>
                                                           {Object.keys(NON_CONFORMING_PRODUCTS[row.line] || {}).map((flavor) => (
                                                             <option key={flavor} value={flavor}>{flavor}</option>
                                                           ))}
@@ -4056,9 +4058,9 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                                                         value={row.nonConformity}
                                                         onChange={(event) => updateNonConformingRow(row.id, 'nonConformity', event.target.value)}
                                                         className="w-full bg-transparent px-1 py-1 outline-none"
-                                                        aria-label="No conformidad"
+                                                        aria-label={translate("No conformidad")}
                                                       >
-                                                        <option value="">Seleccionar no conformidad</option>
+                                                        <option value=""><LocalizedText text={"Seleccionar no conformidad"} /></option>
                                                         {NON_CONFORMITIES.map((value) => <option key={value} value={value}>{value}</option>)}
                                                       </select>
                                                     ) : <span className="block px-1 py-1">{row.nonConformity}</span>}
@@ -4072,7 +4074,7 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                                                       onChange={(event) => updateNonConformingRow(row.id, 'quantity', event.target.value)}
                                                       readOnly={!isNonConformingEditing}
                                                       className="w-full bg-transparent px-1 py-1 text-center outline-none read-only:text-slate-700"
-                                                      aria-label="Cantidad"
+                                                      aria-label={translate("Cantidad")}
                                                     />
                                                   </td>
                                                   {isNonConformingEditing && (
@@ -4082,7 +4084,7 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                                                         onClick={() => removeNonConformingRow(row.id)}
                                                         className="rounded-full px-2 py-1 text-[10px] font-bold text-red-700 hover:bg-red-50"
                                                       >
-                                                        Eliminar
+                                                        <LocalizedText text={"Eliminar"} />
                                                       </button>
                                                     </td>
                                                   )}
@@ -4137,7 +4139,7 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                                             setNonConformingWeeklyMonthDate(new Date(year, month - 1, 1));
                                           }}
                                           className="pointer-events-auto h-9 rounded-full border-slate-200 bg-white px-3 text-[10px] font-bold uppercase tracking-widest"
-                                          aria-label="Filtrar resumen semanal por mes"
+                                          aria-label={translate("Filtrar resumen semanal por mes")}
                                         />
                                         <input
                                           type="week"
@@ -4148,10 +4150,10 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                                             setNonConformingWeeklyDate(startOfISOWeek(setISOWeek(new Date(year, 0, 4), week)));
                                           }}
                                           className="pointer-events-auto h-9 rounded-full border-slate-200 bg-white px-3 text-[10px] font-bold uppercase tracking-widest"
-                                          aria-label="Semana del resumen"
+                                          aria-label={translate("Semana del resumen")}
                                         />
                                         <span className="text-[10px] font-black uppercase tracking-widest text-slate-600">
-                                          Semana {getISOWeek(nonConformingWeeklyDate)}
+                                          <LocalizedText text={"Semana"} /> {getISOWeek(nonConformingWeeklyDate)}
                                         </span>
                                       </>
                                     ) : (
@@ -4164,7 +4166,7 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                                           setNonConformingMonthlyDate(new Date(year, month - 1, 1));
                                         }}
                                         className="pointer-events-auto h-9 rounded-full border-slate-200 bg-white px-3 text-[10px] font-bold uppercase tracking-widest"
-                                        aria-label="Mes del resumen"
+                                        aria-label={translate("Mes del resumen")}
                                       />
                                     )}
                                   </div>
@@ -4189,25 +4191,25 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                                   <div className="min-h-0 flex-1 overflow-auto rounded-[2rem] bg-white p-3 sm:p-5">
                                     <div className="mb-4">
                                       <h3 className="text-sm font-black uppercase tracking-widest text-slate-800">
-                                        Resumen {activeNonConformingSummary === 'por-lineas' ? 'por líneas' : 'por no conformidad'}
+                                        <LocalizedText text={"Resumen"} /> {activeNonConformingSummary === 'por-lineas' ? 'por líneas' : 'por no conformidad'}
                                       </h3>
                                       <p className="mt-1 text-xs text-slate-500">
                                         {activeNonConformingPeriod === 'semanal'
-                                          ? `Semana ${getISOWeek(nonConformingWeeklyDate)} · ${format(nonConformingWeekStart, 'dd/MM/yyyy')} al ${format(nonConformingWeekEnd, 'dd/MM/yyyy')} · Mes: ${format(nonConformingWeeklyMonthDate, 'MMMM yyyy', { locale: es })}`
-                                          : format(nonConformingMonthStart, 'MMMM yyyy', { locale: es })}
+                                          ? `Semana ${getISOWeek(nonConformingWeeklyDate)} · ${format(nonConformingWeekStart, 'dd/MM/yyyy')} al ${format(nonConformingWeekEnd, 'dd/MM/yyyy')} · Mes: ${format(nonConformingWeeklyMonthDate, 'MMMM yyyy', { locale: dateLocale })}`
+                                          : format(nonConformingMonthStart, 'MMMM yyyy', { locale: dateLocale })}
                                       </p>
                                     </div>
                                     <div className="flex flex-col gap-5">
-                                      <section aria-label="Tabla resumen" className="overflow-x-auto rounded-2xl border border-slate-200">
+                                      <section aria-label={translate("Tabla resumen")} className="overflow-x-auto rounded-2xl border border-slate-200">
                                         <table className="w-full border-collapse text-left text-xs">
                                           <thead>
                                             <tr className="bg-indigo-700 text-white">
                                               <th className="px-3 py-3 font-black uppercase tracking-widest">
                                                 {activeNonConformingSummary === 'por-lineas' ? 'Línea' : 'No conformidad'}
                                               </th>
-                                              <th className="px-3 py-3 text-right font-black uppercase tracking-widest">Registros</th>
-                                              <th className="px-3 py-3 text-right font-black uppercase tracking-widest">Cantidad</th>
-                                              <th className="px-3 py-3 text-right font-black uppercase tracking-widest">% del total</th>
+                                              <th className="px-3 py-3 text-right font-black uppercase tracking-widest"><LocalizedText text={"Registros"} /></th>
+                                              <th className="px-3 py-3 text-right font-black uppercase tracking-widest"><LocalizedText text={"Cantidad"} /></th>
+                                              <th className="px-3 py-3 text-right font-black uppercase tracking-widest"><LocalizedText text={"% del total"} /></th>
                                             </tr>
                                           </thead>
                                           <tbody>
@@ -4221,7 +4223,7 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                                             )) : (
                                               <tr>
                                                 <td colSpan={4} className="px-3 py-8 text-center text-slate-500">
-                                                  No hay cantidades registradas para este periodo.
+                                                  <LocalizedText text={"No hay cantidades registradas para este periodo."} />
                                                 </td>
                                               </tr>
                                             )}
@@ -4229,7 +4231,7 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                                           {nonConformingSummaryRows.length > 0 && (
                                             <tfoot>
                                               <tr className="border-t-2 border-indigo-200 bg-indigo-50 font-black text-indigo-950">
-                                                <td className="px-3 py-3">Totales</td>
+                                                <td className="px-3 py-3"><LocalizedText text={"Totales"} /></td>
                                                 <td className="px-3 py-3 text-right">
                                                   {nonConformingSummaryRows.reduce((total, row) => total + row.records, 0).toLocaleString('es-VE')}
                                                 </td>
@@ -4244,9 +4246,9 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                                           )}
                                         </table>
                                       </section>
-                                      <section aria-label="Gráfica de barras Pareto">
+                                      <section aria-label={translate("Gráfica de barras Pareto")}>
                                         <h4 className="mb-2 text-xs font-black uppercase tracking-widest text-slate-700">
-                                          Gráfica de barras Pareto
+                                          <LocalizedText text={"Gráfica de barras Pareto"} />
                                         </h4>
                                         {nonConformingSummaryRows.some((row) => row.quantity > 0) ? (
                                           <div className="h-[28rem] min-w-0 rounded-2xl border border-slate-100 p-3">
@@ -4254,11 +4256,11 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                                           </div>
                                         ) : nonConformingSummaryRows.length ? (
                                           <div className="flex h-64 items-center justify-center rounded-2xl border border-dashed border-amber-200 bg-amber-50 px-6 text-center text-sm text-amber-800">
-                                            Hay {nonConformingSummaryRows.reduce((total, row) => total + row.records, 0).toLocaleString('es-VE')} registro(s), pero ninguno tiene una cantidad mayor que cero. Completa la cantidad en Diarios para generar el Pareto por cantidad.
+                                            <LocalizedText text={"Hay"} /> {nonConformingSummaryRows.reduce((total, row) => total + row.records, 0).toLocaleString('es-VE')} <LocalizedText text={"registro(s), pero ninguno tiene una cantidad mayor que cero. Completa la cantidad en Diarios para generar el Pareto por cantidad."} />
                                           </div>
                                         ) : (
                                           <div className="flex h-64 items-center justify-center rounded-2xl border border-dashed border-slate-200 text-sm text-slate-500">
-                                            Sin datos para graficar en este periodo.
+                                            <LocalizedText text={"Sin datos para graficar en este periodo."} />
                                           </div>
                                         )}
                                       </section>
@@ -4271,7 +4273,7 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                             <section className="flex min-h-0 flex-1 flex-col gap-4 overflow-auto rounded-[2.5rem] bg-white p-4 sm:p-6">
                               <header className="flex flex-wrap items-center justify-between gap-3">
                                 <div>
-                                  <h2 className="text-lg font-black uppercase tracking-wide text-slate-900">Consumo comparativo de materiales</h2>
+                                  <h2 className="text-lg font-black uppercase tracking-wide text-slate-900"><LocalizedText text={"Consumo comparativo de materiales"} /></h2>
                                   <p className="mt-1 text-xs text-slate-500">
                                     {consumoMaterialesPeriod === 'mensual'
                                       ? 'Total del mes y desglose semanal · Recepciones sumadas por fecha · Los cortes usan inventarios semanales y mensuales'
@@ -4297,7 +4299,7 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                                     ))}
                                   </div>
                                   <label className="flex items-center gap-2 text-xs font-bold text-slate-600">
-                                    Mes
+                                    <LocalizedText text={"Mes"} />
                                     <input
                                       type="month"
                                       value={format(consumoMaterialesMonthDate, 'yyyy-MM')}
@@ -4314,7 +4316,7 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                                   </label>
                                   {consumoMaterialesPeriod === 'semanal' && (
                                     <label className="flex items-center gap-2 text-xs font-bold text-slate-600">
-                                      Semana
+                                      <LocalizedText text={"Semana"} />
                                       <select
                                         value={consumoMaterialesWeekKey}
                                         onChange={(event) => {
@@ -4325,7 +4327,7 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                                       >
                                         {consumoMaterialesWeekOptions.map((weekStart) => (
                                           <option key={format(weekStart, 'yyyy-MM-dd')} value={format(weekStart, 'yyyy-MM-dd')}>
-                                            Semana {getISOWeek(weekStart)} · {format(weekStart, 'dd/MM')}–{format(addDays(weekStart, 6), 'dd/MM')}
+                                            <LocalizedText text={"Semana"} /> {getISOWeek(weekStart)} · {format(weekStart, 'dd/MM')}–{format(addDays(weekStart, 6), 'dd/MM')}
                                           </option>
                                         ))}
                                       </select>
@@ -4335,16 +4337,16 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                               </header>
                               <p className="text-xs font-semibold text-slate-500">
                                 {consumoMaterialesPeriod === 'mensual'
-                                  ? `${format(consumoMaterialesMonthStart, 'MMMM yyyy', { locale: es })} · inventario final tomado como apertura de ${format(new Date(consumoMaterialesMonthStart.getFullYear(), consumoMaterialesMonthStart.getMonth() + 1, 1), 'MMMM yyyy', { locale: es })}`
+                                  ? `${format(consumoMaterialesMonthStart, 'MMMM yyyy', { locale: dateLocale })} · inventario final tomado como apertura de ${format(new Date(consumoMaterialesMonthStart.getFullYear(), consumoMaterialesMonthStart.getMonth() + 1, 1), 'MMMM yyyy', { locale: dateLocale })}`
                                   : `Semana ${getISOWeek(consumoMaterialesWeekStart)} · ${format(consumoMaterialesWeekStart, 'dd/MM/yyyy')} al ${format(addDays(consumoMaterialesWeekStart, 6), 'dd/MM/yyyy')} · las recepciones se asignan por día`}
                               </p>
                               {consumoMaterialesLoadStatus === 'loading' ? (
                                 <div role="status" className="rounded-2xl border border-slate-200 bg-slate-50 p-6 text-center text-sm text-slate-500">
-                                  Cargando inventarios y recepciones del periodo…
+                                  <LocalizedText text={"Cargando inventarios y recepciones del periodo…"} />
                                 </div>
                               ) : consumoMaterialesLoadStatus === 'error' ? (
                                 <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center text-sm font-semibold text-red-700">
-                                  No se pudieron cargar los datos comparativos. Cambia el mes o vuelve a intentarlo.
+                                  <LocalizedText text={"No se pudieron cargar los datos comparativos. Cambia el mes o vuelve a intentarlo."} />
                                 </div>
                               ) : (
                                 <div className="grid gap-4 xl:grid-cols-2">
@@ -4396,13 +4398,13 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                                           <table className="w-full min-w-[760px] border-collapse text-left text-xs">
                                             <thead>
                                               <tr className="bg-slate-50 text-slate-600">
-                                                <th className="px-3 py-3 font-black uppercase tracking-wide">Código</th>
-                                                <th className="px-3 py-3 font-black uppercase tracking-wide">Descripción</th>
-                                                <th className="px-3 py-3 font-black uppercase tracking-wide">Periodo</th>
-                                                <th className="px-3 py-3 text-right font-black uppercase tracking-wide">Inicial</th>
-                                                <th className="px-3 py-3 text-right font-black uppercase tracking-wide">Recepción</th>
-                                                <th className="px-3 py-3 text-right font-black uppercase tracking-wide">Final</th>
-                                                <th className="px-3 py-3 text-right font-black uppercase tracking-wide">Consumo</th>
+                                                <th className="px-3 py-3 font-black uppercase tracking-wide"><LocalizedText text={"Código"} /></th>
+                                                <th className="px-3 py-3 font-black uppercase tracking-wide"><LocalizedText text={"Descripción"} /></th>
+                                                <th className="px-3 py-3 font-black uppercase tracking-wide"><LocalizedText text={"Periodo"} /></th>
+                                                <th className="px-3 py-3 text-right font-black uppercase tracking-wide"><LocalizedText text={"Inicial"} /></th>
+                                                <th className="px-3 py-3 text-right font-black uppercase tracking-wide"><LocalizedText text={"Recepción"} /></th>
+                                                <th className="px-3 py-3 text-right font-black uppercase tracking-wide"><LocalizedText text={"Final"} /></th>
+                                                <th className="px-3 py-3 text-right font-black uppercase tracking-wide"><LocalizedText text={"Consumo"} /></th>
                                               </tr>
                                             </thead>
                                             <tbody>
@@ -4439,7 +4441,7 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                                               })}
                                               {keys.length === 0 && (
                                                 <tr>
-                                                  <td colSpan={7} className="px-3 py-6 text-center text-slate-400">Sin materiales registrados para este periodo.</td>
+                                                  <td colSpan={7} className="px-3 py-6 text-center text-slate-400"><LocalizedText text={"Sin materiales registrados para este periodo."} /></td>
                                                 </tr>
                                               )}
                                             </tbody>

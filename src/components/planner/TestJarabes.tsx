@@ -1,3 +1,4 @@
+import { LocalizedText } from '@/components/LanguageProvider';
 import React from 'react';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
 
@@ -7,7 +8,7 @@ export default function TestComponent() {
       <TabsContent value="promedio">
         <div className="bg-white">
           <div className="flex justify-end no-print">
-            <button>Export</button>
+            <button><LocalizedText text={"Export"} /></button>
           </div>
           <div className="bg-white">
             <div>
@@ -18,7 +19,7 @@ export default function TestComponent() {
                       <table className="min-w-[600px]">
                         <thead>
                           <tr className="bg-[#4f81bd] hover:bg-[#4f81bd] text-white border-none h-12">
-                            <th className="text-white font-black text-[11px] uppercase pl-6 text-right w-1/4">Estándar</th>
+                            <th className="text-white font-black text-[11px] uppercase pl-6 text-right w-1/4"><LocalizedText text={"Estándar"} /></th>
                           </tr>
                         </thead>
                         <tbody>

@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect, useMemo, memo, useState } from 'react';
+
+import { LocalizedText , useLanguage } from '@/components/LanguageProvider';import React, { useEffect, useMemo, memo, useState } from 'react';
 import { format } from 'date-fns';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
@@ -237,6 +238,7 @@ const sumProductionValues = (values: Record<string, unknown> | undefined, code: 
     .reduce((sum, [, value]) => sum + parseProductionNumber(value), 0);
 
 export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, onPrintInventory, onPrintResumen }: PurchasingModuleProps) {
+  const { translate } = useLanguage();
   const [productionInventory, setProductionInventory] = useState<MonthlyProductionInventory>({});
   const [productionInventoryError, setProductionInventoryError] = useState<string | null>(null);
   const logisticsInventoryStore = useRemoteCollection<LogisticsMonthlyData>(
@@ -513,14 +515,14 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
             </div>
             <h3 className="font-black uppercase text-[11px] tracking-widest">{title}</h3>
           </div>
-          <Badge className="bg-white/20 text-white border-none text-[9px] font-black uppercase px-3 py-1">Requerimiento Neto</Badge>
+          <Badge className="bg-white/20 text-white border-none text-[9px] font-black uppercase px-3 py-1"><LocalizedText text={"Requerimiento Neto"} /></Badge>
         </div>
         <div className="p-0">
           <Table>
             <TableHeader>
               <TableRow className="bg-slate-50 hover:bg-slate-50 border-b border-slate-200 h-10">
-                <TableHead className="pl-6 text-[9px] font-black text-slate-400 uppercase">Material</TableHead>
-                <TableHead className="text-right pr-6 text-[9px] font-black text-slate-900 uppercase w-[150px]">Cantidad</TableHead>
+                <TableHead className="pl-6 text-[9px] font-black text-slate-400 uppercase"><LocalizedText text={"Material"} /></TableHead>
+                <TableHead className="text-right pr-6 text-[9px] font-black text-slate-900 uppercase w-[150px]"><LocalizedText text={"Cantidad"} /></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -543,7 +545,7 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
               {tableItems.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={2} className="h-24 text-center">
-                    <p className="text-[10px] font-black text-slate-300 uppercase tracking-widest">Sin requerimientos para esta categoría</p>
+                    <p className="text-[10px] font-black text-slate-300 uppercase tracking-widest"><LocalizedText text={"Sin requerimientos para esta categoría"} /></p>
                   </TableCell>
                 </TableRow>
               )}
@@ -573,11 +575,11 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
         <Table>
           <TableHeader>
             <TableRow className="bg-amber-50/50 hover:bg-amber-50/50 border-b border-amber-100 h-11">
-              <TableHead className="pl-8 text-[10px] font-black text-amber-600/60 uppercase">Sabor / Producto</TableHead>
+              <TableHead className="pl-8 text-[10px] font-black text-amber-600/60 uppercase"><LocalizedText text={"Sabor / Producto"} /></TableHead>
               {PRESENTATIONS.map(pres => (
                 <TableHead key={pres} className="text-center text-[10px] font-black text-slate-900 uppercase w-[100px]">{pres}</TableHead>
               ))}
-              <TableHead className="text-right pr-8 text-[10px] font-black text-amber-600 uppercase w-[120px] bg-amber-100/30">Total Cajas</TableHead>
+              <TableHead className="text-right pr-8 text-[10px] font-black text-amber-600 uppercase w-[120px] bg-amber-100/30"><LocalizedText text={"Total Cajas"} /></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -596,7 +598,7 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                         disabled={isAutomatic}
                         title={isAutomatic ? `Sincronizado desde Logística mensual (${productionMonthKey})` : undefined}
                         className="h-8 text-center font-black text-xs border-none bg-slate-50/50 focus:bg-white rounded-lg"
-                        placeholder="0"
+                        placeholder={translate("0")}
                       />
                     </TableCell>
                   ))}
@@ -609,7 +611,7 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
           </TableBody>
           <tfoot className="bg-amber-400 text-white font-black">
             <tr className="h-11">
-              <td className="pl-8 text-[11px] uppercase">TOTALES POR FORMATO</td>
+              <td className="pl-8 text-[11px] uppercase"><LocalizedText text={"TOTALES POR FORMATO"} /></td>
               {PRESENTATIONS.map(pres => (
                 <td key={pres} className="text-center text-xs tabular-nums">
                   {products.reduce((acc, p) => acc + (finProdInv[p]?.[pres] || 0), 0).toLocaleString('es-ES')}
@@ -651,15 +653,15 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
           </div>
           <h3 className="font-black uppercase text-sm tracking-widest leading-none">{title}</h3>
         </div>
-        <Badge className="bg-amber-500 text-white border-none uppercase text-[9px] font-black px-4 py-1.5 rounded-full">STOCK REAL</Badge>
+        <Badge className="bg-amber-500 text-white border-none uppercase text-[9px] font-black px-4 py-1.5 rounded-full"><LocalizedText text={"STOCK REAL"} /></Badge>
       </div>
       <div className="overflow-x-auto">
         <Table>
           <TableHeader>
             <TableRow className="bg-slate-50 hover:bg-slate-50 border-b border-slate-200 h-11">
-              <TableHead className="pl-8 text-[10px] font-black text-slate-400 uppercase">Material / Insumo</TableHead>
-              <TableHead className="text-center text-[10px] font-black text-slate-400 uppercase w-[100px]">Unidad</TableHead>
-              <TableHead className="text-right pr-8 text-[10px] font-black text-slate-900 uppercase w-[200px]">Stock Actual</TableHead>
+              <TableHead className="pl-8 text-[10px] font-black text-slate-400 uppercase"><LocalizedText text={"Material / Insumo"} /></TableHead>
+              <TableHead className="text-center text-[10px] font-black text-slate-400 uppercase w-[100px]"><LocalizedText text={"Unidad"} /></TableHead>
+              <TableHead className="text-right pr-8 text-[10px] font-black text-slate-900 uppercase w-[200px]"><LocalizedText text={"Stock Actual"} /></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -701,7 +703,7 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                           ? `${isLogistics ? 'Sincronizado desde Logística mensual' : 'Sincronizado desde Producción mensual'} (${productionMonthKey})`
                           : undefined}
                         className="h-8 text-right font-black text-sm border-none bg-slate-50 focus:bg-white rounded-lg"
-                        placeholder="0.00"
+                        placeholder={translate("0.00")}
                       />
                     </TableCell>
                   </TableRow>
@@ -751,7 +753,7 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
             className="pointer-events-auto gap-2 font-bold text-primary border-primary/20 hover:bg-primary/5 h-10 px-4 rounded-xl text-xs active:scale-95 transition-none"
           >
             <FileDown className="h-4 w-4" />
-            Exportar Reporte {isLogistics ? 'Logística' : 'Planta'}
+            <LocalizedText text={"Exportar Reporte"} /> {isLogistics ? 'Logística' : 'Planta'}
           </Button>
         </div>
         {renderMaterialsInventoryMatrix(section,
@@ -801,27 +803,27 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                 <PackageCheck className="h-6 w-6" />
               </div>
               <div>
-                <h3 className="font-black uppercase text-sm tracking-widest leading-none">Consolidado de Producto Terminado</h3>
-                <p className="text-[10px] font-bold text-slate-100/70 uppercase tracking-widest mt-1">Total de existencias en almacenes</p>
+                <h3 className="font-black uppercase text-sm tracking-widest leading-none"><LocalizedText text={"Consolidado de Producto Terminado"} /></h3>
+                <p className="text-[10px] font-bold text-slate-100/70 uppercase tracking-widest mt-1"><LocalizedText text={"Total de existencias en almacenes"} /></p>
               </div>
             </div>
-            <Badge className="bg-amber-500 text-white border-none uppercase text-[10px] font-black px-4 py-2 rounded-full">STOCK REAL</Badge>
+            <Badge className="bg-amber-500 text-white border-none uppercase text-[10px] font-black px-4 py-2 rounded-full"><LocalizedText text={"STOCK REAL"} /></Badge>
           </div>
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow className="bg-slate-50 hover:bg-slate-50 border-b border-slate-200 h-11">
-                  <TableHead className="pl-8 text-[10px] font-black text-slate-400 uppercase">Sabor / Producto</TableHead>
+                  <TableHead className="pl-8 text-[10px] font-black text-slate-400 uppercase"><LocalizedText text={"Sabor / Producto"} /></TableHead>
                   {PRESENTATIONS.map(pres => (
                     <TableHead key={pres} className="text-right text-[10px] font-black text-slate-900 uppercase w-[120px]">{pres}</TableHead>
                   ))}
-                  <TableHead className="text-right pr-8 text-[10px] font-black text-primary uppercase w-[140px] bg-[#A67B5B]/5">Total Sabor</TableHead>
+                  <TableHead className="text-right pr-8 text-[10px] font-black text-primary uppercase w-[140px] bg-[#A67B5B]/5"><LocalizedText text={"Total Sabor"} /></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>{availableFinished}</TableBody>
               <tfoot className="bg-[#8B6E58] text-white font-black">
                 <tr className="h-11">
-                  <td className="pl-8 text-[11px] uppercase">TOTALES POR FORMATO</td>
+                  <td className="pl-8 text-[11px] uppercase"><LocalizedText text={"TOTALES POR FORMATO"} /></td>
                   {PRESENTATIONS.map(pres => (
                     <td key={pres} className="text-right text-xs tabular-nums">
                       {PRODUCT_LIST.reduce((acc, p) => acc + (finProdInv[p]?.[pres] || 0), 0).toLocaleString('es-ES')}
@@ -842,8 +844,8 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                 <Box className="h-6 w-6" />
               </div>
               <div>
-                <h3 className="font-black uppercase text-sm tracking-widest leading-none">Consolidado de Materiales e Insumos</h3>
-                <p className="text-[10px] font-bold text-slate-100/70 uppercase tracking-widest mt-1">Disponibilidad Total (Logística + Planta)</p>
+                <h3 className="font-black uppercase text-sm tracking-widest leading-none"><LocalizedText text={"Consolidado de Materiales e Insumos"} /></h3>
+                <p className="text-[10px] font-bold text-slate-100/70 uppercase tracking-widest mt-1"><LocalizedText text={"Disponibilidad Total (Logística + Planta)"} /></p>
               </div>
             </div>
           </div>
@@ -851,11 +853,11 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
             <Table>
               <TableHeader>
                 <TableRow className="bg-slate-50 hover:bg-slate-50 border-b border-slate-200 h-11">
-                  <TableHead className="pl-8 text-[10px] font-black text-slate-400 uppercase">Material / Insumo</TableHead>
-                  <TableHead className="text-[10px] font-black text-slate-400 uppercase w-[100px] text-center">Unidad</TableHead>
-                  <TableHead className="text-right text-[10px] font-black text-blue-600 uppercase w-[140px]">Stock Logística</TableHead>
-                  <TableHead className="text-right text-[10px] font-black text-amber-600 uppercase w-[140px]">Stock Planta</TableHead>
-                  <TableHead className="text-right pr-8 text-[10px] font-black text-[#5C4033] uppercase w-[160px] bg-[#A67B5B]/5">Disponibilidad Global</TableHead>
+                  <TableHead className="pl-8 text-[10px] font-black text-slate-400 uppercase"><LocalizedText text={"Material / Insumo"} /></TableHead>
+                  <TableHead className="text-[10px] font-black text-slate-400 uppercase w-[100px] text-center"><LocalizedText text={"Unidad"} /></TableHead>
+                  <TableHead className="text-right text-[10px] font-black text-blue-600 uppercase w-[140px]"><LocalizedText text={"Stock Logística"} /></TableHead>
+                  <TableHead className="text-right text-[10px] font-black text-amber-600 uppercase w-[140px]"><LocalizedText text={"Stock Planta"} /></TableHead>
+                  <TableHead className="text-right pr-8 text-[10px] font-black text-[#5C4033] uppercase w-[160px] bg-[#A67B5B]/5"><LocalizedText text={"Disponibilidad Global"} /></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>{availableRawMats}</TableBody>
@@ -896,8 +898,8 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
         <Table>
           <TableHeader>
             <TableRow className="bg-slate-50 hover:bg-slate-50 border-b border-slate-200 h-10">
-              <TableHead className="pl-6 text-[9px] font-black text-slate-400 uppercase py-2">Sabor</TableHead>
-              <TableHead className="text-center text-[9px] font-black text-slate-900 uppercase py-2 w-[120px]">Cajas</TableHead>
+              <TableHead className="pl-6 text-[9px] font-black text-slate-400 uppercase py-2"><LocalizedText text={"Sabor"} /></TableHead>
+              <TableHead className="text-center text-[9px] font-black text-slate-900 uppercase py-2 w-[120px]"><LocalizedText text={"Cajas"} /></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -917,7 +919,7 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                         disabled={isAutomatic}
                         title={isAutomatic ? `Sincronizado desde Pronóstico de Ventas (${productionMonthKey})` : undefined}
                         className="h-8 text-center font-black text-xs border-none bg-slate-50/50 focus:bg-white rounded-lg"
-                        placeholder="0"
+                        placeholder={translate("0")}
                       />
                 </TableCell>
               </TableRow>
@@ -925,7 +927,7 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
           </TableBody>
           <tfoot className={cn(footerColor, "text-white font-black border-t-2 border-white/10")}>
             <tr className="h-10">
-              <td className="pl-6 text-[10px] uppercase">Total {presentation}</td>
+              <td className="pl-6 text-[10px] uppercase"><LocalizedText text={"Total"} /> {presentation}</td>
               <td className="text-center text-xs tabular-nums">
                 {products.reduce((acc, p) => acc + (salesProj[p]?.[presentation] || 0), 0).toLocaleString('es-ES')}
               </td>
@@ -958,24 +960,24 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
           <div className="flex items-center bg-slate-100/50 p-1 rounded-full h-11 border border-slate-200 w-fit">
             <TabsList className="bg-transparent h-auto p-0">
               <TabsTrigger value="mds" className={tabsTriggerClass}>
-                MDS
+                <LocalizedText text={"MDS"} />
               </TabsTrigger>
               <TabsTrigger value="aw" className={tabsTriggerClass}>
-                AW
+                <LocalizedText text={"AW"} />
               </TabsTrigger>
               <TabsTrigger value="global" className={tabsTriggerClass}>
-                <Globe className="h-3.5 w-3.5" /> Global
+                <Globe className="h-3.5 w-3.5" /> <LocalizedText text={"Global"} />
               </TabsTrigger>
               <TabsTrigger value="semestral" className={tabsTriggerClass}>
-                <Calendar className="h-3.5 w-3.5" /> Pronóstico semestral
+                <Calendar className="h-3.5 w-3.5" /> <LocalizedText text={"Pronóstico semestral"} />
               </TabsTrigger>
             </TabsList>
           </div>
           <div className="flex items-center gap-2 rounded-full border border-slate-200 bg-white p-1 pl-3 shadow-sm">
             <Calendar className="h-3.5 w-3.5 text-slate-400" />
-            <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">Periodo</span>
+            <span className="text-[10px] font-black uppercase tracking-widest text-slate-500"><LocalizedText text={"Periodo"} /></span>
             <select
-              aria-label="Mes del módulo de compras"
+              aria-label={translate("Mes del módulo de compras")}
               value={selectedMonth}
               onChange={(event) => updateProductionMonth(Number(event.target.value), selectedYear)}
               className="h-8 rounded-full border-0 bg-slate-100 px-3 text-[10px] font-black uppercase tracking-widest text-slate-700 outline-none"
@@ -985,7 +987,7 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
               ))}
             </select>
             <select
-              aria-label="Año del módulo de compras"
+              aria-label={translate("Año del módulo de compras")}
               value={selectedYear}
               onChange={(event) => updateProductionMonth(selectedMonth, Number(event.target.value))}
               className="h-8 rounded-full border-0 bg-slate-100 px-3 text-[10px] font-black tracking-widest text-slate-700 outline-none"
@@ -998,8 +1000,8 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
         </div>
         {(saveError || productionInventoryError || logisticsInventoryStore.loadError || logisticsInventoryStore.syncError || salesForecastStore.loadError || salesForecastStore.syncError) && (
           <div role="alert" className="mb-6 space-y-1 rounded-2xl border border-amber-300 bg-amber-50 px-5 py-4 text-[11px] font-bold text-amber-900">
-            <p className="font-black uppercase tracking-wide">Atención: sincronización de datos compartidos</p>
-            {saveError && <p>No se pudieron guardar los cambios de Compras: {saveError}</p>}
+            <p className="font-black uppercase tracking-wide"><LocalizedText text={"Atención: sincronización de datos compartidos"} /></p>
+            {saveError && <p><LocalizedText text={"No se pudieron guardar los cambios de Compras:"} /> {saveError}</p>}
             {productionInventoryError && <p>{productionInventoryError}</p>}
             {logisticsInventoryStore.loadError && <p>{logisticsInventoryStore.loadError}</p>}
             {logisticsInventoryStore.syncError && <p>{logisticsInventoryStore.syncError}</p>}
@@ -1013,13 +1015,13 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
             <div className="flex items-center bg-slate-100/30 p-1 rounded-full h-11 border border-slate-200 w-fit mb-6 no-print">
               <TabsList className="bg-transparent h-auto p-0">
                 <TabsTrigger value="ventas" className={tabsTriggerClass}>
-                  <LineChart className="h-3.5 w-3.5" /> Proyección de Ventas
+                  <LineChart className="h-3.5 w-3.5" /> <LocalizedText text={"Proyección de Ventas"} />
                 </TabsTrigger>
                 <TabsTrigger value="inventario" className={tabsTriggerClass}>
-                  <Warehouse className="h-3.5 w-3.5" /> Inventario Disponible
+                  <Warehouse className="h-3.5 w-3.5" /> <LocalizedText text={"Inventario Disponible"} />
                 </TabsTrigger>
                 <TabsTrigger value="resumen" className={tabsTriggerClass}>
-                  <ClipboardList className="h-3.5 w-3.5" /> Resumen
+                  <ClipboardList className="h-3.5 w-3.5" /> <LocalizedText text={"Resumen"} />
                 </TabsTrigger>
               </TabsList>
             </div>
@@ -1030,10 +1032,10 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                   <div className="flex items-center bg-slate-100/20 p-1 rounded-full h-11 border border-slate-200 w-fit no-print">
                     <TabsList className="bg-transparent h-auto p-0">
                       <TabsTrigger value="planificacion" className={tabsTriggerClass}>
-                        <Calendar className="h-3.5 w-3.5" /> Planificación
+                        <Calendar className="h-3.5 w-3.5" /> <LocalizedText text={"Planificación"} />
                       </TabsTrigger>
                       <TabsTrigger value="requerimientos" className={tabsTriggerClass}>
-                        <FileText className="h-3.5 w-3.5" /> Requerimientos
+                        <FileText className="h-3.5 w-3.5" /> <LocalizedText text={"Requerimientos"} />
                       </TabsTrigger>
                     </TabsList>
                   </div>
@@ -1048,7 +1050,7 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                       className="pointer-events-auto gap-2 rounded-xl border-primary/20 px-5 text-xs font-bold text-primary hover:bg-primary/5"
                     >
                       <FileDown className="h-4 w-4" />
-                      Exportar Planificación
+                      <LocalizedText text={"Exportar Planificación"} />
                     </Button>
                     <Button
                       variant="outline"
@@ -1060,7 +1062,7 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                       className="pointer-events-auto gap-2 rounded-xl border-primary/20 px-5 text-xs font-bold text-primary hover:bg-primary/5"
                     >
                       <FileDown className="h-4 w-4" />
-                      Exportar Requerimientos
+                      <LocalizedText text={"Exportar Requerimientos"} />
                     </Button>
                   </div>
                 </div>
@@ -1080,7 +1082,7 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                        <div className="bg-emerald-100 p-2.5 rounded-2xl">
                          <Droplet className="h-5 w-5 text-emerald-600" />
                        </div>
-                       <h2 className="text-lg font-black text-slate-800 uppercase tracking-tight">I. Materia Prima</h2>
+                       <h2 className="text-lg font-black text-slate-800 uppercase tracking-tight"><LocalizedText text={"I. Materia Prima"} /></h2>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
                       {renderRequirementTable('mds', "Azúcar", <Wheat className="h-4 w-4" />, SUGAR_DATA, 'KG', "bg-emerald-600", 2)}
@@ -1094,7 +1096,7 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                        <div className="bg-blue-100 p-2.5 rounded-2xl">
                          <Package className="h-5 w-5 text-blue-600" />
                        </div>
-                       <h2 className="text-lg font-black text-slate-800 uppercase tracking-tight">II. Material de Empaque</h2>
+                       <h2 className="text-lg font-black text-slate-800 uppercase tracking-tight"><LocalizedText text={"II. Material de Empaque"} /></h2>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
                       {renderRequirementTable('mds', "Preformas", <Target className="h-4 w-4" />, PREFORMS_DATA, 'UND', "bg-blue-600", 2)}
@@ -1118,16 +1120,16 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                 <div className="flex items-center bg-slate-100/20 p-1 rounded-full h-11 border border-slate-200 w-fit mb-6 no-print">
                   <TabsList className="bg-transparent h-auto p-0">
                     <TabsTrigger value="producto-terminado" className={tabsTriggerClass}>
-                      <PackageCheck className="h-3.5 w-3.5" /> Producto terminado
+                      <PackageCheck className="h-3.5 w-3.5" /> <LocalizedText text={"Producto terminado"} />
                     </TabsTrigger>
                     <TabsTrigger value="mat-logistica" className={tabsTriggerClass}>
-                      <Truck className="h-3.5 w-3.5" /> Mat Logística
+                      <Truck className="h-3.5 w-3.5" /> <LocalizedText text={"Mat Logística"} />
                     </TabsTrigger>
                     <TabsTrigger value="mat-planta" className={tabsTriggerClass}>
-                      <Factory className="h-3.5 w-3.5" /> Mat Planta
+                      <Factory className="h-3.5 w-3.5" /> <LocalizedText text={"Mat Planta"} />
                     </TabsTrigger>
                     <TabsTrigger value="disponible" className={tabsTriggerClass}>
-                      <LayoutDashboard className="h-3.5 w-3.5" /> Disponible
+                      <LayoutDashboard className="h-3.5 w-3.5" /> <LocalizedText text={"Disponible"} />
                     </TabsTrigger>
                   </TabsList>
                 </div>
@@ -1146,7 +1148,7 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                         className="pointer-events-auto gap-2 font-bold text-primary border-primary/20 hover:bg-primary/5 h-10 px-4 rounded-xl text-xs active:scale-95 transition-none"
                       >
                         <FileDown className="h-4 w-4" />
-                        Exportar Reporte Producto Terminado
+                        <LocalizedText text={"Exportar Reporte Producto Terminado"} />
                       </Button>
                    </div>
                    <div className="space-y-12">
@@ -1177,7 +1179,7 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                       className="pointer-events-auto gap-2 font-bold text-primary border-primary/20 hover:bg-primary/5 h-10 px-4 rounded-xl text-xs active:scale-95 transition-none"
                     >
                       <FileDown className="h-4 w-4" />
-                      Exportar Reporte Disponible
+                      <LocalizedText text={"Exportar Reporte Disponible"} />
                     </Button>
                   </div>
                   <div className="grid grid-cols-1 gap-12">
@@ -1188,21 +1190,21 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                             <PackageCheck className="h-6 w-6" />
                           </div>
                           <div>
-                            <h3 className="font-black uppercase text-sm tracking-widest leading-none">Consolidado de Producto Terminado</h3>
-                            <p className="text-[10px] font-bold text-slate-100/70 uppercase tracking-widest mt-1">Total de existencias en almacenes</p>
+                            <h3 className="font-black uppercase text-sm tracking-widest leading-none"><LocalizedText text={"Consolidado de Producto Terminado"} /></h3>
+                            <p className="text-[10px] font-bold text-slate-100/70 uppercase tracking-widest mt-1"><LocalizedText text={"Total de existencias en almacenes"} /></p>
                           </div>
                         </div>
-                        <Badge className="bg-amber-500 text-white border-none uppercase text-[10px] font-black px-4 py-2 rounded-full">STOCK REAL</Badge>
+                        <Badge className="bg-amber-500 text-white border-none uppercase text-[10px] font-black px-4 py-2 rounded-full"><LocalizedText text={"STOCK REAL"} /></Badge>
                       </div>
                       <div className="overflow-x-auto">
                         <Table>
                           <TableHeader>
                             <TableRow className="bg-slate-50 hover:bg-slate-50 border-b border-slate-200 h-11">
-                              <TableHead className="pl-8 text-[10px] font-black text-slate-400 uppercase">Sabor / Producto</TableHead>
+                              <TableHead className="pl-8 text-[10px] font-black text-slate-400 uppercase"><LocalizedText text={"Sabor / Producto"} /></TableHead>
                               {PRESENTATIONS.map(pres => (
                                 <TableHead key={pres} className="text-right text-[10px] font-black text-slate-900 uppercase w-[120px]">{pres}</TableHead>
                               ))}
-                              <TableHead className="text-right pr-8 text-[10px] font-black text-primary uppercase w-[140px] bg-[#A67B5B]/5">Total Sabor</TableHead>
+                              <TableHead className="text-right pr-8 text-[10px] font-black text-primary uppercase w-[140px] bg-[#A67B5B]/5"><LocalizedText text={"Total Sabor"} /></TableHead>
                             </TableRow>
                           </TableHeader>
                            <TableBody>
@@ -1216,7 +1218,7 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                            </TableBody>
                           <tfoot className="bg-[#8B6E58] text-white font-black">
                             <tr className="h-11">
-                              <td className="pl-8 text-[11px] uppercase">TOTALES POR FORMATO</td>
+                              <td className="pl-8 text-[11px] uppercase"><LocalizedText text={"TOTALES POR FORMATO"} /></td>
                               {PRESENTATIONS.map(pres => (
                                 <td key={pres} className="text-right text-xs tabular-nums">
                                   {PRODUCT_LIST.reduce((acc, p) => acc + (monthlyFinishedProductInventory[p]?.[pres] || 0), 0).toLocaleString('es-ES')}
@@ -1237,8 +1239,8 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                             <Box className="h-6 w-6" />
                           </div>
                           <div>
-                            <h3 className="font-black uppercase text-sm tracking-widest leading-none">Consolidado de Materiales e Insumos</h3>
-                            <p className="text-[10px] font-bold text-slate-100/70 uppercase tracking-widest mt-1">Disponibilidad Total (Logística + Planta)</p>
+                            <h3 className="font-black uppercase text-sm tracking-widest leading-none"><LocalizedText text={"Consolidado de Materiales e Insumos"} /></h3>
+                            <p className="text-[10px] font-bold text-slate-100/70 uppercase tracking-widest mt-1"><LocalizedText text={"Disponibilidad Total (Logística + Planta)"} /></p>
                           </div>
                         </div>
                       </div>
@@ -1246,11 +1248,11 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                         <Table>
                           <TableHeader>
                             <TableRow className="bg-slate-50 hover:bg-slate-50 border-b border-slate-200 h-11">
-                              <TableHead className="pl-8 text-[10px] font-black text-slate-400 uppercase">Material / Insumo</TableHead>
-                              <TableHead className="text-[10px] font-black text-slate-400 uppercase w-[100px] text-center">Unidad</TableHead>
-                              <TableHead className="text-right text-[10px] font-black text-blue-600 uppercase w-[140px]">Stock Logística</TableHead>
-                              <TableHead className="text-right text-[10px] font-black text-amber-600 uppercase w-[140px]">Stock Planta</TableHead>
-                              <TableHead className="text-right pr-8 text-[10px] font-black text-[#5C4033] uppercase w-[160px] bg-[#A67B5B]/5">Disponibilidad Global</TableHead>
+                              <TableHead className="pl-8 text-[10px] font-black text-slate-400 uppercase"><LocalizedText text={"Material / Insumo"} /></TableHead>
+                              <TableHead className="text-[10px] font-black text-slate-400 uppercase w-[100px] text-center"><LocalizedText text={"Unidad"} /></TableHead>
+                              <TableHead className="text-right text-[10px] font-black text-blue-600 uppercase w-[140px]"><LocalizedText text={"Stock Logística"} /></TableHead>
+                              <TableHead className="text-right text-[10px] font-black text-amber-600 uppercase w-[140px]"><LocalizedText text={"Stock Planta"} /></TableHead>
+                              <TableHead className="text-right pr-8 text-[10px] font-black text-[#5C4033] uppercase w-[160px] bg-[#A67B5B]/5"><LocalizedText text={"Disponibilidad Global"} /></TableHead>
                             </TableRow>
                           </TableHeader>
                            <TableBody>
@@ -1273,10 +1275,10 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                 <div className="flex items-center bg-slate-100/20 p-1 rounded-full h-11 border border-slate-200 w-fit mb-6 no-print">
                   <TabsList className="bg-transparent h-auto p-0">
                     <TabsTrigger value="plan-produccion" className={tabsTriggerClass}>
-                      <TrendingUp className="h-3.5 w-3.5" /> Planificación de Producción
+                      <TrendingUp className="h-3.5 w-3.5" /> <LocalizedText text={"Planificación de Producción"} />
                     </TabsTrigger>
                     <TabsTrigger value="requisicion" className={tabsTriggerClass}>
-                      <ClipboardCheck className="h-3.5 w-3.5" /> Requisición de Materiales
+                      <ClipboardCheck className="h-3.5 w-3.5" /> <LocalizedText text={"Requisición de Materiales"} />
                     </TabsTrigger>
                   </TabsList>
                 </div>
@@ -1289,8 +1291,8 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                           <ClipboardList className="h-6 w-6" />
                         </div>
                         <div>
-                          <h3 className="font-black uppercase text-sm tracking-widest leading-none">Resumen Consolidado de Necesidades (MDS)</h3>
-                          <p className="text-[10px] font-bold text-slate-100/70 uppercase tracking-widest mt-1">Balance de Ventas vs Inventario vs Plan de Producción</p>
+                          <h3 className="font-black uppercase text-sm tracking-widest leading-none"><LocalizedText text={"Resumen Consolidado de Necesidades (MDS)"} /></h3>
+                          <p className="text-[10px] font-bold text-slate-100/70 uppercase tracking-widest mt-1"><LocalizedText text={"Balance de Ventas vs Inventario vs Plan de Producción"} /></p>
                         </div>
                       </div>
                       <Button 
@@ -1300,7 +1302,7 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                         className="pointer-events-auto gap-2 font-bold text-white hover:bg-white/10 h-10 px-4 rounded-xl text-xs active:scale-95 transition-none"
                       >
                         <FileDown className="h-4 w-4" />
-                        PDF
+                        <LocalizedText text={"PDF"} />
                       </Button>
                     </div>
                     
@@ -1309,12 +1311,12 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                         <Table>
                           <TableHeader className="sticky top-0 z-10 bg-white">
                             <TableRow className="bg-slate-50 hover:bg-slate-50 border-b border-slate-200 h-12">
-                              <TableHead className="pl-8 text-[10px] font-black text-slate-400 uppercase min-w-[250px]">Sabor / SKU</TableHead>
-                              <TableHead className="text-center text-[10px] font-black text-slate-400 uppercase w-[100px]">Formato</TableHead>
-                              <TableHead className="text-right text-[10px] font-black text-primary uppercase w-[120px]">Proy. Ventas</TableHead>
-                              <TableHead className="text-right text-[10px] font-black text-amber-600 uppercase w-[120px]">Inv. PT</TableHead>
-                              <TableHead className="text-right text-[10px] font-black text-sky-600 uppercase w-[150px] bg-sky-50/30">Plan Producción</TableHead>
-                              <TableHead className="text-right pr-8 text-[10px] font-black text-[#5C4033] uppercase w-[120px]">Saldo Final</TableHead>
+                              <TableHead className="pl-8 text-[10px] font-black text-slate-400 uppercase min-w-[250px]"><LocalizedText text={"Sabor / SKU"} /></TableHead>
+                              <TableHead className="text-center text-[10px] font-black text-slate-400 uppercase w-[100px]"><LocalizedText text={"Formato"} /></TableHead>
+                              <TableHead className="text-right text-[10px] font-black text-primary uppercase w-[120px]"><LocalizedText text={"Proy. Ventas"} /></TableHead>
+                              <TableHead className="text-right text-[10px] font-black text-amber-600 uppercase w-[120px]"><LocalizedText text={"Inv. PT"} /></TableHead>
+                              <TableHead className="text-right text-[10px] font-black text-sky-600 uppercase w-[150px] bg-sky-50/30"><LocalizedText text={"Plan Producción"} /></TableHead>
+                              <TableHead className="text-right pr-8 text-[10px] font-black text-[#5C4033] uppercase w-[120px]"><LocalizedText text={"Saldo Final"} /></TableHead>
                             </TableRow>
                           </TableHeader>
                            <TableBody>
@@ -1359,8 +1361,8 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                           <ShoppingCart className="h-6 w-6" />
                         </div>
                         <div>
-                          <h3 className="font-black uppercase text-sm tracking-widest leading-none">Explosión de Materiales y Necesidad de Compra</h3>
-                          <p className="text-[10px] font-bold text-slate-100/70 uppercase tracking-widest mt-1">Cálculo de suministros basado en Plan de Producción (Margen +10%)</p>
+                          <h3 className="font-black uppercase text-sm tracking-widest leading-none"><LocalizedText text={"Explosión de Materiales y Necesidad de Compra"} /></h3>
+                          <p className="text-[10px] font-bold text-slate-100/70 uppercase tracking-widest mt-1"><LocalizedText text={"Cálculo de suministros basado en Plan de Producción (Margen +10%)"} /></p>
                         </div>
                       </div>
                       <Button 
@@ -1370,7 +1372,7 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                         className="pointer-events-auto gap-2 font-bold text-white hover:bg-white/10 h-10 px-4 rounded-xl text-xs active:scale-95 transition-none"
                       >
                         <FileDown className="h-4 w-4" />
-                        PDF
+                        <LocalizedText text={"PDF"} />
                       </Button>
                     </div>
                     
@@ -1378,11 +1380,11 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                       <Table>
                         <TableHeader>
                           <TableRow className="bg-slate-50 hover:bg-slate-50 border-b border-slate-200 h-12">
-                            <TableHead className="pl-8 text-[10px] font-black text-slate-400 uppercase min-w-[200px]">Material / Insumo</TableHead>
-                            <TableHead className="text-right text-[10px] font-black text-slate-500 uppercase w-[120px]">Req. Ventas</TableHead>
-                            <TableHead className="text-right text-[10px] font-black text-amber-600 uppercase w-[120px]">Stock Disponible</TableHead>
-                            <TableHead className="text-right text-[10px] font-black text-sky-600 uppercase w-[140px] bg-sky-50/20">Req. s/ Plan</TableHead>
-                            <TableHead className="text-right pr-8 text-[10px] font-black text-[#5C4033] uppercase w-[160px] bg-[#A67B5B]/5">Necesidad Compra</TableHead>
+                            <TableHead className="pl-8 text-[10px] font-black text-slate-400 uppercase min-w-[200px]"><LocalizedText text={"Material / Insumo"} /></TableHead>
+                            <TableHead className="text-right text-[10px] font-black text-slate-500 uppercase w-[120px]"><LocalizedText text={"Req. Ventas"} /></TableHead>
+                            <TableHead className="text-right text-[10px] font-black text-amber-600 uppercase w-[120px]"><LocalizedText text={"Stock Disponible"} /></TableHead>
+                            <TableHead className="text-right text-[10px] font-black text-sky-600 uppercase w-[140px] bg-sky-50/20"><LocalizedText text={"Req. s/ Plan"} /></TableHead>
+                            <TableHead className="text-right pr-8 text-[10px] font-black text-[#5C4033] uppercase w-[160px] bg-[#A67B5B]/5"><LocalizedText text={"Necesidad Compra"} /></TableHead>
                           </TableRow>
                         </TableHeader>
                          <TableBody>
@@ -1432,10 +1434,10 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6 no-print">
                     <Card className="p-6 border-slate-200 rounded-3xl bg-slate-50/50 border-dashed border-2">
                       <h4 className="text-xs font-black text-slate-900 uppercase tracking-widest mb-4 flex items-center gap-2">
-                        <Info className="h-4 w-4 text-[#A67B5B]" /> Lógica de Necesidad de Compra
+                        <Info className="h-4 w-4 text-[#A67B5B]" /> <LocalizedText text={"Lógica de Necesidad de Compra"} />
                       </h4>
                       <p className="text-[11px] font-bold text-slate-600 leading-relaxed uppercase">
-                        La <span className="text-destructive font-black">Necesidad de Compra</span> se activa cuando el Requerimiento según Plan de Producción supera al Stock Disponible total (Logística + Planta). El cálculo incluye un <span className="text-[#5C4033] font-black">Margen de Seguridad del 10%</span> sobre el faltante detectado.
+                        <LocalizedText text={"La"} /> <span className="text-destructive font-black"><LocalizedText text={"Necesidad de Compra"} /></span> <LocalizedText text={"se activa cuando el Requerimiento según Plan de Producción supera al Stock Disponible total (Logística + Planta). El cálculo incluye un"} /> <span className="text-[#5C4033] font-black"><LocalizedText text={"Margen de Seguridad del 10%"} /></span> <LocalizedText text={"sobre el faltante detectado."} />
                       </p>
                     </Card>
                     <div className="flex flex-col justify-center bg-white p-6 rounded-3xl border border-slate-100 shadow-sm">
@@ -1443,16 +1445,16 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                           <div className="bg-emerald-50 p-2 rounded-xl text-emerald-600">
                              <ClipboardCheck className="h-5 w-5" />
                           </div>
-                          <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-tight">Estado de Suministros</span>
+                          <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-tight"><LocalizedText text={"Estado de Suministros"} /></span>
                        </div>
                         <p className="text-[13px] font-bold text-slate-700 uppercase">
-                           El sistema ha detectado {ALL_MATERIALS_LIST.filter(m => {
+                           <LocalizedText text={"El sistema ha detectado"} /> {ALL_MATERIALS_LIST.filter(m => {
                               const code = m.code;
                               if (!code) return false;
                               const req = materialRequirements.mdsReqPlan[code] || 0;
                               const stock = materialRequirements.mdsStock[code] || 0;
                               return req - stock > 0;
-                            }).length} materiales con necesidad de compra inmediata para cumplir el plan.
+                            }).length} <LocalizedText text={"materiales con necesidad de compra inmediata para cumplir el plan."} />
                          </p>
                      </div>
                   </div>
@@ -1462,20 +1464,20 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
 
             <TabsContent value="semestral" className="m-0 space-y-6">
               <div className="rounded-2xl border border-[#A67B5B]/20 bg-[#A67B5B]/5 px-6 py-4">
-                <p className="text-[10px] font-black uppercase tracking-widest text-[#5C4033]">Periodo del pronóstico semestral</p>
+                <p className="text-[10px] font-black uppercase tracking-widest text-[#5C4033]"><LocalizedText text={"Periodo del pronóstico semestral"} /></p>
                 <p className="mt-1 text-lg font-black text-slate-900">{semestralPeriodLabel}</p>
                 <p className="mt-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">
-                  Proyecciones y requerimientos x 6 · Inventario disponible tomado del MDS en el mes inicial ({MONTH_OPTIONS[selectedMonth]} {selectedYear})
+                  <LocalizedText text={"Proyecciones y requerimientos x 6 · Inventario disponible tomado del MDS en el mes inicial ("} />{MONTH_OPTIONS[selectedMonth]} {selectedYear})
                 </p>
               </div>
               <Tabs defaultValue="plan-produccion" className="w-full">
                 <div className="flex items-center bg-slate-100/20 p-1 rounded-full h-11 border border-slate-200 w-fit mb-6 no-print">
                   <TabsList className="bg-transparent h-auto p-0">
                     <TabsTrigger value="plan-produccion" className={tabsTriggerClass}>
-                      <TrendingUp className="h-3.5 w-3.5" /> Planificación de Producción
+                      <TrendingUp className="h-3.5 w-3.5" /> <LocalizedText text={"Planificación de Producción"} />
                     </TabsTrigger>
                     <TabsTrigger value="requisicion" className={tabsTriggerClass}>
-                      <ClipboardCheck className="h-3.5 w-3.5" /> Requisición de Materiales
+                      <ClipboardCheck className="h-3.5 w-3.5" /> <LocalizedText text={"Requisición de Materiales"} />
                     </TabsTrigger>
                   </TabsList>
                 </div>
@@ -1486,8 +1488,8 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                       <div className="flex items-center gap-4 text-white">
                         <div className="bg-white/10 p-2.5 rounded-2xl"><ClipboardList className="h-6 w-6" /></div>
                         <div>
-                          <h3 className="font-black uppercase text-sm tracking-widest leading-none">Resumen Consolidado de Necesidades (SEMESTRAL)</h3>
-                          <p className="text-[10px] font-bold text-slate-100/70 uppercase tracking-widest mt-1">{semestralPeriodLabel} · Inventario inicial MDS</p>
+                          <h3 className="font-black uppercase text-sm tracking-widest leading-none"><LocalizedText text={"Resumen Consolidado de Necesidades (SEMESTRAL)"} /></h3>
+                          <p className="text-[10px] font-bold text-slate-100/70 uppercase tracking-widest mt-1">{semestralPeriodLabel} <LocalizedText text={"· Inventario inicial MDS"} /></p>
                         </div>
                       </div>
                     </div>
@@ -1496,12 +1498,12 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                         <Table>
                           <TableHeader className="sticky top-0 z-10 bg-white">
                             <TableRow className="bg-slate-50 hover:bg-slate-50 border-b border-slate-200 h-12">
-                              <TableHead className="pl-8 text-[10px] font-black text-slate-400 uppercase min-w-[250px]">Sabor / SKU</TableHead>
-                              <TableHead className="text-center text-[10px] font-black text-slate-400 uppercase w-[100px]">Formato</TableHead>
-                              <TableHead className="text-right text-[10px] font-black text-primary uppercase w-[120px]">Proy. Ventas (6 meses)</TableHead>
-                              <TableHead className="text-right text-[10px] font-black text-amber-600 uppercase w-[120px]">Inv. PT inicial</TableHead>
-                              <TableHead className="text-right text-[10px] font-black text-sky-600 uppercase w-[150px] bg-sky-50/30">Plan Producción (6 meses)</TableHead>
-                              <TableHead className="text-right pr-8 text-[10px] font-black text-[#5C4033] uppercase w-[120px]">Saldo Final</TableHead>
+                              <TableHead className="pl-8 text-[10px] font-black text-slate-400 uppercase min-w-[250px]"><LocalizedText text={"Sabor / SKU"} /></TableHead>
+                              <TableHead className="text-center text-[10px] font-black text-slate-400 uppercase w-[100px]"><LocalizedText text={"Formato"} /></TableHead>
+                              <TableHead className="text-right text-[10px] font-black text-primary uppercase w-[120px]"><LocalizedText text={"Proy. Ventas (6 meses)"} /></TableHead>
+                              <TableHead className="text-right text-[10px] font-black text-amber-600 uppercase w-[120px]"><LocalizedText text={"Inv. PT inicial"} /></TableHead>
+                              <TableHead className="text-right text-[10px] font-black text-sky-600 uppercase w-[150px] bg-sky-50/30"><LocalizedText text={"Plan Producción (6 meses)"} /></TableHead>
+                              <TableHead className="text-right pr-8 text-[10px] font-black text-[#5C4033] uppercase w-[120px]"><LocalizedText text={"Saldo Final"} /></TableHead>
                             </TableRow>
                           </TableHeader>
                           <TableBody>
@@ -1544,22 +1546,22 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                     <div className="bg-[#A67B5B] px-8 py-5 flex items-center gap-4 text-white">
                       <div className="bg-white/10 p-2.5 rounded-2xl"><ShoppingCart className="h-6 w-6" /></div>
                       <div>
-                        <h3 className="font-black uppercase text-sm tracking-widest leading-none">Explosión de Materiales y Necesidad de Compra (SEMESTRAL)</h3>
-                        <p className="text-[10px] font-bold text-slate-100/70 uppercase tracking-widest mt-1">{semestralPeriodLabel} · Requerimientos x 6, stock inicial MDS</p>
+                        <h3 className="font-black uppercase text-sm tracking-widest leading-none"><LocalizedText text={"Explosión de Materiales y Necesidad de Compra (SEMESTRAL)"} /></h3>
+                        <p className="text-[10px] font-bold text-slate-100/70 uppercase tracking-widest mt-1">{semestralPeriodLabel} <LocalizedText text={"· Requerimientos x 6, stock inicial MDS"} /></p>
                       </div>
                     </div>
                     <div className="overflow-x-auto">
                       <Table>
                         <TableHeader>
                           <TableRow className="bg-slate-50 hover:bg-slate-50 border-b border-slate-200 h-12">
-                            <TableHead className="pl-8 text-[10px] font-black text-slate-400 uppercase min-w-[200px]">Material / Insumo</TableHead>
-                            <TableHead className="text-right text-[10px] font-black text-slate-500 uppercase w-[120px]">Req. Ventas (6 meses)</TableHead>
-                            <TableHead className="text-right text-[10px] font-black text-amber-600 uppercase w-[120px]">Stock Inicial MDS</TableHead>
-                            <TableHead className="text-right text-[10px] font-black text-sky-600 uppercase w-[140px] bg-sky-50/20">Req. s/ Plan MDS (6 meses)</TableHead>
-                            <TableHead className="text-right text-[10px] font-black text-sky-600 uppercase w-[140px] bg-sky-50/20">Req. s/ Plan AW (6 meses)</TableHead>
-                            <TableHead className="text-right pr-8 text-[10px] font-black text-[#5C4033] uppercase w-[160px] bg-[#A67B5B]/5">Necesidad Compra MDS</TableHead>
-                            <TableHead className="text-right pr-8 text-[10px] font-black text-[#5C4033] uppercase w-[160px] bg-[#A67B5B]/5">Necesidad Compra AW</TableHead>
-                            <TableHead className="text-right pr-8 text-[10px] font-black text-destructive uppercase w-[160px] bg-red-50/40">Necesidad Compra Global</TableHead>
+                            <TableHead className="pl-8 text-[10px] font-black text-slate-400 uppercase min-w-[200px]"><LocalizedText text={"Material / Insumo"} /></TableHead>
+                            <TableHead className="text-right text-[10px] font-black text-slate-500 uppercase w-[120px]"><LocalizedText text={"Req. Ventas (6 meses)"} /></TableHead>
+                            <TableHead className="text-right text-[10px] font-black text-amber-600 uppercase w-[120px]"><LocalizedText text={"Stock Inicial MDS"} /></TableHead>
+                            <TableHead className="text-right text-[10px] font-black text-sky-600 uppercase w-[140px] bg-sky-50/20"><LocalizedText text={"Req. s/ Plan MDS (6 meses)"} /></TableHead>
+                            <TableHead className="text-right text-[10px] font-black text-sky-600 uppercase w-[140px] bg-sky-50/20"><LocalizedText text={"Req. s/ Plan AW (6 meses)"} /></TableHead>
+                            <TableHead className="text-right pr-8 text-[10px] font-black text-[#5C4033] uppercase w-[160px] bg-[#A67B5B]/5"><LocalizedText text={"Necesidad Compra MDS"} /></TableHead>
+                            <TableHead className="text-right pr-8 text-[10px] font-black text-[#5C4033] uppercase w-[160px] bg-[#A67B5B]/5"><LocalizedText text={"Necesidad Compra AW"} /></TableHead>
+                            <TableHead className="text-right pr-8 text-[10px] font-black text-destructive uppercase w-[160px] bg-red-50/40"><LocalizedText text={"Necesidad Compra Global"} /></TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -1593,39 +1595,39 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
             </TabsContent>
             <TabsContent value="semestral" className="m-0 space-y-6">
               <Card className="rounded-3xl border-[#A67B5B]/20 bg-[#A67B5B]/5 p-6">
-                <p className="text-[10px] font-black uppercase tracking-widest text-[#5C4033]">Pronóstico semestral · {semestralPeriodLabel}</p>
+                <p className="text-[10px] font-black uppercase tracking-widest text-[#5C4033]"><LocalizedText text={"Pronóstico semestral ·"} /> {semestralPeriodLabel}</p>
                 <p className="mt-2 text-[11px] font-bold uppercase tracking-wide text-slate-600">
-                  Proyecciones y requerimientos por seis meses. El inventario mostrado corresponde únicamente al stock MDS del mes inicial ({MONTH_OPTIONS[selectedMonth]} {selectedYear}).
+                  <LocalizedText text={"Proyecciones y requerimientos por seis meses. El inventario mostrado corresponde únicamente al stock MDS del mes inicial ("} />{MONTH_OPTIONS[selectedMonth]} {selectedYear}).
                 </p>
               </Card>
               <Tabs defaultValue="plan-produccion" className="w-full">
                 <div className="mb-6 flex w-fit items-center rounded-full border border-slate-200 bg-slate-100/20 p-1">
                   <TabsList className="h-auto bg-transparent p-0">
                     <TabsTrigger value="plan-produccion" className={tabsTriggerClass}>
-                      <TrendingUp className="h-3.5 w-3.5" /> Planificación de Producción
+                      <TrendingUp className="h-3.5 w-3.5" /> <LocalizedText text={"Planificación de Producción"} />
                     </TabsTrigger>
                     <TabsTrigger value="requisicion" className={tabsTriggerClass}>
-                      <ClipboardCheck className="h-3.5 w-3.5" /> Requisición de Materiales
+                      <ClipboardCheck className="h-3.5 w-3.5" /> <LocalizedText text={"Requisición de Materiales"} />
                     </TabsTrigger>
                   </TabsList>
                 </div>
                 <TabsContent value="plan-produccion" className="m-0">
                   <Card className="overflow-hidden rounded-[2.5rem] border-slate-200 bg-white shadow-xl shadow-slate-200/40">
                     <div className="bg-[#A67B5B] px-8 py-5 text-white">
-                      <h3 className="font-black text-sm uppercase tracking-widest">Resumen Consolidado de Necesidades (Semestral)</h3>
-                      <p className="mt-1 text-[10px] font-bold uppercase tracking-widest text-slate-100/70">{semestralPeriodLabel} · Saldo inicial MDS</p>
+                      <h3 className="font-black text-sm uppercase tracking-widest"><LocalizedText text={"Resumen Consolidado de Necesidades (Semestral)"} /></h3>
+                      <p className="mt-1 text-[10px] font-bold uppercase tracking-widest text-slate-100/70">{semestralPeriodLabel} <LocalizedText text={"· Saldo inicial MDS"} /></p>
                     </div>
                     <ScrollArea className="h-[600px]">
                       <div className="overflow-x-auto">
                         <Table>
                           <TableHeader className="sticky top-0 z-10 bg-white">
                             <TableRow className="h-12 border-b border-slate-200 bg-slate-50 hover:bg-slate-50">
-                              <TableHead className="min-w-[250px] pl-8 text-[10px] font-black uppercase text-slate-400">Sabor / SKU</TableHead>
-                              <TableHead className="w-[100px] text-center text-[10px] font-black uppercase text-slate-400">Formato</TableHead>
-                              <TableHead className="w-[140px] text-right text-[10px] font-black uppercase text-primary">Proy. Ventas (6 meses)</TableHead>
-                              <TableHead className="w-[120px] text-right text-[10px] font-black uppercase text-amber-600">Inv. PT inicial</TableHead>
-                              <TableHead className="w-[160px] bg-sky-50/30 text-right text-[10px] font-black uppercase text-sky-600">Plan Producción (6 meses)</TableHead>
-                              <TableHead className="w-[130px] pr-8 text-right text-[10px] font-black uppercase text-[#5C4033]">Saldo Final</TableHead>
+                              <TableHead className="min-w-[250px] pl-8 text-[10px] font-black uppercase text-slate-400"><LocalizedText text={"Sabor / SKU"} /></TableHead>
+                              <TableHead className="w-[100px] text-center text-[10px] font-black uppercase text-slate-400"><LocalizedText text={"Formato"} /></TableHead>
+                              <TableHead className="w-[140px] text-right text-[10px] font-black uppercase text-primary"><LocalizedText text={"Proy. Ventas (6 meses)"} /></TableHead>
+                              <TableHead className="w-[120px] text-right text-[10px] font-black uppercase text-amber-600"><LocalizedText text={"Inv. PT inicial"} /></TableHead>
+                              <TableHead className="w-[160px] bg-sky-50/30 text-right text-[10px] font-black uppercase text-sky-600"><LocalizedText text={"Plan Producción (6 meses)"} /></TableHead>
+                              <TableHead className="w-[130px] pr-8 text-right text-[10px] font-black uppercase text-[#5C4033]"><LocalizedText text={"Saldo Final"} /></TableHead>
                             </TableRow>
                           </TableHeader>
                           <TableBody>
@@ -1661,21 +1663,21 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                 <TabsContent value="requisicion" className="m-0">
                   <Card className="overflow-hidden rounded-[2.5rem] border-slate-200 bg-white shadow-xl shadow-slate-200/40">
                     <div className="bg-[#A67B5B] px-8 py-5 text-white">
-                      <h3 className="font-black text-sm uppercase tracking-widest">Explosión de Materiales y Necesidad de Compra (Semestral)</h3>
-                      <p className="mt-1 text-[10px] font-bold uppercase tracking-widest text-slate-100/70">{semestralPeriodLabel} · Requerimientos x 6 · Stock MDS del mes inicial</p>
+                      <h3 className="font-black text-sm uppercase tracking-widest"><LocalizedText text={"Explosión de Materiales y Necesidad de Compra (Semestral)"} /></h3>
+                      <p className="mt-1 text-[10px] font-bold uppercase tracking-widest text-slate-100/70">{semestralPeriodLabel} <LocalizedText text={"· Requerimientos x 6 · Stock MDS del mes inicial"} /></p>
                     </div>
                     <div className="overflow-x-auto">
                       <Table>
                         <TableHeader>
                           <TableRow className="h-12 border-b border-slate-200 bg-slate-50 hover:bg-slate-50">
-                            <TableHead className="min-w-[200px] pl-8 text-[10px] font-black uppercase text-slate-400">Material / Insumo</TableHead>
-                            <TableHead className="w-[130px] text-right text-[10px] font-black uppercase text-slate-500">Req. Ventas (6 meses)</TableHead>
-                            <TableHead className="w-[130px] text-right text-[10px] font-black uppercase text-amber-600">Stock inicial MDS</TableHead>
-                            <TableHead className="w-[150px] bg-sky-50/20 text-right text-[10px] font-black uppercase text-sky-600">Req. Plan MDS (6 meses)</TableHead>
-                            <TableHead className="w-[150px] bg-sky-50/20 text-right text-[10px] font-black uppercase text-sky-600">Req. Plan AW (6 meses)</TableHead>
-                            <TableHead className="w-[155px] bg-[#A67B5B]/5 pr-8 text-right text-[10px] font-black uppercase text-[#5C4033]">Compra MDS (+10%)</TableHead>
-                            <TableHead className="w-[155px] bg-[#A67B5B]/5 pr-8 text-right text-[10px] font-black uppercase text-[#5C4033]">Compra AW (+10%)</TableHead>
-                            <TableHead className="w-[160px] bg-red-50/40 pr-8 text-right text-[10px] font-black uppercase text-destructive">Compra Global</TableHead>
+                            <TableHead className="min-w-[200px] pl-8 text-[10px] font-black uppercase text-slate-400"><LocalizedText text={"Material / Insumo"} /></TableHead>
+                            <TableHead className="w-[130px] text-right text-[10px] font-black uppercase text-slate-500"><LocalizedText text={"Req. Ventas (6 meses)"} /></TableHead>
+                            <TableHead className="w-[130px] text-right text-[10px] font-black uppercase text-amber-600"><LocalizedText text={"Stock inicial MDS"} /></TableHead>
+                            <TableHead className="w-[150px] bg-sky-50/20 text-right text-[10px] font-black uppercase text-sky-600"><LocalizedText text={"Req. Plan MDS (6 meses)"} /></TableHead>
+                            <TableHead className="w-[150px] bg-sky-50/20 text-right text-[10px] font-black uppercase text-sky-600"><LocalizedText text={"Req. Plan AW (6 meses)"} /></TableHead>
+                            <TableHead className="w-[155px] bg-[#A67B5B]/5 pr-8 text-right text-[10px] font-black uppercase text-[#5C4033]"><LocalizedText text={"Compra MDS (+10%)"} /></TableHead>
+                            <TableHead className="w-[155px] bg-[#A67B5B]/5 pr-8 text-right text-[10px] font-black uppercase text-[#5C4033]"><LocalizedText text={"Compra AW (+10%)"} /></TableHead>
+                            <TableHead className="w-[160px] bg-red-50/40 pr-8 text-right text-[10px] font-black uppercase text-destructive"><LocalizedText text={"Compra Global"} /></TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -1711,13 +1713,13 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
             <div className="flex items-center bg-slate-100/30 p-1 rounded-full h-11 border border-slate-200 w-fit mb-6 no-print">
               <TabsList className="bg-transparent h-auto p-0">
                 <TabsTrigger value="ventas" className={tabsTriggerClass}>
-                  <LineChart className="h-3.5 w-3.5" /> Proyección de Ventas
+                  <LineChart className="h-3.5 w-3.5" /> <LocalizedText text={"Proyección de Ventas"} />
                 </TabsTrigger>
                 <TabsTrigger value="inventario" className={tabsTriggerClass}>
-                  <Warehouse className="h-3.5 w-3.5" /> Inventario Disponible
+                  <Warehouse className="h-3.5 w-3.5" /> <LocalizedText text={"Inventario Disponible"} />
                 </TabsTrigger>
                 <TabsTrigger value="resumen" className={tabsTriggerClass}>
-                  <ClipboardList className="h-3.5 w-3.5" /> Resumen
+                  <ClipboardList className="h-3.5 w-3.5" /> <LocalizedText text={"Resumen"} />
                 </TabsTrigger>
               </TabsList>
             </div>
@@ -1728,10 +1730,10 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                   <div className="flex items-center bg-slate-100/20 p-1 rounded-full h-11 border border-slate-200 w-fit no-print">
                     <TabsList className="bg-transparent h-auto p-0">
                       <TabsTrigger value="planificacion" className={tabsTriggerClass}>
-                        <Calendar className="h-3.5 w-3.5" /> Planificación
+                        <Calendar className="h-3.5 w-3.5" /> <LocalizedText text={"Planificación"} />
                       </TabsTrigger>
                       <TabsTrigger value="requerimientos" className={tabsTriggerClass}>
-                        <FileText className="h-3.5 w-3.5" /> Requerimientos
+                        <FileText className="h-3.5 w-3.5" /> <LocalizedText text={"Requerimientos"} />
                       </TabsTrigger>
                     </TabsList>
                   </div>
@@ -1742,7 +1744,7 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                     className="pointer-events-auto gap-2 font-bold text-primary border-primary/20 hover:bg-primary/5 h-11 px-6 rounded-xl text-xs active:scale-95 transition-none no-print"
                   >
                     <FileDown className="h-4 w-4" />
-                    Exportar Requerimientos
+                    <LocalizedText text={"Exportar Requerimientos"} />
                   </Button>
                 </div>
 
@@ -1761,7 +1763,7 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                        <div className="bg-emerald-100 p-2.5 rounded-2xl">
                           <Droplet className="h-5 w-5 text-emerald-600" />
                        </div>
-                       <h2 className="text-lg font-black text-slate-800 uppercase tracking-tight">I. Materia Prima</h2>
+                       <h2 className="text-lg font-black text-slate-800 uppercase tracking-tight"><LocalizedText text={"I. Materia Prima"} /></h2>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
                       {renderRequirementTable('aw', "Azúcar", <Wheat className="h-4 w-4" />, SUGAR_DATA, 'KG', "bg-emerald-600", 2)}
@@ -1775,7 +1777,7 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                        <div className="bg-blue-100 p-2.5 rounded-2xl">
                           <Package className="h-5 w-5 text-blue-600" />
                        </div>
-                       <h2 className="text-lg font-black text-slate-800 uppercase tracking-tight">II. Material de Empaque</h2>
+                       <h2 className="text-lg font-black text-slate-800 uppercase tracking-tight"><LocalizedText text={"II. Material de Empaque"} /></h2>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
                       {renderRequirementTable('aw', "Preformas", <Target className="h-4 w-4" />, PREFORMS_DATA, 'UND', "bg-blue-600", 2)}
@@ -1799,16 +1801,16 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                 <div className="flex items-center bg-slate-100/20 p-1 rounded-full h-11 border border-slate-200 w-fit mb-6 no-print">
                   <TabsList className="bg-transparent h-auto p-0">
                     <TabsTrigger value="producto-terminado" className={tabsTriggerClass}>
-                      <PackageCheck className="h-3.5 w-3.5" /> Producto terminado
+                      <PackageCheck className="h-3.5 w-3.5" /> <LocalizedText text={"Producto terminado"} />
                     </TabsTrigger>
                     <TabsTrigger value="mat-logistica" className={tabsTriggerClass}>
-                      <Truck className="h-3.5 w-3.5" /> Mat Logística
+                      <Truck className="h-3.5 w-3.5" /> <LocalizedText text={"Mat Logística"} />
                     </TabsTrigger>
                     <TabsTrigger value="mat-planta" className={tabsTriggerClass}>
-                      <Factory className="h-3.5 w-3.5" /> Mat Planta
+                      <Factory className="h-3.5 w-3.5" /> <LocalizedText text={"Mat Planta"} />
                     </TabsTrigger>
                     <TabsTrigger value="disponible" className={tabsTriggerClass}>
-                      <LayoutDashboard className="h-3.5 w-3.5" /> Disponible
+                      <LayoutDashboard className="h-3.5 w-3.5" /> <LocalizedText text={"Disponible"} />
                     </TabsTrigger>
                   </TabsList>
                 </div>
@@ -1826,7 +1828,7 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                         className="pointer-events-auto gap-2 font-bold text-primary border-primary/20 hover:bg-primary/5 h-10 px-4 rounded-xl text-xs active:scale-95 transition-none"
                       >
                         <FileDown className="h-4 w-4" />
-                        Exportar Reporte Producto Terminado
+                        <LocalizedText text={"Exportar Reporte Producto Terminado"} />
                       </Button>
                    </div>
                    <div className="space-y-12">
@@ -1856,7 +1858,7 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                       className="pointer-events-auto gap-2 font-bold text-primary border-primary/20 hover:bg-primary/5 h-10 px-4 rounded-xl text-xs active:scale-95 transition-none"
                     >
                       <FileDown className="h-4 w-4" />
-                      Exportar Reporte Disponible
+                      <LocalizedText text={"Exportar Reporte Disponible"} />
                     </Button>
                   </div>
                   {renderAvailableInventory('aw')}
@@ -1869,10 +1871,10 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                 <div className="flex items-center bg-slate-100/20 p-1 rounded-full h-11 border border-slate-200 w-fit mb-6 no-print">
                   <TabsList className="bg-transparent h-auto p-0">
                     <TabsTrigger value="plan-produccion" className={tabsTriggerClass}>
-                      <TrendingUp className="h-3.5 w-3.5" /> Planificación de Producción
+                      <TrendingUp className="h-3.5 w-3.5" /> <LocalizedText text={"Planificación de Producción"} />
                     </TabsTrigger>
                     <TabsTrigger value="requisicion" className={tabsTriggerClass}>
-                      <ClipboardCheck className="h-3.5 w-3.5" /> Requisición de Materiales
+                      <ClipboardCheck className="h-3.5 w-3.5" /> <LocalizedText text={"Requisición de Materiales"} />
                     </TabsTrigger>
                   </TabsList>
                 </div>
@@ -1885,8 +1887,8 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                           <ClipboardList className="h-6 w-6" />
                         </div>
                         <div>
-                          <h3 className="font-black uppercase text-sm tracking-widest leading-none">Resumen Consolidado de Necesidades (AW)</h3>
-                          <p className="text-[10px] font-bold text-slate-100/70 uppercase tracking-widest mt-1">Balance de Ventas vs Inventario vs Plan de Producción</p>
+                          <h3 className="font-black uppercase text-sm tracking-widest leading-none"><LocalizedText text={"Resumen Consolidado de Necesidades (AW)"} /></h3>
+                          <p className="text-[10px] font-bold text-slate-100/70 uppercase tracking-widest mt-1"><LocalizedText text={"Balance de Ventas vs Inventario vs Plan de Producción"} /></p>
                         </div>
                       </div>
                       <Button 
@@ -1896,7 +1898,7 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                         className="pointer-events-auto gap-2 font-bold text-white hover:bg-white/10 h-10 px-4 rounded-xl text-xs active:scale-95 transition-none"
                       >
                         <FileDown className="h-4 w-4" />
-                        PDF
+                        <LocalizedText text={"PDF"} />
                       </Button>
                     </div>
                     
@@ -1905,12 +1907,12 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                         <Table>
                           <TableHeader className="sticky top-0 z-10 bg-white">
                             <TableRow className="bg-slate-50 hover:bg-slate-50 border-b border-slate-200 h-12">
-                              <TableHead className="pl-8 text-[10px] font-black text-slate-400 uppercase min-w-[250px]">Sabor / SKU</TableHead>
-                              <TableHead className="text-center text-[10px] font-black text-slate-400 uppercase w-[100px]">Formato</TableHead>
-                              <TableHead className="text-right text-[10px] font-black text-primary uppercase w-[120px]">Proy. Ventas</TableHead>
-                              <TableHead className="text-right text-[10px] font-black text-amber-600 uppercase w-[120px]">Inv. PT</TableHead>
-                              <TableHead className="text-right text-[10px] font-black text-sky-600 uppercase w-[150px] bg-sky-50/30">Plan Producción</TableHead>
-                              <TableHead className="text-right pr-8 text-[10px] font-black text-[#5C4033] uppercase w-[120px]">Saldo Final</TableHead>
+                              <TableHead className="pl-8 text-[10px] font-black text-slate-400 uppercase min-w-[250px]"><LocalizedText text={"Sabor / SKU"} /></TableHead>
+                              <TableHead className="text-center text-[10px] font-black text-slate-400 uppercase w-[100px]"><LocalizedText text={"Formato"} /></TableHead>
+                              <TableHead className="text-right text-[10px] font-black text-primary uppercase w-[120px]"><LocalizedText text={"Proy. Ventas"} /></TableHead>
+                              <TableHead className="text-right text-[10px] font-black text-amber-600 uppercase w-[120px]"><LocalizedText text={"Inv. PT"} /></TableHead>
+                              <TableHead className="text-right text-[10px] font-black text-sky-600 uppercase w-[150px] bg-sky-50/30"><LocalizedText text={"Plan Producción"} /></TableHead>
+                              <TableHead className="text-right pr-8 text-[10px] font-black text-[#5C4033] uppercase w-[120px]"><LocalizedText text={"Saldo Final"} /></TableHead>
                             </TableRow>
                           </TableHeader>
                            <TableBody>
@@ -1955,8 +1957,8 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                           <ShoppingCart className="h-6 w-6" />
                         </div>
                         <div>
-                          <h3 className="font-black uppercase text-sm tracking-widest leading-none">Explosión de Materiales y Necesidad de Compra</h3>
-                          <p className="text-[10px] font-bold text-slate-100/70 uppercase tracking-widest mt-1">Cálculo de suministros basado en Plan de Producción (Margen +10%)</p>
+                          <h3 className="font-black uppercase text-sm tracking-widest leading-none"><LocalizedText text={"Explosión de Materiales y Necesidad de Compra"} /></h3>
+                          <p className="text-[10px] font-bold text-slate-100/70 uppercase tracking-widest mt-1"><LocalizedText text={"Cálculo de suministros basado en Plan de Producción (Margen +10%)"} /></p>
                         </div>
                       </div>
                       <Button 
@@ -1966,7 +1968,7 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                         className="pointer-events-auto gap-2 font-bold text-white hover:bg-white/10 h-10 px-4 rounded-xl text-xs active:scale-95 transition-none"
                       >
                         <FileDown className="h-4 w-4" />
-                        PDF
+                        <LocalizedText text={"PDF"} />
                       </Button>
                     </div>
                     
@@ -1974,11 +1976,11 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                       <Table>
                         <TableHeader>
                           <TableRow className="bg-slate-50 hover:bg-slate-50 border-b border-slate-200 h-12">
-                            <TableHead className="pl-8 text-[10px] font-black text-slate-400 uppercase min-w-[200px]">Material / Insumo</TableHead>
-                            <TableHead className="text-right text-[10px] font-black text-slate-500 uppercase w-[120px]">Req. Ventas</TableHead>
-                            <TableHead className="text-right text-[10px] font-black text-amber-600 uppercase w-[120px]">Stock Disponible</TableHead>
-                            <TableHead className="text-right text-[10px] font-black text-sky-600 uppercase w-[140px] bg-sky-50/20">Req. s/ Plan</TableHead>
-                            <TableHead className="text-right pr-8 text-[10px] font-black text-[#5C4033] uppercase w-[160px] bg-[#A67B5B]/5">Necesidad Compra</TableHead>
+                            <TableHead className="pl-8 text-[10px] font-black text-slate-400 uppercase min-w-[200px]"><LocalizedText text={"Material / Insumo"} /></TableHead>
+                            <TableHead className="text-right text-[10px] font-black text-slate-500 uppercase w-[120px]"><LocalizedText text={"Req. Ventas"} /></TableHead>
+                            <TableHead className="text-right text-[10px] font-black text-amber-600 uppercase w-[120px]"><LocalizedText text={"Stock Disponible"} /></TableHead>
+                            <TableHead className="text-right text-[10px] font-black text-sky-600 uppercase w-[140px] bg-sky-50/20"><LocalizedText text={"Req. s/ Plan"} /></TableHead>
+                            <TableHead className="text-right pr-8 text-[10px] font-black text-[#5C4033] uppercase w-[160px] bg-[#A67B5B]/5"><LocalizedText text={"Necesidad Compra"} /></TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -2009,10 +2011,10 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6 no-print">
                     <Card className="p-6 border-slate-200 rounded-3xl bg-slate-50/50 border-dashed border-2">
                       <h4 className="text-xs font-black text-slate-900 uppercase tracking-widest mb-4 flex items-center gap-2">
-                        <Info className="h-4 w-4 text-[#A67B5B]" /> Lógica de Necesidad de Compra
+                        <Info className="h-4 w-4 text-[#A67B5B]" /> <LocalizedText text={"Lógica de Necesidad de Compra"} />
                       </h4>
                       <p className="text-[11px] font-bold text-slate-600 leading-relaxed uppercase">
-                        La <span className="text-destructive font-black">Necesidad de Compra</span> se activa cuando el Requerimiento según Plan de Producción supera al Stock Disponible total (Logística + Planta). El cálculo incluye un <span className="text-[#5C4033] font-black">Margen de Seguridad del 10%</span> sobre el faltante detectado.
+                        <LocalizedText text={"La"} /> <span className="text-destructive font-black"><LocalizedText text={"Necesidad de Compra"} /></span> <LocalizedText text={"se activa cuando el Requerimiento según Plan de Producción supera al Stock Disponible total (Logística + Planta). El cálculo incluye un"} /> <span className="text-[#5C4033] font-black"><LocalizedText text={"Margen de Seguridad del 10%"} /></span> <LocalizedText text={"sobre el faltante detectado."} />
                       </p>
                     </Card>
                     <div className="flex flex-col justify-center bg-white p-6 rounded-3xl border border-slate-100 shadow-sm">
@@ -2020,16 +2022,16 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                           <div className="bg-emerald-50 p-2 rounded-xl text-emerald-600">
                              <ClipboardCheck className="h-5 w-5" />
                           </div>
-                          <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-tight">Estado de Suministros</span>
+                          <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-tight"><LocalizedText text={"Estado de Suministros"} /></span>
                        </div>
                         <p className="text-[13px] font-bold text-slate-700 uppercase">
-                           El sistema ha detectado {ALL_MATERIALS_LIST.filter(m => {
+                           <LocalizedText text={"El sistema ha detectado"} /> {ALL_MATERIALS_LIST.filter(m => {
                               const code = m.code;
                               if (!code) return false;
                               const req = materialRequirements.awReqPlan[code] || 0;
                               const stock = materialRequirements.awStock[code] || 0;
                               return req - stock > 0;
-                            }).length} materiales con necesidad de compra inmediata para cumplir el plan.
+                            }).length} <LocalizedText text={"materiales con necesidad de compra inmediata para cumplir el plan."} />
                          </p>
                      </div>
                   </div>
@@ -2044,10 +2046,10 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
             <div className="flex items-center bg-slate-100/20 p-1 rounded-full h-11 border border-slate-200 w-fit mb-6 no-print">
               <TabsList className="bg-transparent h-auto p-0">
                 <TabsTrigger value="plan-produccion" className={tabsTriggerClass}>
-                  <TrendingUp className="h-3.5 w-3.5" /> Planificación de Producción
+                  <TrendingUp className="h-3.5 w-3.5" /> <LocalizedText text={"Planificación de Producción"} />
                 </TabsTrigger>
                 <TabsTrigger value="requisicion" className={tabsTriggerClass}>
-                  <ClipboardCheck className="h-3.5 w-3.5" /> Requisición de Materiales
+                  <ClipboardCheck className="h-3.5 w-3.5" /> <LocalizedText text={"Requisición de Materiales"} />
                 </TabsTrigger>
               </TabsList>
             </div>
@@ -2060,8 +2062,8 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                       <ClipboardList className="h-6 w-6" />
                     </div>
                     <div>
-                      <h3 className="font-black uppercase text-sm tracking-widest leading-none">Resumen Consolidado de Necesidades (GLOBAL)</h3>
-                      <p className="text-[10px] font-bold text-slate-100/70 uppercase tracking-widest mt-1">Balance de Ventas vs Inventario vs Plan de Producción</p>
+                      <h3 className="font-black uppercase text-sm tracking-widest leading-none"><LocalizedText text={"Resumen Consolidado de Necesidades (GLOBAL)"} /></h3>
+                      <p className="text-[10px] font-bold text-slate-100/70 uppercase tracking-widest mt-1"><LocalizedText text={"Balance de Ventas vs Inventario vs Plan de Producción"} /></p>
                     </div>
                   </div>
                   <Button 
@@ -2076,7 +2078,7 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                     className="pointer-events-auto gap-2 font-bold text-white hover:bg-white/10 h-10 px-4 rounded-xl text-xs active:scale-95 transition-none"
                   >
                     <FileDown className="h-4 w-4" />
-                    PDF
+                    <LocalizedText text={"PDF"} />
                   </Button>
                 </div>
                 
@@ -2085,12 +2087,12 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                     <Table>
                       <TableHeader className="sticky top-0 z-10 bg-white">
                         <TableRow className="bg-slate-50 hover:bg-slate-50 border-b border-slate-200 h-12">
-                          <TableHead className="pl-8 text-[10px] font-black text-slate-400 uppercase min-w-[250px]">Sabor / SKU</TableHead>
-                          <TableHead className="text-center text-[10px] font-black text-slate-400 uppercase w-[100px]">Formato</TableHead>
-                          <TableHead className="text-right text-[10px] font-black text-primary uppercase w-[120px]">Proy. Ventas</TableHead>
-                          <TableHead className="text-right text-[10px] font-black text-amber-600 uppercase w-[120px]">Inv. PT</TableHead>
-                          <TableHead className="text-right text-[10px] font-black text-sky-600 uppercase w-[150px] bg-sky-50/30">Plan Producción</TableHead>
-                          <TableHead className="text-right pr-8 text-[10px] font-black text-[#5C4033] uppercase w-[120px]">Saldo Final</TableHead>
+                          <TableHead className="pl-8 text-[10px] font-black text-slate-400 uppercase min-w-[250px]"><LocalizedText text={"Sabor / SKU"} /></TableHead>
+                          <TableHead className="text-center text-[10px] font-black text-slate-400 uppercase w-[100px]"><LocalizedText text={"Formato"} /></TableHead>
+                          <TableHead className="text-right text-[10px] font-black text-primary uppercase w-[120px]"><LocalizedText text={"Proy. Ventas"} /></TableHead>
+                          <TableHead className="text-right text-[10px] font-black text-amber-600 uppercase w-[120px]"><LocalizedText text={"Inv. PT"} /></TableHead>
+                          <TableHead className="text-right text-[10px] font-black text-sky-600 uppercase w-[150px] bg-sky-50/30"><LocalizedText text={"Plan Producción"} /></TableHead>
+                          <TableHead className="text-right pr-8 text-[10px] font-black text-[#5C4033] uppercase w-[120px]"><LocalizedText text={"Saldo Final"} /></TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
@@ -2157,8 +2159,8 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                       <ShoppingCart className="h-6 w-6" />
                     </div>
                     <div>
-                      <h3 className="font-black uppercase text-sm tracking-widest leading-none">Explosión de Materiales y Necesidad de Compra (GLOBAL)</h3>
-                      <p className="text-[10px] font-bold text-slate-100/70 uppercase tracking-widest mt-1">Cálculo de suministros basado en Plan de Producción (Margen +10%)</p>
+                      <h3 className="font-black uppercase text-sm tracking-widest leading-none"><LocalizedText text={"Explosión de Materiales y Necesidad de Compra (GLOBAL)"} /></h3>
+                      <p className="text-[10px] font-bold text-slate-100/70 uppercase tracking-widest mt-1"><LocalizedText text={"Cálculo de suministros basado en Plan de Producción (Margen +10%)"} /></p>
                     </div>
                   </div>
                   <Button 
@@ -2174,7 +2176,7 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                     className="pointer-events-auto gap-2 font-bold text-white hover:bg-white/10 h-10 px-4 rounded-xl text-xs active:scale-95 transition-none"
                   >
                     <FileDown className="h-4 w-4" />
-                    PDF
+                    <LocalizedText text={"PDF"} />
                   </Button>
                 </div>
                 
@@ -2182,14 +2184,14 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                   <Table>
                     <TableHeader>
                       <TableRow className="bg-slate-50 hover:bg-slate-50 border-b border-slate-200 h-12">
-                        <TableHead className="pl-8 text-[10px] font-black text-slate-400 uppercase min-w-[200px]">Material / Insumo</TableHead>
-                        <TableHead className="text-right text-[10px] font-black text-slate-500 uppercase w-[120px]">Req. Ventas</TableHead>
-                        <TableHead className="text-right text-[10px] font-black text-amber-600 uppercase w-[120px]">Stock Disponible</TableHead>
-                        <TableHead className="text-right text-[10px] font-black text-sky-600 uppercase w-[140px] bg-sky-50/20">Req. s/ Plan MDS</TableHead>
-                        <TableHead className="text-right text-[10px] font-black text-sky-600 uppercase w-[140px] bg-sky-50/20">Req. s/ Plan AW</TableHead>
-                        <TableHead className="text-right pr-8 text-[10px] font-black text-[#5C4033] uppercase w-[160px] bg-[#A67B5B]/5">Necesidad Compra MDS</TableHead>
-                        <TableHead className="text-right pr-8 text-[10px] font-black text-[#5C4033] uppercase w-[160px] bg-[#A67B5B]/5">Necesidad Compra AW</TableHead>
-                        <TableHead className="text-right pr-8 text-[10px] font-black text-destructive uppercase w-[160px] bg-red-50/40">Necesidad Compra Global</TableHead>
+                        <TableHead className="pl-8 text-[10px] font-black text-slate-400 uppercase min-w-[200px]"><LocalizedText text={"Material / Insumo"} /></TableHead>
+                        <TableHead className="text-right text-[10px] font-black text-slate-500 uppercase w-[120px]"><LocalizedText text={"Req. Ventas"} /></TableHead>
+                        <TableHead className="text-right text-[10px] font-black text-amber-600 uppercase w-[120px]"><LocalizedText text={"Stock Disponible"} /></TableHead>
+                        <TableHead className="text-right text-[10px] font-black text-sky-600 uppercase w-[140px] bg-sky-50/20"><LocalizedText text={"Req. s/ Plan MDS"} /></TableHead>
+                        <TableHead className="text-right text-[10px] font-black text-sky-600 uppercase w-[140px] bg-sky-50/20"><LocalizedText text={"Req. s/ Plan AW"} /></TableHead>
+                        <TableHead className="text-right pr-8 text-[10px] font-black text-[#5C4033] uppercase w-[160px] bg-[#A67B5B]/5"><LocalizedText text={"Necesidad Compra MDS"} /></TableHead>
+                        <TableHead className="text-right pr-8 text-[10px] font-black text-[#5C4033] uppercase w-[160px] bg-[#A67B5B]/5"><LocalizedText text={"Necesidad Compra AW"} /></TableHead>
+                        <TableHead className="text-right pr-8 text-[10px] font-black text-destructive uppercase w-[160px] bg-red-50/40"><LocalizedText text={"Necesidad Compra Global"} /></TableHead>
                       </TableRow>
                     </TableHeader>
                      <TableBody>
@@ -2232,10 +2234,10 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 no-print">
                 <Card className="p-6 border-slate-200 rounded-3xl bg-slate-50/50 border-dashed border-2">
                   <h4 className="text-xs font-black text-slate-900 uppercase tracking-widest mb-4 flex items-center gap-2">
-                    <Info className="h-4 w-4 text-[#A67B5B]" /> Lógica de Necesidad de Compra
+                    <Info className="h-4 w-4 text-[#A67B5B]" /> <LocalizedText text={"Lógica de Necesidad de Compra"} />
                   </h4>
                   <p className="text-[11px] font-bold text-slate-600 leading-relaxed uppercase">
-                    La <span className="text-destructive font-black">Necesidad de Compra</span> se activa cuando el Requerimiento según Plan de Producción supera al Stock Disponible total (Logística + Planta) por sección. Se muestra el desglose <span className="text-sky-700 font-black">MDS</span> y <span className="text-sky-700 font-black">AW</span>, y la <span className="text-destructive font-black">Necesidad Global</span> es la suma de ambas. En cada caso se incluye un <span className="text-[#5C4033] font-black">Margen de Seguridad del 10%</span> sobre el faltante detectado.
+                    <LocalizedText text={"La"} /> <span className="text-destructive font-black"><LocalizedText text={"Necesidad de Compra"} /></span> <LocalizedText text={"se activa cuando el Requerimiento según Plan de Producción supera al Stock Disponible total (Logística + Planta) por sección. Se muestra el desglose"} /> <span className="text-sky-700 font-black"><LocalizedText text={"MDS"} /></span> <LocalizedText text={"y"} /> <span className="text-sky-700 font-black"><LocalizedText text={"AW"} /></span><LocalizedText text={", y la"} /> <span className="text-destructive font-black"><LocalizedText text={"Necesidad Global"} /></span> <LocalizedText text={"es la suma de ambas. En cada caso se incluye un"} /> <span className="text-[#5C4033] font-black"><LocalizedText text={"Margen de Seguridad del 10%"} /></span> <LocalizedText text={"sobre el faltante detectado."} />
                   </p>
                 </Card>
                 <div className="flex flex-col justify-center bg-white p-6 rounded-3xl border border-slate-100 shadow-sm">
@@ -2243,16 +2245,16 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                       <div className="bg-emerald-50 p-2 rounded-xl text-emerald-600">
                          <ClipboardCheck className="h-5 w-5" />
                       </div>
-                      <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-tight">Estado de Suministros</span>
+                      <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-tight"><LocalizedText text={"Estado de Suministros"} /></span>
                    </div>
                     <p className="text-[13px] font-bold text-slate-700 uppercase">
-                       El sistema ha detectado {ALL_MATERIALS_LIST.filter(m => {
+                       <LocalizedText text={"El sistema ha detectado"} /> {ALL_MATERIALS_LIST.filter(m => {
                           const code = m.code;
                           if (!code) return false;
                           const req = (materialRequirements.mdsReqPlan[code] || 0) + (materialRequirements.awReqPlan[code] || 0);
                           const stock = (materialRequirements.mdsStock[code] || 0) + (materialRequirements.awStock[code] || 0);
                           return req - stock > 0;
-                        }).length} materiales con necesidad de compra inmediata para cumplir el plan.
+                        }).length} <LocalizedText text={"materiales con necesidad de compra inmediata para cumplir el plan."} />
                      </p>
                  </div>
               </div>
@@ -2261,19 +2263,19 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
         </TabsContent>
         <TabsContent value="semestral" className="m-0 space-y-6">
           <Card className="rounded-3xl border-[#A67B5B]/20 bg-[#A67B5B]/5 p-6">
-            <p className="text-[10px] font-black uppercase tracking-widest text-[#5C4033]">Pronóstico semestral · {semestralPeriodLabel}</p>
+            <p className="text-[10px] font-black uppercase tracking-widest text-[#5C4033]"><LocalizedText text={"Pronóstico semestral ·"} /> {semestralPeriodLabel}</p>
             <p className="mt-2 text-[11px] font-bold uppercase tracking-wide text-slate-600">
-              Proyección y requerimientos x 6. Inventarios tomados únicamente del MDS en el mes inicial: {MONTH_OPTIONS[selectedMonth]} {selectedYear}.
+              <LocalizedText text={"Proyección y requerimientos x 6. Inventarios tomados únicamente del MDS en el mes inicial:"} /> {MONTH_OPTIONS[selectedMonth]} {selectedYear}.
             </p>
           </Card>
           <Tabs defaultValue="plan-produccion" className="w-full">
             <div className="mb-6 flex w-fit items-center rounded-full border border-slate-200 bg-slate-100/20 p-1">
               <TabsList className="h-auto bg-transparent p-0">
                 <TabsTrigger value="plan-produccion" className={tabsTriggerClass}>
-                  <TrendingUp className="h-3.5 w-3.5" /> Planificación de Producción
+                  <TrendingUp className="h-3.5 w-3.5" /> <LocalizedText text={"Planificación de Producción"} />
                 </TabsTrigger>
                 <TabsTrigger value="requisicion" className={tabsTriggerClass}>
-                  <ClipboardCheck className="h-3.5 w-3.5" /> Requisición de Materiales
+                  <ClipboardCheck className="h-3.5 w-3.5" /> <LocalizedText text={"Requisición de Materiales"} />
                 </TabsTrigger>
               </TabsList>
             </div>
@@ -2281,8 +2283,8 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
               <Card className="overflow-hidden rounded-[2.5rem] border-slate-200 bg-white shadow-xl shadow-slate-200/40">
                 <div className="flex items-center justify-between bg-[#A67B5B] px-8 py-5 text-white">
                   <div>
-                    <h3 className="font-black text-sm uppercase tracking-widest">Resumen Consolidado de Necesidades (Semestral)</h3>
-                    <p className="mt-1 text-[10px] font-bold uppercase tracking-widest text-slate-100/70">{semestralPeriodLabel} · Inventario inicial MDS</p>
+                    <h3 className="font-black text-sm uppercase tracking-widest"><LocalizedText text={"Resumen Consolidado de Necesidades (Semestral)"} /></h3>
+                    <p className="mt-1 text-[10px] font-bold uppercase tracking-widest text-slate-100/70">{semestralPeriodLabel} <LocalizedText text={"· Inventario inicial MDS"} /></p>
                   </div>
                   <Button
                     variant="ghost"
@@ -2295,7 +2297,7 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                     })}
                     className="gap-2 font-bold text-white hover:bg-white/10"
                   >
-                    <FileDown className="h-4 w-4" /> PDF
+                    <FileDown className="h-4 w-4" /> <LocalizedText text={"PDF"} />
                   </Button>
                 </div>
                 <ScrollArea className="h-[600px]">
@@ -2303,12 +2305,12 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                     <Table>
                       <TableHeader className="sticky top-0 z-10 bg-white">
                         <TableRow className="h-12 border-b border-slate-200 bg-slate-50 hover:bg-slate-50">
-                          <TableHead className="min-w-[250px] pl-8 text-[10px] font-black uppercase text-slate-400">Sabor / SKU</TableHead>
-                          <TableHead className="w-[100px] text-center text-[10px] font-black uppercase text-slate-400">Formato</TableHead>
-                          <TableHead className="w-[140px] text-right text-[10px] font-black uppercase text-primary">Proy. Ventas (6 meses)</TableHead>
-                          <TableHead className="w-[120px] text-right text-[10px] font-black uppercase text-amber-600">Inv. PT inicial</TableHead>
-                          <TableHead className="w-[160px] bg-sky-50/30 text-right text-[10px] font-black uppercase text-sky-600">Plan Producción (6 meses)</TableHead>
-                          <TableHead className="w-[130px] pr-8 text-right text-[10px] font-black uppercase text-[#5C4033]">Saldo Final</TableHead>
+                          <TableHead className="min-w-[250px] pl-8 text-[10px] font-black uppercase text-slate-400"><LocalizedText text={"Sabor / SKU"} /></TableHead>
+                          <TableHead className="w-[100px] text-center text-[10px] font-black uppercase text-slate-400"><LocalizedText text={"Formato"} /></TableHead>
+                          <TableHead className="w-[140px] text-right text-[10px] font-black uppercase text-primary"><LocalizedText text={"Proy. Ventas (6 meses)"} /></TableHead>
+                          <TableHead className="w-[120px] text-right text-[10px] font-black uppercase text-amber-600"><LocalizedText text={"Inv. PT inicial"} /></TableHead>
+                          <TableHead className="w-[160px] bg-sky-50/30 text-right text-[10px] font-black uppercase text-sky-600"><LocalizedText text={"Plan Producción (6 meses)"} /></TableHead>
+                          <TableHead className="w-[130px] pr-8 text-right text-[10px] font-black uppercase text-[#5C4033]"><LocalizedText text={"Saldo Final"} /></TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
@@ -2345,8 +2347,8 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
               <Card className="overflow-hidden rounded-[2.5rem] border-slate-200 bg-white shadow-xl shadow-slate-200/40">
                 <div className="flex items-center justify-between bg-[#A67B5B] px-8 py-5 text-white">
                   <div>
-                    <h3 className="font-black text-sm uppercase tracking-widest">Explosión de Materiales y Necesidad de Compra (Semestral)</h3>
-                    <p className="mt-1 text-[10px] font-bold uppercase tracking-widest text-slate-100/70">{semestralPeriodLabel} · Requerimientos x 6 · Stock MDS del mes inicial</p>
+                    <h3 className="font-black text-sm uppercase tracking-widest"><LocalizedText text={"Explosión de Materiales y Necesidad de Compra (Semestral)"} /></h3>
+                    <p className="mt-1 text-[10px] font-bold uppercase tracking-widest text-slate-100/70">{semestralPeriodLabel} <LocalizedText text={"· Requerimientos x 6 · Stock MDS del mes inicial"} /></p>
                   </div>
                   <Button
                     variant="ghost"
@@ -2360,21 +2362,21 @@ export function PurchasingModule({ onPrintRequirements, onPrintSalesProjection, 
                     })}
                     className="gap-2 font-bold text-white hover:bg-white/10"
                   >
-                    <FileDown className="h-4 w-4" /> PDF
+                    <FileDown className="h-4 w-4" /> <LocalizedText text={"PDF"} />
                   </Button>
                 </div>
                 <div className="overflow-x-auto">
                   <Table>
                     <TableHeader>
                       <TableRow className="h-12 border-b border-slate-200 bg-slate-50 hover:bg-slate-50">
-                        <TableHead className="min-w-[200px] pl-8 text-[10px] font-black uppercase text-slate-400">Material / Insumo</TableHead>
-                        <TableHead className="w-[130px] text-right text-[10px] font-black uppercase text-slate-500">Req. Ventas (6 meses)</TableHead>
-                        <TableHead className="w-[130px] text-right text-[10px] font-black uppercase text-amber-600">Stock inicial MDS</TableHead>
-                        <TableHead className="w-[150px] bg-sky-50/20 text-right text-[10px] font-black uppercase text-sky-600">Req. Plan MDS (6 meses)</TableHead>
-                        <TableHead className="w-[150px] bg-sky-50/20 text-right text-[10px] font-black uppercase text-sky-600">Req. Plan AW (6 meses)</TableHead>
-                        <TableHead className="w-[155px] bg-[#A67B5B]/5 pr-8 text-right text-[10px] font-black uppercase text-[#5C4033]">Compra MDS (+10%)</TableHead>
-                        <TableHead className="w-[155px] bg-[#A67B5B]/5 pr-8 text-right text-[10px] font-black uppercase text-[#5C4033]">Compra AW (+10%)</TableHead>
-                        <TableHead className="w-[160px] bg-red-50/40 pr-8 text-right text-[10px] font-black uppercase text-destructive">Compra Global</TableHead>
+                        <TableHead className="min-w-[200px] pl-8 text-[10px] font-black uppercase text-slate-400"><LocalizedText text={"Material / Insumo"} /></TableHead>
+                        <TableHead className="w-[130px] text-right text-[10px] font-black uppercase text-slate-500"><LocalizedText text={"Req. Ventas (6 meses)"} /></TableHead>
+                        <TableHead className="w-[130px] text-right text-[10px] font-black uppercase text-amber-600"><LocalizedText text={"Stock inicial MDS"} /></TableHead>
+                        <TableHead className="w-[150px] bg-sky-50/20 text-right text-[10px] font-black uppercase text-sky-600"><LocalizedText text={"Req. Plan MDS (6 meses)"} /></TableHead>
+                        <TableHead className="w-[150px] bg-sky-50/20 text-right text-[10px] font-black uppercase text-sky-600"><LocalizedText text={"Req. Plan AW (6 meses)"} /></TableHead>
+                        <TableHead className="w-[155px] bg-[#A67B5B]/5 pr-8 text-right text-[10px] font-black uppercase text-[#5C4033]"><LocalizedText text={"Compra MDS (+10%)"} /></TableHead>
+                        <TableHead className="w-[155px] bg-[#A67B5B]/5 pr-8 text-right text-[10px] font-black uppercase text-[#5C4033]"><LocalizedText text={"Compra AW (+10%)"} /></TableHead>
+                        <TableHead className="w-[160px] bg-red-50/40 pr-8 text-right text-[10px] font-black uppercase text-destructive"><LocalizedText text={"Compra Global"} /></TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>

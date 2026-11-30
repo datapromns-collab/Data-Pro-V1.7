@@ -1,6 +1,7 @@
 "use client";
 
-import React from 'react';
+
+import { LocalizedText , useLanguage } from '@/components/LanguageProvider';import React from 'react';
 import { format } from 'date-fns';
 import { jsPDF } from 'jspdf';
 import html2canvas from 'html2canvas';
@@ -43,6 +44,7 @@ const ALL_MATERIALS_LIST = [
 ];
 
 export function InventoryReport({ section = 'mds', type, data, periodLabel }: InventoryReportProps) {
+  const { dateLocale } = useLanguage();
   const { finishedProductInventory, logisticsInventory, plantInventory } = data;
 
   const isYellow = type === 'product-finished';
@@ -92,21 +94,21 @@ export function InventoryReport({ section = 'mds', type, data, periodLabel }: In
     {/* PDF export button placed below header */}
     <div className="flex justify-end mb-4 no-print">
       <button onClick={handleExportPDF} style={{ backgroundColor: primaryColor }} className="pointer-events-auto px-4 py-2 text-white rounded hover:opacity-90 transition">
-        Exportar PDF
+        <LocalizedText text={"Exportar PDF"} />
       </button>
     </div>
 
       <div className={`purchasing-report-header mb-6 border-b-2 pb-4 flex justify-between items-center`} style={{ borderColor: primaryColor }}>
         <div className="flex-1">
           <h1 className="text-xl font-headline font-black text-slate-900 leading-tight uppercase">{titleMap[type]} ({section.toUpperCase()})</h1>
-          <p className="font-black text-[10px] uppercase tracking-widest mt-1" style={{ color: primaryColor }}>Sistema de Gestión de Compras e Inventarios</p>
+          <p className="font-black text-[10px] uppercase tracking-widest mt-1" style={{ color: primaryColor }}><LocalizedText text={"Sistema de Gestión de Compras e Inventarios"} /></p>
         </div>
       <div className="flex-1 text-right">
-        <p className="text-[8px] font-black uppercase tracking-widest mb-0.5" style={{ color: primaryColor }}>Confidencial - Planta</p>
+        <p className="text-[8px] font-black uppercase tracking-widest mb-0.5" style={{ color: primaryColor }}><LocalizedText text={"Confidencial - Planta"} /></p>
         <p className="text-[10px] text-slate-500 font-bold uppercase">
-          {periodLabel ?? format(new Date(), "EEEE dd 'de' MMMM yyyy", { locale: es })}
+          {periodLabel ?? format(new Date(), "EEEE dd 'de' MMMM yyyy", { locale: dateLocale })}
         </p>
-        <p className="text-[8px] text-slate-400 font-medium italic">Emitido: {format(new Date(), "HH:mm:ss")}</p>
+        <p className="text-[8px] text-slate-400 font-medium italic"><LocalizedText text={"Emitido:"} /> {format(new Date(), "HH:mm:ss")}</p>
       </div>
     </div>
   </>
@@ -117,11 +119,11 @@ export function InventoryReport({ section = 'mds', type, data, periodLabel }: In
       <table className="purchasing-report-table w-full border-collapse text-[9pt]">
         <thead>
           <tr className="text-white font-black uppercase text-center h-10" style={{ backgroundColor: primaryColor }}>
-            <th className="px-4 py-0 border border-white/20 text-left">SABOR / PRODUCTO</th>
+            <th className="px-4 py-0 border border-white/20 text-left"><LocalizedText text={"SABOR / PRODUCTO"} /></th>
             {PRESENTATIONS.map(pres => (
               <th key={pres} className="px-2 py-0 border border-white/20 w-24">{pres}</th>
             ))}
-            <th className="px-4 py-0 border border-white/20 w-28" style={{ backgroundColor: isYellow ? '#D97706' : '#8B6E58' }}>TOTAL</th>
+            <th className="px-4 py-0 border border-white/20 w-28" style={{ backgroundColor: isYellow ? '#D97706' : '#8B6E58' }}><LocalizedText text={"TOTAL"} /></th>
           </tr>
         </thead>
         <tbody>
@@ -146,7 +148,7 @@ export function InventoryReport({ section = 'mds', type, data, periodLabel }: In
         </tbody>
         <tfoot className="text-white font-black" style={{ backgroundColor: isYellow ? '#D97706' : '#8B6E58' }}>
           <tr className="h-10">
-            <td className="px-4 py-0 uppercase">TOTALES POR FORMATO</td>
+            <td className="px-4 py-0 uppercase"><LocalizedText text={"TOTALES POR FORMATO"} /></td>
             {PRESENTATIONS.map(pres => (
               <td key={pres} className="px-2 py-0 text-right tabular-nums">
                 {PRODUCT_LIST.reduce((acc, p) => acc + (finishedProductInventory[p]?.[pres] || 0), 0).toLocaleString('es-ES')}
@@ -166,17 +168,17 @@ export function InventoryReport({ section = 'mds', type, data, periodLabel }: In
       <table className="purchasing-report-table w-full border-collapse text-[9pt]">
         <thead>
           <tr className="text-white font-black uppercase h-10" style={{ backgroundColor: primaryColor }}>
-            <th className="px-4 py-0 border border-white/20 text-left">CÓDIGO SAP</th>
-            <th className="px-4 py-0 border border-white/20 text-left">MATERIAL / INSUMO</th>
-            <th className="px-2 py-0 border border-white/20 text-center w-20">UNIDAD</th>
+            <th className="px-4 py-0 border border-white/20 text-left"><LocalizedText text={"CÓDIGO SAP"} /></th>
+            <th className="px-4 py-0 border border-white/20 text-left"><LocalizedText text={"MATERIAL / INSUMO"} /></th>
+            <th className="px-2 py-0 border border-white/20 text-center w-20"><LocalizedText text={"UNIDAD"} /></th>
             {inventorySource === 'available' ? (
               <>
-                <th className="px-3 py-0 border border-white/20 text-right w-28">LOGÍSTICA</th>
-                <th className="px-3 py-0 border border-white/20 text-right w-28">PLANTA</th>
-                <th className="px-4 py-0 border border-white/20 text-right w-32" style={{ backgroundColor: '#8B6E58' }}>DISPONIBLE</th>
+                <th className="px-3 py-0 border border-white/20 text-right w-28"><LocalizedText text={"LOGÍSTICA"} /></th>
+                <th className="px-3 py-0 border border-white/20 text-right w-28"><LocalizedText text={"PLANTA"} /></th>
+                <th className="px-4 py-0 border border-white/20 text-right w-32" style={{ backgroundColor: '#8B6E58' }}><LocalizedText text={"DISPONIBLE"} /></th>
               </>
             ) : (
-              <th className="px-4 py-0 border border-white/20 text-right w-40">STOCK ACTUAL</th>
+              <th className="px-4 py-0 border border-white/20 text-right w-40"><LocalizedText text={"STOCK ACTUAL"} /></th>
             )}
           </tr>
         </thead>
@@ -224,21 +226,21 @@ export function InventoryReport({ section = 'mds', type, data, periodLabel }: In
 
       {type === 'product-finished' && (
         <div className="space-y-6">
-          <h2 className="text-sm font-black text-slate-800 uppercase tracking-tight border-l-4 pl-2 py-1 bg-slate-50" style={{ borderLeftColor: primaryColor }}>I. Existencias de Producto Terminado</h2>
+          <h2 className="text-sm font-black text-slate-800 uppercase tracking-tight border-l-4 pl-2 py-1 bg-slate-50" style={{ borderLeftColor: primaryColor }}><LocalizedText text={"I. Existencias de Producto Terminado"} /></h2>
           {renderProductFinishedTable()}
         </div>
       )}
 
       {type === 'logistics' && (
         <div className="space-y-6">
-          <h2 className="text-sm font-black text-slate-800 uppercase tracking-tight border-l-4 pl-2 py-1 bg-slate-50" style={{ borderLeftColor: primaryColor }}>I. Inventario Centralizado (Logística)</h2>
+          <h2 className="text-sm font-black text-slate-800 uppercase tracking-tight border-l-4 pl-2 py-1 bg-slate-50" style={{ borderLeftColor: primaryColor }}><LocalizedText text={"I. Inventario Centralizado (Logística)"} /></h2>
           {renderMaterialsTable('logistics')}
         </div>
       )}
 
       {type === 'plant' && (
         <div className="space-y-6">
-          <h2 className="text-sm font-black text-slate-800 uppercase tracking-tight border-l-4 pl-2 py-1 bg-slate-50" style={{ borderLeftColor: primaryColor }}>I. Inventario de Piso (Planta)</h2>
+          <h2 className="text-sm font-black text-slate-800 uppercase tracking-tight border-l-4 pl-2 py-1 bg-slate-50" style={{ borderLeftColor: primaryColor }}><LocalizedText text={"I. Inventario de Piso (Planta)"} /></h2>
           {renderMaterialsTable('plant')}
         </div>
       )}
@@ -246,19 +248,19 @@ export function InventoryReport({ section = 'mds', type, data, periodLabel }: In
       {type === 'available' && (
         <div className="space-y-10">
           <div>
-            <h2 className="text-sm font-black text-slate-800 uppercase tracking-tight border-l-4 pl-2 py-1 bg-slate-50 mb-4" style={{ borderLeftColor: '#F59E0B' }}>I. Consolidado de Producto Terminado</h2>
+            <h2 className="text-sm font-black text-slate-800 uppercase tracking-tight border-l-4 pl-2 py-1 bg-slate-50 mb-4" style={{ borderLeftColor: '#F59E0B' }}><LocalizedText text={"I. Consolidado de Producto Terminado"} /></h2>
             {renderProductFinishedTable()}
           </div>
           <div>
-            <h2 className="text-sm font-black text-slate-800 uppercase tracking-tight border-l-4 pl-2 py-1 bg-slate-50 mb-4" style={{ borderLeftColor: '#A67B5B' }}>II. Consolidado de Materiales e Insumos (Logística + Planta)</h2>
+            <h2 className="text-sm font-black text-slate-800 uppercase tracking-tight border-l-4 pl-2 py-1 bg-slate-50 mb-4" style={{ borderLeftColor: '#A67B5B' }}><LocalizedText text={"II. Consolidado de Materiales e Insumos (Logística + Planta)"} /></h2>
             {renderMaterialsTable('available')}
           </div>
         </div>
       )}
 
       <div className="mt-12 pt-4 border-t border-slate-200 flex justify-between items-center text-[7px] text-slate-400 font-black uppercase tracking-widest">
-        <span>DATA PRO - SISTEMA DE GESTIÓN DE ALMACENES - MULTINACIONAL DE SABORES</span>
-        <span>Página 1 de 1</span>
+        <span><LocalizedText text={"DATA PRO - SISTEMA DE GESTIÓN DE ALMACENES - MULTINACIONAL DE SABORES"} /></span>
+        <span><LocalizedText text={"Página 1 de 1"} /></span>
       </div>
     </div>
   );

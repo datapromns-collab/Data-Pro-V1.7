@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useEffect, useMemo, useRef, createContext, useContext, useCallback } from 'react';
+
+import { LocalizedText , useLanguage } from '@/components/LanguageProvider';import React, { useState, useEffect, useMemo, useRef, createContext, useContext, useCallback } from 'react';
 import { useRemoteCollection } from '@/hooks/use-remote-collection';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
@@ -306,6 +307,7 @@ function computeWeekTotals(data: JarabesData, weekDays: Date[], costoAzucar?: nu
 }
 
 function RealKgPerSackInput({ selectedFecha, value, onChange }: { selectedFecha?: Date; value?: number; onChange?: (value: number | undefined) => void }) {
+  const { dateLocale , translate} = useLanguage();
   const { data, setData } = useJarabes();
   const dateKey = selectedFecha ? dk(selectedFecha) : null;
   const [localValue, setLocalValue] = useState<string>('');
@@ -341,20 +343,21 @@ function RealKgPerSackInput({ selectedFecha, value, onChange }: { selectedFecha?
 
   return (
     <div className="flex items-center gap-2 ml-auto">
-      <label className="text-[10px] font-black uppercase tracking-widest text-slate-600 whitespace-nowrap">KG por Saco Real</label>
+      <label className="text-[10px] font-black uppercase tracking-widest text-slate-600 whitespace-nowrap"><LocalizedText text={"KG por Saco Real"} /></label>
       <input
         type="text"
         inputMode="decimal"
         value={localValue}
         onChange={(e) => handleChange(e.target.value)}
         className="w-20 h-8 text-[10px] font-bold text-center bg-white border border-slate-200 rounded focus:outline-none focus:ring-1 focus:ring-orange-500 focus:border-orange-500"
-        placeholder="50"
+        placeholder={translate("50")}
       />
     </div>
   );
 }
 
 function CostoAzucarInput({ selectedFecha, onUpdate, onChange }: { selectedFecha?: Date; onUpdate?: () => void; onChange?: (value: number | undefined) => void }) {
+  const { dateLocale , translate} = useLanguage();
   const { data, setData } = useJarabes();
   const dateKey = selectedFecha ? dk(selectedFecha) : null;
   const [value, setValue] = useState<string>('');
@@ -393,20 +396,21 @@ function CostoAzucarInput({ selectedFecha, onUpdate, onChange }: { selectedFecha
 
   return (
     <div className="flex items-center gap-2 ml-auto">
-      <label className="text-[10px] font-black uppercase tracking-widest text-slate-600 whitespace-nowrap">Costo Azúcar</label>
+      <label className="text-[10px] font-black uppercase tracking-widest text-slate-600 whitespace-nowrap"><LocalizedText text={"Costo Azúcar"} /></label>
       <input
         type="text"
         inputMode="decimal"
         value={value}
         onChange={(e) => handleChange(e.target.value)}
         className="w-24 h-8 text-[10px] font-bold text-center bg-white border border-slate-200 rounded focus:outline-none focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500"
-        placeholder="0.00"
+        placeholder={translate("0.00")}
       />
     </div>
   );
 }
 
 function UbbTable({ mode, selectedFecha, onUpdate }: { mode: 'estandar' | 'promedio'; selectedFecha?: Date; onUpdate?: () => void }) {
+  const { dateLocale, translate } = useLanguage();
   const isGreen = mode === 'promedio';
   const headerBg = isGreen ? 'bg-green-700' : 'bg-blue-700';
   const headerBorder = isGreen ? 'border-green-600' : 'border-blue-600';
@@ -490,12 +494,12 @@ function UbbTable({ mode, selectedFecha, onUpdate }: { mode: 'estandar' | 'prome
       <table className="w-full border-collapse text-center">
         <thead>
           <tr className={`${headerBg} text-white`}>
-            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[25%]`}>Sabor</th>
-            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[15%]`}>UBB Inicial</th>
-            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[15%]`}>UBB Preparado</th>
-            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[15%]`}>UBB Disponible</th>
-            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[15%]`}>UBB Final</th>
-            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[20%]`}>UBB Consumo</th>
+            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[25%]`}><LocalizedText text={"Sabor"} /></th>
+            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[15%]`}><LocalizedText text={"UBB Inicial"} /></th>
+            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[15%]`}><LocalizedText text={"UBB Preparado"} /></th>
+            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[15%]`}><LocalizedText text={"UBB Disponible"} /></th>
+            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[15%]`}><LocalizedText text={"UBB Final"} /></th>
+            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[20%]`}><LocalizedText text={"UBB Consumo"} /></th>
           </tr>
         </thead>
         <tbody>
@@ -516,7 +520,7 @@ function UbbTable({ mode, selectedFecha, onUpdate }: { mode: 'estandar' | 'prome
                     value={values[sabor]?.inicial || ''}
                     onChange={(e) => handleChange(sabor, 'inicial', e.target.value)}
                     className={inputClass}
-                    placeholder="0"
+                    placeholder={translate("0")}
                   />
                 </td>
                 <td className={inputCellClass}>
@@ -526,7 +530,7 @@ function UbbTable({ mode, selectedFecha, onUpdate }: { mode: 'estandar' | 'prome
                     value={values[sabor]?.preparado || ''}
                     onChange={(e) => handleChange(sabor, 'preparado', e.target.value)}
                     className={inputClass}
-                    placeholder="0"
+                    placeholder={translate("0")}
                   />
                 </td>
                 <td className={inputCellClass}>
@@ -541,7 +545,7 @@ function UbbTable({ mode, selectedFecha, onUpdate }: { mode: 'estandar' | 'prome
                     value={values[sabor]?.final || ''}
                     onChange={(e) => handleChange(sabor, 'final', e.target.value)}
                     className={inputClass}
-                    placeholder="0"
+                    placeholder={translate("0")}
                   />
                 </td>
                 <td className={inputCellClass}>
@@ -556,7 +560,7 @@ function UbbTable({ mode, selectedFecha, onUpdate }: { mode: 'estandar' | 'prome
       </table>
       {isEmpty && (
         <div className="px-3 py-2 text-[10px] font-bold uppercase tracking-widest text-slate-400 border-t border-slate-200 bg-white">
-          Sin datos para la fecha seleccionada
+          <LocalizedText text={"Sin datos para la fecha seleccionada"} />
         </div>
       )}
     </div>
@@ -564,6 +568,7 @@ function UbbTable({ mode, selectedFecha, onUpdate }: { mode: 'estandar' | 'prome
 }
 
 function SugarTable({ selectedFecha, mode = 'estandar', realKgPerSack, onUpdate }: { selectedFecha?: Date; mode?: 'estandar' | 'promedio'; realKgPerSack?: number; onUpdate?: () => void }) {
+  const { dateLocale } = useLanguage();
   const isPromedio = mode === 'promedio';
   const headerBg = isPromedio ? 'bg-orange-600' : 'bg-yellow-500';
   const headerBorder = isPromedio ? 'border-orange-600' : 'border-yellow-600';
@@ -647,24 +652,24 @@ function SugarTable({ selectedFecha, mode = 'estandar', realKgPerSack, onUpdate 
       <table className="w-full border-collapse text-center">
         <thead>
           <tr className={`${headerBg} text-white`}>
-            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest`} rowSpan={2}>PROVEEDOR</th>
-            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest`} colSpan={2}>INV. INICIAL DE AZUCAR REFINADA</th>
-            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest`} colSpan={2}>RECEPCION DE AZUCAR</th>
-            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest`} colSpan={2}>AZUCAR DISPONIBLE</th>
-            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest`} colSpan={2}>INV. FINAL DE AZUCAR</th>
-            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest`} colSpan={2}>CONSUMO TURNO</th>
+            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest`} rowSpan={2}><LocalizedText text={"PROVEEDOR"} /></th>
+            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest`} colSpan={2}><LocalizedText text={"INV. INICIAL DE AZUCAR REFINADA"} /></th>
+            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest`} colSpan={2}><LocalizedText text={"RECEPCION DE AZUCAR"} /></th>
+            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest`} colSpan={2}><LocalizedText text={"AZUCAR DISPONIBLE"} /></th>
+            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest`} colSpan={2}><LocalizedText text={"INV. FINAL DE AZUCAR"} /></th>
+            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest`} colSpan={2}><LocalizedText text={"CONSUMO TURNO"} /></th>
           </tr>
           <tr className={`${headerBg} text-white`}>
-            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest`}>CANT. SACOS</th>
-            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest`}>KG</th>
-            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest`}>CANT. SACOS</th>
-            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest`}>KG</th>
-            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest`}>CANT. SACOS</th>
-            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest`}>KG</th>
-            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest`}>CANT. SACOS</th>
-            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest`}>KG</th>
-            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest`}>CANT. SACOS</th>
-            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest`}>KG</th>
+            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest`}><LocalizedText text={"CANT. SACOS"} /></th>
+            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest`}><LocalizedText text={"KG"} /></th>
+            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest`}><LocalizedText text={"CANT. SACOS"} /></th>
+            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest`}><LocalizedText text={"KG"} /></th>
+            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest`}><LocalizedText text={"CANT. SACOS"} /></th>
+            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest`}><LocalizedText text={"KG"} /></th>
+            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest`}><LocalizedText text={"CANT. SACOS"} /></th>
+            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest`}><LocalizedText text={"KG"} /></th>
+            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest`}><LocalizedText text={"CANT. SACOS"} /></th>
+            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest`}><LocalizedText text={"KG"} /></th>
           </tr>
         </thead>
         <tbody>
@@ -720,7 +725,7 @@ function SugarTable({ selectedFecha, mode = 'estandar', realKgPerSack, onUpdate 
       </table>
       {isEmpty && (
         <div className="px-3 py-2 text-[10px] font-bold uppercase tracking-widest text-slate-400 border-t border-slate-200 bg-white">
-          Sin datos para la fecha seleccionada
+          <LocalizedText text={"Sin datos para la fecha seleccionada"} />
         </div>
       )}
     </div>
@@ -728,6 +733,7 @@ function SugarTable({ selectedFecha, mode = 'estandar', realKgPerSack, onUpdate 
 }
 
 function TanquesTable({ selectedFecha, realKgPerSack, theme = 'teal', onUpdate }: { selectedFecha?: Date; realKgPerSack?: number; theme?: 'teal' | 'gold'; onUpdate?: () => void }) {
+  const { dateLocale } = useLanguage();
   const { data, setData } = useJarabes();
   const dateKey = selectedFecha ? dk(selectedFecha) : null;
   type TanquesValues = Record<string, TanquesRow>;
@@ -811,15 +817,15 @@ function TanquesTable({ selectedFecha, realKgPerSack, theme = 'teal', onUpdate }
       <table className="w-full border-collapse text-center">
         <thead>
           <tr className={`${headerBg} text-white`}>
-            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest`} rowSpan={2}>PROVEEDOR</th>
-            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest`} colSpan={2}>INV. INICIAL DE AZUCAR REFINADA</th>
-            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest`} colSpan={2}>INV. FINAL DE AZUCAR</th>
+            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest`} rowSpan={2}><LocalizedText text={"PROVEEDOR"} /></th>
+            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest`} colSpan={2}><LocalizedText text={"INV. INICIAL DE AZUCAR REFINADA"} /></th>
+            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest`} colSpan={2}><LocalizedText text={"INV. FINAL DE AZUCAR"} /></th>
           </tr>
           <tr className={`${headerBg} text-white`}>
-            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest`}>CANT. SACOS</th>
-            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest`}>KG</th>
-            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest`}>CANT. SACOS</th>
-            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest`}>KG</th>
+            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest`}><LocalizedText text={"CANT. SACOS"} /></th>
+            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest`}><LocalizedText text={"KG"} /></th>
+            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest`}><LocalizedText text={"CANT. SACOS"} /></th>
+            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest`}><LocalizedText text={"KG"} /></th>
           </tr>
         </thead>
         <tbody>
@@ -851,7 +857,7 @@ function TanquesTable({ selectedFecha, realKgPerSack, theme = 'teal', onUpdate }
       </table>
       {isEmpty && (
         <div className="px-3 py-2 text-[10px] font-bold uppercase tracking-widest text-slate-400 border-t border-slate-200 bg-white">
-          Sin datos para la fecha seleccionada
+          <LocalizedText text={"Sin datos para la fecha seleccionada"} />
         </div>
       )}
     </div>
@@ -888,9 +894,9 @@ function ResumenTable({ selectedFecha, theme = 'amber', kgPerSack = 50, updateCo
       <table className="w-full border-collapse text-center">
         <thead>
           <tr className={`${headerBg} text-white`}>
-            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-1/4`}>ESTANDAR</th>
-            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-1/4`}>FISICO</th>
-            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-1/4`}>DIFERENCIA</th>
+            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-1/4`}><LocalizedText text={"ESTANDAR"} /></th>
+            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-1/4`}><LocalizedText text={"FISICO"} /></th>
+            <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-1/4`}><LocalizedText text={"DIFERENCIA"} /></th>
             <th className={`border ${headerBorder} px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-1/4`}>%</th>
           </tr>
         </thead>
@@ -919,7 +925,7 @@ function ResumenTable({ selectedFecha, theme = 'amber', kgPerSack = 50, updateCo
       </table>
       {showEmptyMessage && (
         <div className="px-3 py-2 text-[10px] font-bold uppercase tracking-widest text-slate-400 border-t border-slate-200 bg-white">
-          Sin datos para la fecha seleccionada
+          <LocalizedText text={"Sin datos para la fecha seleccionada"} />
         </div>
       )}
     </div>
@@ -929,6 +935,7 @@ function ResumenTable({ selectedFecha, theme = 'amber', kgPerSack = 50, updateCo
 const DIAS_SEMANA = ['LUNES', 'MARTES', 'MIÉRCOLES', 'JUEVES', 'VIERNES', 'SÁBADO', 'DOMINGO'];
 
 function REstandarSemTable({ selectedFecha, costoAzucar, onPrintWeeklyStandard, onFisicoSemanal }: { selectedFecha?: Date; costoAzucar?: number; onPrintWeeklyStandard?: (html: string, filename?: string) => void; onFisicoSemanal?: (weekStart: Date, monthRef: Date, fisico: number) => void }) {
+  const { dateLocale } = useLanguage();
   const { data, setData } = useJarabes();
   const weekDays = useMemo(() => {
     if (!selectedFecha) return [];
@@ -942,7 +949,7 @@ function REstandarSemTable({ selectedFecha, costoAzucar, onPrintWeeklyStandard, 
       const merma = costoAzucar ? Math.round(resumen.diferencia * costoAzucar * 100) / 100 : 0;
       return {
         fecha: format(fecha, 'd/M/yyyy'),
-        dia: format(fecha, 'EEEE', { locale: es }).toUpperCase(),
+        dia: format(fecha, 'EEEE', { locale: dateLocale }).toUpperCase(),
         estandar: resumen.estandar,
         fisico: resumen.fisico,
         diferencia: resumen.diferencia,
@@ -977,13 +984,13 @@ function REstandarSemTable({ selectedFecha, costoAzucar, onPrintWeeklyStandard, 
     onFisicoSemanal?.(weekDays[0], selectedFecha, totals.fisico);
   }, [weekDays, selectedFecha, totals.fisico, isEmpty, onFisicoSemanal]);
 
-  const semanaNumero = weekDays.length > 0 ? format(weekDays[0], 'w', { locale: es }) : '';
-  const mesNombre = selectedFecha ? format(selectedFecha, 'MMMM', { locale: es }) : '';
+  const semanaNumero = weekDays.length > 0 ? format(weekDays[0], 'w', { locale: dateLocale, weekStartsOn: 1, firstWeekContainsDate: 4 }) : '';
+  const mesNombre = selectedFecha ? format(selectedFecha, 'MMMM', { locale: dateLocale }) : '';
 
   const handlePrint = () => {
     if (!containerRef.current || !onPrintWeeklyStandard) return;
     const html = containerRef.current.innerHTML;
-    const semanaNumero = weekDays.length > 0 ? format(weekDays[0], 'w', { locale: es }) : '';
+    const semanaNumero = weekDays.length > 0 ? format(weekDays[0], 'w', { locale: dateLocale, weekStartsOn: 1, firstWeekContainsDate: 4 }) : '';
     const filename = `Resumen de Azucar (Estandar) Semanal - Semana ${semanaNumero}`;
     onPrintWeeklyStandard(html, filename);
   };
@@ -992,26 +999,26 @@ function REstandarSemTable({ selectedFecha, costoAzucar, onPrintWeeklyStandard, 
     <div ref={containerRef} className="space-y-4 print:space-y-8 w-full">
       <div className="flex justify-end">
         <Button variant="outline" size="sm" onClick={handlePrint} className="pointer-events-auto h-8 text-[10px] font-bold uppercase tracking-widest no-print">
-          Imprimir PDF
+          <LocalizedText text={"Imprimir PDF"} />
         </Button>
       </div>
 
       <div className="print-only">
-        <h1 className="text-center text-lg font-black text-slate-900 uppercase tracking-widest mb-1">Resumen de Azucar (Estandar) Semanal</h1>
-        <p className="text-center text-xs font-bold text-slate-600 uppercase tracking-widest mb-1">Semana {semanaNumero}</p>
-        <p className="text-center text-xs font-bold text-slate-600 uppercase tracking-widest mb-3">Mes {mesNombre.toUpperCase()}</p>
+        <h1 className="text-center text-lg font-black text-slate-900 uppercase tracking-widest mb-1"><LocalizedText text={"Resumen de Azucar (Estandar) Semanal"} /></h1>
+        <p className="text-center text-xs font-bold text-slate-600 uppercase tracking-widest mb-1"><LocalizedText text={"Semana"} /> {semanaNumero}</p>
+        <p className="text-center text-xs font-bold text-slate-600 uppercase tracking-widest mb-3"><LocalizedText text={"Mes"} /> {mesNombre.toUpperCase()}</p>
       </div>
       <div className="dark-sugar-yield-table border border-slate-300 rounded-xl overflow-hidden bg-white">
         <table className="w-full border-collapse text-center">
           <thead>
             <tr className="bg-blue-700 text-white">
-              <th className="border border-blue-600 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]">Fecha</th>
-              <th className="border border-blue-600 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]">Día</th>
-              <th className="border border-blue-600 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[12%]">Estandar</th>
-              <th className="border border-blue-600 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[12%]">Fisico</th>
-              <th className="border border-blue-600 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[12%]">Diferencia</th>
+              <th className="border border-blue-600 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]"><LocalizedText text={"Fecha"} /></th>
+              <th className="border border-blue-600 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]"><LocalizedText text={"Día"} /></th>
+              <th className="border border-blue-600 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[12%]"><LocalizedText text={"Estandar"} /></th>
+              <th className="border border-blue-600 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[12%]"><LocalizedText text={"Fisico"} /></th>
+              <th className="border border-blue-600 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[12%]"><LocalizedText text={"Diferencia"} /></th>
               <th className="border border-blue-600 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[12%]">%</th>
-              <th className="border border-blue-600 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[12%]">Merma $</th>
+              <th className="border border-blue-600 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[12%]"><LocalizedText text={"Merma $"} /></th>
             </tr>
           </thead>
           <tbody>
@@ -1040,7 +1047,7 @@ function REstandarSemTable({ selectedFecha, costoAzucar, onPrintWeeklyStandard, 
         </table>
         {isEmpty && (
           <div className="px-3 py-2 text-[10px] font-bold uppercase tracking-widest text-slate-400 border-t border-slate-200 bg-white">
-            Sin datos para la semana seleccionada
+            <LocalizedText text={"Sin datos para la semana seleccionada"} />
           </div>
         )}
       </div>
@@ -1054,19 +1061,19 @@ function REstandarSemTable({ selectedFecha, costoAzucar, onPrintWeeklyStandard, 
           <table className="w-full border-collapse text-center">
             <thead>
               <tr className="bg-yellow-500 text-white">
-                <th className="border border-yellow-400 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]">Fecha</th>
-                <th className="border border-yellow-400 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]">Día</th>
-                <th className="border border-yellow-400 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[12%]">Estandar</th>
-                <th className="border border-yellow-400 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[12%]">Fisico</th>
-                <th className="border border-yellow-400 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[12%]">Diferencia</th>
+                <th className="border border-yellow-400 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]"><LocalizedText text={"Fecha"} /></th>
+                <th className="border border-yellow-400 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]"><LocalizedText text={"Día"} /></th>
+                <th className="border border-yellow-400 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[12%]"><LocalizedText text={"Estandar"} /></th>
+                <th className="border border-yellow-400 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[12%]"><LocalizedText text={"Fisico"} /></th>
+                <th className="border border-yellow-400 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[12%]"><LocalizedText text={"Diferencia"} /></th>
                 <th className="border border-yellow-400 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[12%]">%</th>
-                <th className="border border-yellow-400 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]">Merma $</th>
+                <th className="border border-yellow-400 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]"><LocalizedText text={"Merma $"} /></th>
               </tr>
             </thead>
             <tbody>
               <tr className="bg-yellow-100">
                 <td className="border border-yellow-200 px-2 py-1 text-[10px] font-black text-slate-700" colSpan={2}>
-                  TOTAL SEMANA {selectedFecha ? format(selectedFecha, 'I', { locale: es }) : ''}
+                  <LocalizedText text={"TOTAL SEMANA"} /> {selectedFecha ? format(selectedFecha, 'I', { locale: dateLocale }) : ''}
                 </td>
                 <td className="border border-yellow-200 px-2 py-1 text-[10px] font-black text-slate-700">
                   {totals.estandar.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
@@ -1113,6 +1120,7 @@ function REstandarSemTable({ selectedFecha, costoAzucar, onPrintWeeklyStandard, 
 }
 
 function RPromedioSemTable({ selectedFecha, costoAzucar, realKgPerSack, updateCounter, onPrintWeeklyPromedio }: { selectedFecha?: Date; costoAzucar?: number; realKgPerSack?: number; updateCounter?: number; onPrintWeeklyPromedio?: (html: string, filename?: string) => void }) {
+  const { dateLocale } = useLanguage();
   const { data } = useJarabes();
   const weekDays = useMemo(() => {
     if (!selectedFecha) return [];
@@ -1127,7 +1135,7 @@ function RPromedioSemTable({ selectedFecha, costoAzucar, realKgPerSack, updateCo
       const merma = costoAzucar ? Math.round(resumen.diferencia * costoAzucar * 100) / 100 : 0;
       return {
         fecha: format(fecha, 'd/M/yyyy'),
-        dia: format(fecha, 'EEEE', { locale: es }).toUpperCase(),
+        dia: format(fecha, 'EEEE', { locale: dateLocale }).toUpperCase(),
         estandar: resumen.estandar,
         fisico: resumen.fisico,
         diferencia: resumen.diferencia,
@@ -1154,13 +1162,13 @@ function RPromedioSemTable({ selectedFecha, costoAzucar, realKgPerSack, updateCo
 
   const isEmpty = weekDays.length === 0;
 
-  const semanaNumero = weekDays.length > 0 ? format(weekDays[0], 'w', { locale: es }) : '';
-  const mesNombre = selectedFecha ? format(selectedFecha, 'MMMM', { locale: es }) : '';
+  const semanaNumero = weekDays.length > 0 ? format(weekDays[0], 'w', { locale: dateLocale, weekStartsOn: 1, firstWeekContainsDate: 4 }) : '';
+  const mesNombre = selectedFecha ? format(selectedFecha, 'MMMM', { locale: dateLocale }) : '';
 
   const handlePrint = () => {
     if (!containerRef.current || !onPrintWeeklyPromedio) return;
     const html = containerRef.current.innerHTML;
-    const semanaNumero = weekDays.length > 0 ? format(weekDays[0], 'w', { locale: es }) : '';
+    const semanaNumero = weekDays.length > 0 ? format(weekDays[0], 'w', { locale: dateLocale, weekStartsOn: 1, firstWeekContainsDate: 4 }) : '';
     const filename = `Resumen de Azucar (Promedio) Semanal - Semana ${semanaNumero}`;
     onPrintWeeklyPromedio(html, filename);
   };
@@ -1169,26 +1177,26 @@ function RPromedioSemTable({ selectedFecha, costoAzucar, realKgPerSack, updateCo
      <div ref={containerRef} className="space-y-3 w-full">
       <div className="flex justify-end">
         <Button variant="outline" size="sm" onClick={handlePrint} className="pointer-events-auto h-8 text-[10px] font-bold uppercase tracking-widest no-print">
-          Imprimir PDF
+          <LocalizedText text={"Imprimir PDF"} />
         </Button>
       </div>
 
       <div className="print-only">
-        <h1 className="text-center text-lg font-black text-slate-900 uppercase tracking-widest mb-1">Resumen de Azucar (Promedio) Semanal</h1>
-        <p className="text-center text-xs font-bold text-slate-600 uppercase tracking-widest mb-1">Semana {semanaNumero}</p>
-        <p className="text-center text-xs font-bold text-slate-600 uppercase tracking-widest mb-3">Mes {mesNombre.toUpperCase()}</p>
+        <h1 className="text-center text-lg font-black text-slate-900 uppercase tracking-widest mb-1"><LocalizedText text={"Resumen de Azucar (Promedio) Semanal"} /></h1>
+        <p className="text-center text-xs font-bold text-slate-600 uppercase tracking-widest mb-1"><LocalizedText text={"Semana"} /> {semanaNumero}</p>
+        <p className="text-center text-xs font-bold text-slate-600 uppercase tracking-widest mb-3"><LocalizedText text={"Mes"} /> {mesNombre.toUpperCase()}</p>
       </div>
       <div className="dark-sugar-yield-table border border-slate-300 rounded-xl overflow-hidden bg-white">
         <table className="w-full border-collapse text-center">
           <thead>
             <tr className="bg-emerald-700 text-white">
-              <th className="border border-emerald-600 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]">Fecha</th>
-              <th className="border border-emerald-600 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]">Día</th>
-              <th className="border border-emerald-600 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[12%]">Estandar</th>
-              <th className="border border-emerald-600 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[12%]">Fisico</th>
-              <th className="border border-emerald-600 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[12%]">Diferencia</th>
+              <th className="border border-emerald-600 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]"><LocalizedText text={"Fecha"} /></th>
+              <th className="border border-emerald-600 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]"><LocalizedText text={"Día"} /></th>
+              <th className="border border-emerald-600 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[12%]"><LocalizedText text={"Estandar"} /></th>
+              <th className="border border-emerald-600 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[12%]"><LocalizedText text={"Fisico"} /></th>
+              <th className="border border-emerald-600 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[12%]"><LocalizedText text={"Diferencia"} /></th>
               <th className="border border-emerald-600 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[12%]">%</th>
-              <th className="border border-emerald-600 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]">Merma $</th>
+              <th className="border border-emerald-600 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]"><LocalizedText text={"Merma $"} /></th>
             </tr>
           </thead>
           <tbody>
@@ -1217,7 +1225,7 @@ function RPromedioSemTable({ selectedFecha, costoAzucar, realKgPerSack, updateCo
         </table>
         {isEmpty && (
           <div className="px-3 py-2 text-[10px] font-bold uppercase tracking-widest text-slate-400 border-t border-slate-200 bg-white">
-            Sin datos para la semana seleccionada
+            <LocalizedText text={"Sin datos para la semana seleccionada"} />
           </div>
         )}
       </div>
@@ -1231,19 +1239,19 @@ function RPromedioSemTable({ selectedFecha, costoAzucar, realKgPerSack, updateCo
           <table className="w-full border-collapse text-center">
             <thead>
               <tr className="bg-yellow-500 text-white">
-                <th className="border border-yellow-400 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]">Fecha</th>
-                <th className="border border-yellow-400 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]">Día</th>
-                <th className="border border-yellow-400 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[12%]">Estandar</th>
-                <th className="border border-yellow-400 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[12%]">Fisico</th>
-                <th className="border border-yellow-400 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[12%]">Diferencia</th>
+                <th className="border border-yellow-400 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]"><LocalizedText text={"Fecha"} /></th>
+                <th className="border border-yellow-400 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]"><LocalizedText text={"Día"} /></th>
+                <th className="border border-yellow-400 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[12%]"><LocalizedText text={"Estandar"} /></th>
+                <th className="border border-yellow-400 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[12%]"><LocalizedText text={"Fisico"} /></th>
+                <th className="border border-yellow-400 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[12%]"><LocalizedText text={"Diferencia"} /></th>
                 <th className="border border-yellow-400 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[12%]">%</th>
-                <th className="border border-yellow-400 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]">Merma $</th>
+                <th className="border border-yellow-400 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]"><LocalizedText text={"Merma $"} /></th>
               </tr>
             </thead>
             <tbody>
               <tr className="bg-yellow-100">
                 <td className="border border-yellow-200 px-2 py-1 text-[10px] font-black text-slate-700" colSpan={2}>
-                  TOTAL SEMANA {semanaNumero}
+                  <LocalizedText text={"TOTAL SEMANA"} /> {semanaNumero}
                 </td>
                 <td className="border border-yellow-200 px-2 py-1 text-[10px] font-black text-slate-700">
                   {totals.estandar.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
@@ -1290,6 +1298,7 @@ function RPromedioSemTable({ selectedFecha, costoAzucar, realKgPerSack, updateCo
 }
 
 function REstandarMesTable({ selectedFecha, data, costoAzucar, realKgPerSack, onPrintMonthlyStandard, getWeeklyFisico }: { selectedFecha?: Date; data: JarabesData; costoAzucar?: number; realKgPerSack?: number; onPrintMonthlyStandard?: (html: string, filename?: string) => void; getWeeklyFisico?: (weekStart: Date, monthRef: Date) => number }) {
+  const { dateLocale } = useLanguage();
   const weeks = useMemo(() => (selectedFecha ? getWeeksInMonth(selectedFecha) : []), [selectedFecha]);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -1298,7 +1307,7 @@ function REstandarMesTable({ selectedFecha, data, costoAzucar, realKgPerSack, on
 
     return weeks.map((week) => {
       const weekStart = week[0];
-      const semanaNumero = format(weekStart, 'w', { locale: es });
+      const semanaNumero = format(weekStart, 'w', { locale: dateLocale, weekStartsOn: 1, firstWeekContainsDate: 4 });
       const daysInMonth = week.filter((fecha) => isSameMonth(fecha, selectedFecha!));
       const totals = computeWeekTotals(data, daysInMonth, costoAzucar, 50);
 
@@ -1340,35 +1349,35 @@ function REstandarMesTable({ selectedFecha, data, costoAzucar, realKgPerSack, on
   const handlePrint = () => {
     if (!containerRef.current || !onPrintMonthlyStandard) return;
     const html = containerRef.current.innerHTML;
-    const mesNombre = selectedFecha ? format(selectedFecha, 'MMMM', { locale: es }) : '';
+    const mesNombre = selectedFecha ? format(selectedFecha, 'MMMM', { locale: dateLocale }) : '';
     const filename = `Resumen de Azucar (Estandar) Mensual - ${mesNombre.toUpperCase()}`;
     onPrintMonthlyStandard(html, filename);
   };
 
-  const mesNombre = selectedFecha ? format(selectedFecha, 'MMMM', { locale: es }) : '';
+  const mesNombre = selectedFecha ? format(selectedFecha, 'MMMM', { locale: dateLocale }) : '';
 
   return (
      <div ref={containerRef} className="space-y-3 w-full">
        <div className="flex justify-end">
          <Button variant="outline" size="sm" onClick={handlePrint} className="pointer-events-auto h-8 text-[10px] font-bold uppercase tracking-widest no-print">
-           Imprimir PDF
+           <LocalizedText text={"Imprimir PDF"} />
          </Button>
        </div>
 
        <div className="print-only">
-         <h1 className="text-center text-lg font-black text-slate-900 uppercase tracking-widest mb-1">Resumen de Azucar Mensual</h1>
-         <p className="text-center text-xs font-bold text-slate-600 uppercase tracking-widest mb-3">Mes {mesNombre.toUpperCase()}</p>
+         <h1 className="text-center text-lg font-black text-slate-900 uppercase tracking-widest mb-1"><LocalizedText text={"Resumen de Azucar Mensual"} /></h1>
+         <p className="text-center text-xs font-bold text-slate-600 uppercase tracking-widest mb-3"><LocalizedText text={"Mes"} /> {mesNombre.toUpperCase()}</p>
        </div>
        <div className="dark-sugar-yield-table border border-slate-300 rounded-xl overflow-hidden bg-white">
          <table className="w-full border-collapse text-center">
            <thead>
              <tr className="bg-blue-700 text-white">
-               <th className="border border-blue-600 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]">Semana</th>
-              <th className="border border-blue-600 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]">Estandar</th>
-              <th className="border border-blue-600 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]">Fisico</th>
-              <th className="border border-blue-600 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[12%]">Diferencia</th>
+               <th className="border border-blue-600 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]"><LocalizedText text={"Semana"} /></th>
+              <th className="border border-blue-600 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]"><LocalizedText text={"Estandar"} /></th>
+              <th className="border border-blue-600 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]"><LocalizedText text={"Fisico"} /></th>
+              <th className="border border-blue-600 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[12%]"><LocalizedText text={"Diferencia"} /></th>
               <th className="border border-blue-600 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[12%]">%</th>
-              <th className="border border-blue-600 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]">Merma $</th>
+              <th className="border border-blue-600 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]"><LocalizedText text={"Merma $"} /></th>
             </tr>
           </thead>
           <tbody>
@@ -1396,7 +1405,7 @@ function REstandarMesTable({ selectedFecha, data, costoAzucar, realKgPerSack, on
         </table>
         {isEmpty && (
           <div className="px-3 py-2 text-[10px] font-bold uppercase tracking-widest text-slate-400 border-t border-slate-200 bg-white">
-            Sin datos para el mes seleccionado
+            <LocalizedText text={"Sin datos para el mes seleccionado"} />
           </div>
         )}
       </div>
@@ -1410,17 +1419,17 @@ function REstandarMesTable({ selectedFecha, data, costoAzucar, realKgPerSack, on
           <table className="w-full border-collapse text-center">
             <thead>
               <tr className="bg-yellow-500 text-white">
-                <th className="border border-yellow-400 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]">Semana</th>
-                <th className="border border-yellow-400 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]">Estandar</th>
-                <th className="border border-yellow-400 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]">Fisico</th>
-                <th className="border border-yellow-400 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[12%]">Diferencia</th>
+                <th className="border border-yellow-400 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]"><LocalizedText text={"Semana"} /></th>
+                <th className="border border-yellow-400 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]"><LocalizedText text={"Estandar"} /></th>
+                <th className="border border-yellow-400 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]"><LocalizedText text={"Fisico"} /></th>
+                <th className="border border-yellow-400 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[12%]"><LocalizedText text={"Diferencia"} /></th>
                 <th className="border border-yellow-400 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[12%]">%</th>
-                <th className="border border-yellow-400 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]">Merma $</th>
+                <th className="border border-yellow-400 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]"><LocalizedText text={"Merma $"} /></th>
               </tr>
             </thead>
             <tbody>
               <tr className="bg-yellow-100">
-                <td className="border border-yellow-200 px-2 py-1 text-[10px] font-black text-slate-700" colSpan={1}>TOTAL MES</td>
+                <td className="border border-yellow-200 px-2 py-1 text-[10px] font-black text-slate-700" colSpan={1}><LocalizedText text={"TOTAL MES"} /></td>
                 <td className="border border-yellow-200 px-2 py-1 text-[10px] font-black text-slate-700">
                   {totals.estandar.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </td>
@@ -1468,6 +1477,7 @@ function REstandarMesTable({ selectedFecha, data, costoAzucar, realKgPerSack, on
 }
 
 function RPromedioMesTable({ selectedFecha, costoAzucar, realKgPerSack, updateCounter, onPrintMonthlyPromedio }: { selectedFecha?: Date; costoAzucar?: number; realKgPerSack?: number; updateCounter?: number; onPrintMonthlyPromedio?: (html: string, filename?: string) => void }) {
+  const { dateLocale } = useLanguage();
   const { data } = useJarabes();
   const weeks = useMemo(() => (selectedFecha ? getWeeksInMonth(selectedFecha) : []), [selectedFecha]);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -1475,7 +1485,7 @@ function RPromedioMesTable({ selectedFecha, costoAzucar, realKgPerSack, updateCo
   const rows = useMemo(() => {
     return weeks.map((week) => {
       const weekStart = week[0];
-      const semanaNumero = format(weekStart, 'I', { locale: es });
+      const semanaNumero = format(weekStart, 'I', { locale: dateLocale });
       const daysInMonth = week.filter((fecha) => isSameMonth(fecha, selectedFecha!));
 
       let totalEstandar = 0;
@@ -1524,35 +1534,35 @@ function RPromedioMesTable({ selectedFecha, costoAzucar, realKgPerSack, updateCo
   const handlePrint = () => {
     if (!containerRef.current || !onPrintMonthlyPromedio) return;
     const html = containerRef.current.innerHTML;
-    const mesNombre = selectedFecha ? format(selectedFecha, 'MMMM', { locale: es }) : '';
+    const mesNombre = selectedFecha ? format(selectedFecha, 'MMMM', { locale: dateLocale }) : '';
     const filename = `Resumen de Azucar (Promedio) Mensual - ${mesNombre.toUpperCase()}`;
     onPrintMonthlyPromedio(html, filename);
   };
 
-  const mesNombre = selectedFecha ? format(selectedFecha, 'MMMM', { locale: es }) : '';
+  const mesNombre = selectedFecha ? format(selectedFecha, 'MMMM', { locale: dateLocale }) : '';
 
   return (
      <div ref={containerRef} className="space-y-3 w-full">
         <div className="flex justify-end">
           <Button variant="outline" size="sm" onClick={handlePrint} className="pointer-events-auto h-8 text-[10px] font-bold uppercase tracking-widest no-print">
-            Imprimir PDF
+            <LocalizedText text={"Imprimir PDF"} />
           </Button>
         </div>
 
         <div className="print-only">
-          <h1 className="text-center text-lg font-black text-slate-900 uppercase tracking-widest mb-1">Resumen de Azucar Mensual</h1>
-          <p className="text-center text-xs font-bold text-slate-600 uppercase tracking-widest mb-3">Mes {mesNombre.toUpperCase()}</p>
+          <h1 className="text-center text-lg font-black text-slate-900 uppercase tracking-widest mb-1"><LocalizedText text={"Resumen de Azucar Mensual"} /></h1>
+          <p className="text-center text-xs font-bold text-slate-600 uppercase tracking-widest mb-3"><LocalizedText text={"Mes"} /> {mesNombre.toUpperCase()}</p>
         </div>
         <div className="dark-sugar-yield-table border border-slate-300 rounded-xl overflow-hidden bg-white">
           <table className="w-full border-collapse text-center">
             <thead>
               <tr className="bg-emerald-700 text-white">
-                <th className="border border-emerald-600 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]">Semana</th>
-              <th className="border border-emerald-600 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]">Estandar</th>
-              <th className="border border-emerald-600 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]">Fisico</th>
-              <th className="border border-emerald-600 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[12%]">Diferencia</th>
+                <th className="border border-emerald-600 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]"><LocalizedText text={"Semana"} /></th>
+              <th className="border border-emerald-600 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]"><LocalizedText text={"Estandar"} /></th>
+              <th className="border border-emerald-600 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]"><LocalizedText text={"Fisico"} /></th>
+              <th className="border border-emerald-600 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[12%]"><LocalizedText text={"Diferencia"} /></th>
               <th className="border border-emerald-600 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[12%]">%</th>
-              <th className="border border-emerald-600 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]">Merma $</th>
+              <th className="border border-emerald-600 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]"><LocalizedText text={"Merma $"} /></th>
             </tr>
           </thead>
           <tbody>
@@ -1580,7 +1590,7 @@ function RPromedioMesTable({ selectedFecha, costoAzucar, realKgPerSack, updateCo
         </table>
         {isEmpty && (
           <div className="px-3 py-2 text-[10px] font-bold uppercase tracking-widest text-slate-400 border-t border-slate-200 bg-white">
-            Sin datos para el mes seleccionado
+            <LocalizedText text={"Sin datos para el mes seleccionado"} />
           </div>
         )}
       </div>
@@ -1594,17 +1604,17 @@ function RPromedioMesTable({ selectedFecha, costoAzucar, realKgPerSack, updateCo
           <table className="w-full border-collapse text-center">
             <thead>
               <tr className="bg-slate-500 text-white">
-                <th className="border border-slate-400 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]">Semana</th>
-                <th className="border border-slate-400 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]">Estandar</th>
-                <th className="border border-slate-400 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]">Fisico</th>
-                <th className="border border-slate-400 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[12%]">Diferencia</th>
+                <th className="border border-slate-400 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]"><LocalizedText text={"Semana"} /></th>
+                <th className="border border-slate-400 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]"><LocalizedText text={"Estandar"} /></th>
+                <th className="border border-slate-400 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]"><LocalizedText text={"Fisico"} /></th>
+                <th className="border border-slate-400 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[12%]"><LocalizedText text={"Diferencia"} /></th>
                 <th className="border border-slate-400 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[12%]">%</th>
-                <th className="border border-slate-400 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]">Merma $</th>
+                <th className="border border-slate-400 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest w-[14%]"><LocalizedText text={"Merma $"} /></th>
               </tr>
             </thead>
             <tbody>
               <tr className="bg-slate-100">
-                <td className="border border-slate-200 px-2 py-1 text-[10px] font-black text-slate-700" colSpan={1}>TOTAL MES</td>
+                <td className="border border-slate-200 px-2 py-1 text-[10px] font-black text-slate-700" colSpan={1}><LocalizedText text={"TOTAL MES"} /></td>
                 <td className="border border-slate-200 px-2 py-1 text-[10px] font-black text-slate-700">
                   {totals.estandar.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </td>
@@ -1730,6 +1740,7 @@ function JarabesResumenReporteInner({
   onPrintMonthlyStandard,
   onPrintMonthlyPromedio,
 }: JarabesResumenReporteInnerProps) {
+  const { dateLocale , translate} = useLanguage();
   const { data, getWeeklyFisico, isLoaded } = useJarabes();
   const selectedFecha = useMemo(() => startOfMonth(reportMonthDate), [reportMonthDate]);
   const [activeResumenTab, setActiveResumenTab] = useState('semanal');
@@ -1753,7 +1764,7 @@ function JarabesResumenReporteInner({
     <div className="w-full">
       {!isLoaded && (
         <p role="status" className="mb-3 text-xs font-semibold text-slate-500">
-          Cargando datos de rendimiento de azúcar...
+          <LocalizedText text={"Cargando datos de rendimiento de azúcar..."} />
         </p>
       )}
       <Tabs value={activeResumenTab} onValueChange={setActiveResumenTab} className="w-full">
@@ -1761,10 +1772,10 @@ function JarabesResumenReporteInner({
           <div className="flex h-11 items-center rounded-full border border-slate-200 bg-slate-100/50 p-1">
             <TabsList className="h-auto bg-transparent p-0">
               <TabsTrigger value="semanal" className={tabsTriggerClass}>
-                <TrendingUp className="h-3.5 w-3.5" /> Semanal
+                <TrendingUp className="h-3.5 w-3.5" /> <LocalizedText text={"Semanal"} />
               </TabsTrigger>
               <TabsTrigger value="mensual" className={tabsTriggerClass}>
-                <ScrollText className="h-3.5 w-3.5" /> Mensual
+                <ScrollText className="h-3.5 w-3.5" /> <LocalizedText text={"Mensual"} />
               </TabsTrigger>
             </TabsList>
           </div>
@@ -1781,18 +1792,18 @@ function JarabesResumenReporteInner({
               <div className="flex h-11 w-fit items-center rounded-full border border-slate-200 bg-slate-100/50 p-1">
                 <TabsList className="h-auto bg-transparent p-0">
                   <TabsTrigger value="r-estandar-sem" className={tabsTriggerClass}>
-                    <FileSpreadsheet className="h-3.5 w-3.5" /> R estandar sem
+                    <FileSpreadsheet className="h-3.5 w-3.5" /> <LocalizedText text={"R estandar sem"} />
                   </TabsTrigger>
                   <TabsTrigger value="r-promedio-sem" className={tabsTriggerClass}>
-                    <TrendingUp className="h-3.5 w-3.5" /> R promedio sem
+                    <TrendingUp className="h-3.5 w-3.5" /> <LocalizedText text={"R promedio sem"} />
                   </TabsTrigger>
                 </TabsList>
               </div>
               <label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-600">
-                Semana
+                <LocalizedText text={"Semana"} />
                 <input
                   type="week"
-                  aria-label="Seleccionar semana de rendimiento de azúcar"
+                  aria-label={translate("Seleccionar semana de rendimiento de azúcar")}
                   value={`${getISOWeekYear(selectedWeekDate)}-W${String(getISOWeek(selectedWeekDate)).padStart(2, '0')}`}
                   onChange={(event) => onWeekChange(event.target.value)}
                   className="pointer-events-auto h-9 rounded-full border-0 bg-white px-3 text-[10px] font-bold text-slate-700 shadow-sm outline-none"
@@ -1823,10 +1834,10 @@ function JarabesResumenReporteInner({
             <div className="mb-6 flex h-11 w-fit items-center rounded-full border border-slate-200 bg-slate-100/50 p-1 no-print">
               <TabsList className="h-auto bg-transparent p-0">
                 <TabsTrigger value="r-estandar-mes" className={tabsTriggerClass}>
-                  <FileSpreadsheet className="h-3.5 w-3.5" /> R estandar mes
+                  <FileSpreadsheet className="h-3.5 w-3.5" /> <LocalizedText text={"R estandar mes"} />
                 </TabsTrigger>
                 <TabsTrigger value="r-promedio-mes" className={tabsTriggerClass}>
-                  <TrendingUp className="h-3.5 w-3.5" /> R promedio mes
+                  <TrendingUp className="h-3.5 w-3.5" /> <LocalizedText text={"R promedio mes"} />
                 </TabsTrigger>
               </TabsList>
             </div>
@@ -1857,6 +1868,7 @@ function JarabesResumenReporteInner({
 }
 
 function UbbSemanaTable({ selectedFecha }: { selectedFecha?: Date }) {
+  const { dateLocale } = useLanguage();
   const { data } = useJarabes();
   const weeks = useMemo(() => {
     if (!selectedFecha) return [];
@@ -1866,7 +1878,7 @@ function UbbSemanaTable({ selectedFecha }: { selectedFecha?: Date }) {
     }));
   }, [selectedFecha]);
 
-  const rows = useMemo(() => SABORES_UBB.map((sabor) => {
+  const rows = useMemo(() => SABORES_UBB_ESTANDAR.map((sabor) => {
     const weeklyConsumption = weeks.map(({ days }) => days.reduce((total, day) => {
       const row = data.ubb[dk(day)]?.[sabor];
       const inicial = Number(row?.inicial) || 0;
@@ -1891,23 +1903,23 @@ function UbbSemanaTable({ selectedFecha }: { selectedFecha?: Date }) {
   return (
     <section className="space-y-3">
       <div>
-        <h2 className="text-sm font-black uppercase tracking-widest text-slate-800">Consumo UBB semanal por sabor</h2>
+        <h2 className="text-sm font-black uppercase tracking-widest text-slate-800"><LocalizedText text={"Consumo UBB semanal por sabor"} /></h2>
         <p className="mt-1 text-[10px] font-bold uppercase text-slate-500">
-          {selectedFecha ? format(selectedFecha, 'MMMM yyyy', { locale: es }) : 'Seleccione un mes'}
+          {selectedFecha ? format(selectedFecha, 'MMMM yyyy', { locale: dateLocale }) : 'Seleccione un mes'}
         </p>
       </div>
       <div className="overflow-x-auto rounded-xl border border-slate-300 bg-white">
         <table className="w-full min-w-[760px] border-collapse text-center">
           <thead>
             <tr className="bg-blue-700 text-white">
-              <th className="border border-blue-600 px-2 py-1.5 text-left text-[10px] font-black uppercase tracking-widest">Sabor</th>
+              <th className="border border-blue-600 px-2 py-1.5 text-left text-[10px] font-black uppercase tracking-widest"><LocalizedText text={"Sabor"} /></th>
               {weeks.map(({ weekStart, days }) => (
                 <th key={dk(weekStart)} className="border border-blue-600 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest">
-                  <span className="block">Semana {format(weekStart, 'I', { locale: es })}</span>
+                  <span className="block"><LocalizedText text={"Semana"} /> {format(weekStart, 'I', { locale: dateLocale })}</span>
                   <span className="block text-[9px] font-semibold normal-case">{format(days[0], 'dd/MM')} - {format(days[days.length - 1], 'dd/MM')}</span>
                 </th>
               ))}
-              <th className="border border-blue-600 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest">Total mes</th>
+              <th className="border border-blue-600 px-2 py-1.5 text-[10px] font-black uppercase tracking-widest"><LocalizedText text={"Total mes"} /></th>
             </tr>
           </thead>
           <tbody>
@@ -1927,7 +1939,7 @@ function UbbSemanaTable({ selectedFecha }: { selectedFecha?: Date }) {
           </tbody>
           <tfoot>
             <tr className="bg-blue-100 font-black text-slate-800">
-              <td className="border border-slate-300 px-2 py-1 text-left text-[10px] uppercase">Total semanal</td>
+              <td className="border border-slate-300 px-2 py-1 text-left text-[10px] uppercase"><LocalizedText text={"Total semanal"} /></td>
               {weekTotals.map((total, index) => (
                 <td key={index} className="border border-slate-300 px-2 py-1 text-[10px] tabular-nums">
                   {total.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
@@ -2031,13 +2043,13 @@ function JarabesModuleInner({ onPrintStandard, onPrintPromedio, onPrintWeeklySta
         <div className="flex items-center bg-slate-100/50 p-1 rounded-full h-11 border border-slate-200 w-fit mb-6 no-print">
           <TabsList className="bg-transparent h-auto p-0">
             <TabsTrigger value="simple" className={tabsTriggerClass}>
-              <Beaker className="h-3.5 w-3.5" /> Jarabe Simple
+              <Beaker className="h-3.5 w-3.5" /> <LocalizedText text={"Jarabe Simple"} />
             </TabsTrigger>
             <TabsTrigger value="terminado" className={tabsTriggerClass}>
-              <Pipette className="h-3.5 w-3.5" /> Jarabe Terminado
+              <Pipette className="h-3.5 w-3.5" /> <LocalizedText text={"Jarabe Terminado"} />
             </TabsTrigger>
             <TabsTrigger value="lineas" className={tabsTriggerClass}>
-              <Activity className="h-3.5 w-3.5" /> Jarabe en Líneas
+              <Activity className="h-3.5 w-3.5" /> <LocalizedText text={"Jarabe en Líneas"} />
             </TabsTrigger>
           </TabsList>
         </div>
@@ -2047,10 +2059,10 @@ function JarabesModuleInner({ onPrintStandard, onPrintPromedio, onPrintWeeklySta
             <div className="flex items-center bg-slate-100/50 p-1 rounded-full h-11 border border-slate-200 w-fit mb-6 no-print">
               <TabsList className="bg-transparent h-auto p-0">
                 <TabsTrigger value="disolucion" className={tabsTriggerClass}>
-                  <Beaker className="h-3.5 w-3.5" /> Seguimiento de Disolución
+                  <Beaker className="h-3.5 w-3.5" /> <LocalizedText text={"Seguimiento de Disolución"} />
                 </TabsTrigger>
                 <TabsTrigger value="seguimiento-simple" className={tabsTriggerClass}>
-                  <Activity className="h-3.5 w-3.5" /> Seguimiento de Jarabe Simple
+                  <Activity className="h-3.5 w-3.5" /> <LocalizedText text={"Seguimiento de Jarabe Simple"} />
                 </TabsTrigger>
               </TabsList>
             </div>
@@ -2061,16 +2073,16 @@ function JarabesModuleInner({ onPrintStandard, onPrintPromedio, onPrintWeeklySta
                   <div className="flex items-center bg-slate-100/50 p-1 rounded-full h-11 border border-slate-200">
                     <TabsList className="bg-transparent h-auto p-0">
                       <TabsTrigger value="estandar" className={tabsTriggerClass}>
-                        <FileSpreadsheet className="h-3.5 w-3.5" /> Estándar
+                        <FileSpreadsheet className="h-3.5 w-3.5" /> <LocalizedText text={"Estándar"} />
                       </TabsTrigger>
                       <TabsTrigger value="promedio" className={tabsTriggerClass}>
-                        <TrendingUp className="h-3.5 w-3.5" /> Promedio
+                        <TrendingUp className="h-3.5 w-3.5" /> <LocalizedText text={"Promedio"} />
                       </TabsTrigger>
                       <TabsTrigger value="resumen" className={tabsTriggerClass}>
-                        <ScrollText className="h-3.5 w-3.5" /> Resumen
+                        <ScrollText className="h-3.5 w-3.5" /> <LocalizedText text={"Resumen"} />
                       </TabsTrigger>
                       <TabsTrigger value="ubb-semana" className={tabsTriggerClass}>
-                        <TrendingUp className="h-3.5 w-3.5" /> UBB Semana
+                        <TrendingUp className="h-3.5 w-3.5" /> <LocalizedText text={"UBB Semana"} />
                       </TabsTrigger>
                     </TabsList>
                   </div>
@@ -2123,10 +2135,10 @@ function JarabesModuleInner({ onPrintStandard, onPrintPromedio, onPrintWeeklySta
                       <div className="flex items-center bg-slate-100/50 p-1 rounded-full h-11 border border-slate-200">
                         <TabsList className="bg-transparent h-auto p-0">
                           <TabsTrigger value="semanal" className={tabsTriggerClass}>
-                            <TrendingUp className="h-3.5 w-3.5" /> Semanal
+                            <TrendingUp className="h-3.5 w-3.5" /> <LocalizedText text={"Semanal"} />
                           </TabsTrigger>
                           <TabsTrigger value="mensual" className={tabsTriggerClass}>
-                            <ScrollText className="h-3.5 w-3.5" /> Mensual
+                            <ScrollText className="h-3.5 w-3.5" /> <LocalizedText text={"Mensual"} />
                           </TabsTrigger>
                         </TabsList>
                       </div>
@@ -2138,10 +2150,10 @@ function JarabesModuleInner({ onPrintStandard, onPrintPromedio, onPrintWeeklySta
                         <div className="flex items-center bg-slate-100/50 p-1 rounded-full h-11 border border-slate-200 w-fit mb-6 no-print">
                           <TabsList className="bg-transparent h-auto p-0">
                             <TabsTrigger value="r-estandar-sem" className={tabsTriggerClass}>
-                              <FileSpreadsheet className="h-3.5 w-3.5" /> R estandar sem
+                              <FileSpreadsheet className="h-3.5 w-3.5" /> <LocalizedText text={"R estandar sem"} />
                             </TabsTrigger>
                             <TabsTrigger value="r-promedio-sem" className={tabsTriggerClass}>
-                              <TrendingUp className="h-3.5 w-3.5" /> R promedio sem
+                              <TrendingUp className="h-3.5 w-3.5" /> <LocalizedText text={"R promedio sem"} />
                             </TabsTrigger>
                           </TabsList>
                         </div>
@@ -2161,10 +2173,10 @@ function JarabesModuleInner({ onPrintStandard, onPrintPromedio, onPrintWeeklySta
                         <div className="flex items-center bg-slate-100/50 p-1 rounded-full h-11 border border-slate-200 w-fit mb-6 no-print">
                           <TabsList className="bg-transparent h-auto p-0">
                             <TabsTrigger value="r-estandar-mes" className={tabsTriggerClass}>
-                              <FileSpreadsheet className="h-3.5 w-3.5" /> R estandar mes
+                              <FileSpreadsheet className="h-3.5 w-3.5" /> <LocalizedText text={"R estandar mes"} />
                             </TabsTrigger>
                             <TabsTrigger value="r-promedio-mes" className={tabsTriggerClass}>
-                              <TrendingUp className="h-3.5 w-3.5" /> R promedio mes
+                              <TrendingUp className="h-3.5 w-3.5" /> <LocalizedText text={"R promedio mes"} />
                             </TabsTrigger>
                           </TabsList>
                         </div>
@@ -2189,7 +2201,7 @@ function JarabesModuleInner({ onPrintStandard, onPrintPromedio, onPrintWeeklySta
 
             <TabsContent value="seguimiento-simple" className="m-0 animate-in fade-in-50 duration-500">
               <div className="border border-dashed border-slate-200 rounded-[2rem] bg-white/50 p-12 flex items-center justify-center min-h-[300px]">
-                <p className="text-xs font-bold uppercase tracking-widest text-slate-400">Sección Seguimiento de Jarabe Simple en desarrollo</p>
+                <p className="text-xs font-bold uppercase tracking-widest text-slate-400"><LocalizedText text={"Sección Seguimiento de Jarabe Simple en desarrollo"} /></p>
               </div>
             </TabsContent>
           </Tabs>
@@ -2199,7 +2211,7 @@ function JarabesModuleInner({ onPrintStandard, onPrintPromedio, onPrintWeeklySta
           <div className="border border-dashed border-slate-200 rounded-[2.5rem] bg-white/50 flex items-center justify-center h-[500px]">
             <div className="text-center">
               <Pipette className="h-12 w-12 mb-4 opacity-20 text-slate-400 mx-auto" />
-              <p className="text-sm font-black uppercase tracking-widest text-slate-400">Sección Jarabe Terminado en Desarrollo</p>
+              <p className="text-sm font-black uppercase tracking-widest text-slate-400"><LocalizedText text={"Sección Jarabe Terminado en Desarrollo"} /></p>
             </div>
           </div>
         </TabsContent>
@@ -2208,7 +2220,7 @@ function JarabesModuleInner({ onPrintStandard, onPrintPromedio, onPrintWeeklySta
           <div className="border border-dashed border-slate-200 rounded-[2.5rem] bg-white/50 flex items-center justify-center h-[500px]">
             <div className="text-center">
               <Activity className="h-12 w-12 mb-4 opacity-20 text-slate-400 mx-auto" />
-              <p className="text-sm font-black uppercase tracking-widest text-slate-400">Sección Jarabe en Líneas en Desarrollo</p>
+              <p className="text-sm font-black uppercase tracking-widest text-slate-400"><LocalizedText text={"Sección Jarabe en Líneas en Desarrollo"} /></p>
             </div>
           </div>
         </TabsContent>

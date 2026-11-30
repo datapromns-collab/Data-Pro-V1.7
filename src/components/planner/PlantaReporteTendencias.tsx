@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+
+import { LocalizedText , useLanguage } from '@/components/LanguageProvider';import { useEffect, useMemo, useRef, useState } from "react";
 import { Bar, CartesianGrid, ComposedChart, LabelList, Legend, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { LabelProps } from "recharts";
 import { FileDown } from "lucide-react";
@@ -237,6 +238,7 @@ export default function PlantaReporteTendencias({
   rangoFechas,
   agrupacion = "dia",
 }: Props) {
+  const { translate } = useLanguage();
   const hoy = fechaLocalKey(new Date());
   const [fechaFinManual, setFechaFinManual] = useState(hoy);
   const [fechaInicioManual, setFechaInicioManual] = useState(() => sumarDias(hoy, -29));
@@ -471,10 +473,10 @@ export default function PlantaReporteTendencias({
   };
 
   return (
-    <section aria-label="Tendencias de Planta" className="flex flex-col gap-4">
+    <section aria-label={translate("Tendencias de Planta")} className="flex flex-col gap-4">
       <div className={`grid gap-4 rounded-2xl border border-slate-200 bg-white p-4 ${rangoFechas ? "md:grid-cols-1" : "md:grid-cols-[minmax(240px,1fr)_auto_auto]"} md:items-end`}>
         <fieldset>
-          <legend className="mb-2 text-[10px] font-black uppercase tracking-widest text-slate-600">Líneas</legend>
+          <legend className="mb-2 text-[10px] font-black uppercase tracking-widest text-slate-600"><LocalizedText text={"Líneas"} /></legend>
           <div className="flex flex-wrap gap-2">
             {LINEAS.map((linea) => (
               <label
@@ -493,7 +495,7 @@ export default function PlantaReporteTendencias({
                   className="pointer-events-auto sr-only"
                   aria-label={`Seleccionar Línea ${linea}`}
                 />
-                Línea {linea}
+                <LocalizedText text={"Línea"} /> {linea}
               </label>
             ))}
           </div>
@@ -502,7 +504,7 @@ export default function PlantaReporteTendencias({
         {!rangoFechas && (
           <>
             <label className="flex flex-col gap-1 text-[10px] font-black uppercase tracking-widest text-slate-600">
-              Fecha inicio
+              <LocalizedText text={"Fecha inicio"} />
               <input
                 type="date"
                 value={fechaInicio}
@@ -513,7 +515,7 @@ export default function PlantaReporteTendencias({
             </label>
 
             <label className="flex flex-col gap-1 text-[10px] font-black uppercase tracking-widest text-slate-600">
-              Fecha final
+              <LocalizedText text={"Fecha final"} />
               <input
                 type="date"
                 value={fechaFin}
@@ -528,7 +530,7 @@ export default function PlantaReporteTendencias({
 
       {subseccion === "paradas" && (
         <fieldset className="rounded-2xl border border-slate-200 bg-white p-4">
-          <legend className="px-1 text-[10px] font-black uppercase tracking-widest text-slate-600">Tipos de parada · Selección múltiple</legend>
+          <legend className="px-1 text-[10px] font-black uppercase tracking-widest text-slate-600"><LocalizedText text={"Tipos de parada · Selección múltiple"} /></legend>
           <div className="flex flex-wrap gap-2">
             {CATEGORIAS_PARADA.map(({ key, label, color }) => {
               const seleccionada = paradasSeleccionadas.includes(key);
@@ -555,12 +557,12 @@ export default function PlantaReporteTendencias({
 
       {!rangoValido ? (
         <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800">
-          La fecha de inicio no puede ser posterior a la fecha final.
+          <LocalizedText text={"La fecha de inicio no puede ser posterior a la fecha final."} />
         </p>
       ) : subseccion === "alcance" ? (
         <section aria-label={`Producción ${periodoEtiqueta} por línea`} className="rounded-2xl border border-slate-200 bg-white p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h3 className="text-xs font-black uppercase tracking-wide text-slate-700">Producción {periodoEtiqueta} · Línea {lineaSeleccionada}</h3>
+            <h3 className="text-xs font-black uppercase tracking-wide text-slate-700"><LocalizedText text={"Producción"} /> {periodoEtiqueta} <LocalizedText text={"· Línea"} /> {lineaSeleccionada}</h3>
             <Button
               type="button"
               onClick={() => exportarPDF(graficaRef.current, "Tendencias de Producción", `Producción ${periodoEtiqueta}, tendencia polinómica de grado 2 y cumplimiento.`, "Tendencias")}
@@ -576,7 +578,7 @@ export default function PlantaReporteTendencias({
               {errorExportacion}
             </p>
           )}
-          <p className="mt-1 text-xs text-slate-500">Las barras muestran el total de producción por periodo; la línea polinómica muestra su tendencia de grado 2. La línea roja indica el cumplimiento frente a lo planificado en el eje derecho.</p>
+          <p className="mt-1 text-xs text-slate-500"><LocalizedText text={"Las barras muestran el total de producción por periodo; la línea polinómica muestra su tendencia de grado 2. La línea roja indica el cumplimiento frente a lo planificado en el eje derecho."} /></p>
           <div ref={graficaRef} className="mt-3 h-[420px] min-w-0 bg-white">
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart data={datos} margin={{ top: 12, right: 16, left: 8, bottom: 12 }}>
@@ -598,11 +600,11 @@ export default function PlantaReporteTendencias({
                       <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 shadow-lg">
                         <p className="mb-1 font-semibold text-slate-900">{String(fila?.etiquetaFecha || label)}</p>
                         <p style={{ color: COLORES[lineaSeleccionada - 1] }}>
-                          Producción: {formatearMiles(Number(fila?.produccion) || 0)} cajas
+                          <LocalizedText text={"Producción:"} /> {formatearMiles(Number(fila?.produccion) || 0)} <LocalizedText text={"cajas"} />
                         </p>
-                        <p className="text-slate-700">Planificado: {formatearMiles(Number(fila?.planificado) || 0)} cajas</p>
+                        <p className="text-slate-700"><LocalizedText text={"Planificado:"} /> {formatearMiles(Number(fila?.planificado) || 0)} <LocalizedText text={"cajas"} /></p>
                         <p className="font-bold text-red-600">
-                          Cumplimiento: {fila?.cumplimiento == null ? "Sin planificación" : formatearPorcentaje(Number(fila.cumplimiento))}
+                          <LocalizedText text={"Cumplimiento:"} /> {fila?.cumplimiento == null ? "Sin planificación" : formatearPorcentaje(Number(fila.cumplimiento))}
                         </p>
                       </div>
                     );
@@ -652,7 +654,7 @@ export default function PlantaReporteTendencias({
       ) : (
         <section aria-label={`Paradas ${periodoEtiqueta} por línea`} className="rounded-2xl border border-slate-200 bg-white p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h3 className="text-xs font-black uppercase tracking-wide text-slate-700">Paradas {periodoEtiqueta} · Línea {lineaSeleccionada}</h3>
+            <h3 className="text-xs font-black uppercase tracking-wide text-slate-700"><LocalizedText text={"Paradas"} /> {periodoEtiqueta} <LocalizedText text={"· Línea"} /> {lineaSeleccionada}</h3>
             <Button
               type="button"
               onClick={() => exportarPDF(graficaParadasRef.current, "Tendencias de Paradas", `Horas de parada por periodo, tendencia polinómica de grado 2 (${periodoEtiqueta}).`, "Paradas")}
@@ -673,11 +675,11 @@ export default function PlantaReporteTendencias({
               {errorCargaParadas}
             </p>
           )}
-          {cargandoParadas && <p role="status" className="mt-2 text-xs text-slate-500">Cargando paradas del periodo...</p>}
+          {cargandoParadas && <p role="status" className="mt-2 text-xs text-slate-500"><LocalizedText text={"Cargando paradas del periodo..."} /></p>}
           {paradasSeleccionadas.length === 0 && (
-            <p className="mt-2 text-xs font-semibold text-slate-600">Selecciona al menos un tipo de parada para mostrar datos.</p>
+            <p className="mt-2 text-xs font-semibold text-slate-600"><LocalizedText text={"Selecciona al menos un tipo de parada para mostrar datos."} /></p>
           )}
-          <p className="mt-1 text-xs text-slate-500">Tiempo Muerto suma las paradas no programadas. Si está seleccionado, la tendencia excluye sus categorías de detalle para evitar duplicar horas.</p>
+          <p className="mt-1 text-xs text-slate-500"><LocalizedText text={"Tiempo Muerto suma las paradas no programadas. Si está seleccionado, la tendencia excluye sus categorías de detalle para evitar duplicar horas."} /></p>
           <div ref={graficaParadasRef} className="mt-3 h-[420px] min-w-0 bg-white">
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart data={datosParadas} margin={{ top: 12, right: 16, left: 8, bottom: 12 }}>
@@ -693,7 +695,7 @@ export default function PlantaReporteTendencias({
                         <p className="mb-1 font-semibold text-slate-900">{String(fila?.etiquetaFecha || label)}</p>
                         {payload.map((dato) => (
                           <p key={String(dato.dataKey)} style={{ color: String(dato.color || "#334155") }}>
-                            {String(dato.name)}: {formatearMiles(Number(dato.value) || 0)} h
+                            {String(dato.name)}: {formatearMiles(Number(dato.value) || 0)} <LocalizedText text={"h"} />
                           </p>
                         ))}
                       </div>

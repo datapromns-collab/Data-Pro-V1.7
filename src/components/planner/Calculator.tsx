@@ -1,7 +1,8 @@
 
 "use client";
 
-import { useState, useMemo } from 'react';
+
+import { LocalizedText , useLanguage } from '@/components/LanguageProvider';import { useState, useMemo } from 'react';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -10,6 +11,7 @@ import { Calculator as CalculatorIcon, Package, Beaker, Droplets } from 'lucide-
 import { PRODUCT_FACTORS, SYRUP_FACTORS } from '@/lib/planner-utils';
 
 export function Calculator() {
+  const { translate } = useLanguage();
   const [product, setProduct] = useState('');
   const [presentation, setPresentation] = useState('');
   const [boxes, setBoxes] = useState<string>('');
@@ -89,17 +91,17 @@ export function Calculator() {
             <CalculatorIcon className="h-6 w-6 text-white" />
           </div>
           <div>
-            <h2 className="text-2xl font-headline font-bold text-slate-900">Calculadora de Conversión</h2>
-            <p className="text-sm text-slate-500 font-medium">Conversión Jarabe - Cajas - Tanques</p>
+            <h2 className="text-2xl font-headline font-bold text-slate-900"><LocalizedText text={"Calculadora de Conversión"} /></h2>
+            <p className="text-sm text-slate-500 font-medium"><LocalizedText text={"Conversión Jarabe - Cajas - Tanques"} /></p>
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
           <div className="space-y-2">
-            <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Producto</Label>
+            <Label className="text-xs font-bold uppercase tracking-wider text-slate-400"><LocalizedText text={"Producto"} /></Label>
             <Select value={product} onValueChange={(val) => { setProduct(val); setPresentation(''); resetFields(); }}>
               <SelectTrigger className="bg-slate-50 border-slate-200 h-12">
-                <SelectValue placeholder="Seleccionar producto" />
+                <SelectValue placeholder={translate("Seleccionar producto")} />
               </SelectTrigger>
               <SelectContent>
                 {products.map(p => <SelectItem key={p} value={p}>{p}</SelectItem>)}
@@ -108,10 +110,10 @@ export function Calculator() {
           </div>
 
           <div className="space-y-2">
-            <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Presentación</Label>
+            <Label className="text-xs font-bold uppercase tracking-wider text-slate-400"><LocalizedText text={"Presentación"} /></Label>
             <Select value={presentation} onValueChange={(val) => { setPresentation(val); resetFields(); }} disabled={!product}>
               <SelectTrigger className="bg-slate-50 border-slate-200 h-12">
-                <SelectValue placeholder="Tamaño" />
+                <SelectValue placeholder={translate("Tamaño")} />
               </SelectTrigger>
               <SelectContent>
                 {presentations.map(p => <SelectItem key={p} value={p}>{p}</SelectItem>)}
@@ -125,14 +127,14 @@ export function Calculator() {
           <div className="space-y-3">
             <div className="flex items-center gap-2 mb-1">
               <Droplets className="h-4 w-4 text-emerald-500" />
-              <Label className="text-xs font-bold uppercase tracking-wider text-slate-600">Jarabe Terminado (Lts)</Label>
+              <Label className="text-xs font-bold uppercase tracking-wider text-slate-600"><LocalizedText text={"Jarabe Terminado (Lts)"} /></Label>
             </div>
             <Input
               type="number"
               value={jarabe}
               onChange={(e) => handleJarabeChange(e.target.value)}
               className="text-2xl font-bold h-16 bg-white border-2 border-slate-100 focus:border-emerald-500 transition-all text-center text-emerald-600"
-              placeholder="0.00"
+              placeholder={translate("0.00")}
               disabled={!syrupFactor}
             />
           </div>
@@ -141,14 +143,14 @@ export function Calculator() {
           <div className="space-y-3">
             <div className="flex items-center gap-2 mb-1">
               <Package className="h-4 w-4 text-primary" />
-              <Label className="text-xs font-bold uppercase tracking-wider text-slate-600">Cajas Totales</Label>
+              <Label className="text-xs font-bold uppercase tracking-wider text-slate-600"><LocalizedText text={"Cajas Totales"} /></Label>
             </div>
             <Input
               type="number"
               value={boxes}
               onChange={(e) => handleBoxesChange(e.target.value)}
               className="text-2xl font-bold h-16 bg-white border-2 border-slate-100 focus:border-primary transition-all text-center"
-              placeholder="0"
+              placeholder={translate("0")}
               disabled={!factor}
             />
           </div>
@@ -157,14 +159,14 @@ export function Calculator() {
           <div className="space-y-3">
             <div className="flex items-center gap-2 mb-1">
               <Beaker className="h-4 w-4 text-indigo-500" />
-              <Label className="text-xs font-bold uppercase tracking-wider text-slate-600">Tanques Eq.</Label>
+              <Label className="text-xs font-bold uppercase tracking-wider text-slate-600"><LocalizedText text={"Tanques Eq."} /></Label>
             </div>
             <Input
               type="number"
               value={tanks}
               onChange={(e) => handleTanksChange(e.target.value)}
               className="text-2xl font-bold h-16 bg-white border-2 border-slate-100 focus:border-primary transition-all text-center text-indigo-600"
-              placeholder="0.0"
+              placeholder={translate("0.0")}
               disabled={!factor}
             />
           </div>
@@ -173,11 +175,11 @@ export function Calculator() {
         {(factor > 0 || syrupFactor > 0) && (
           <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="p-4 bg-primary/5 rounded-xl border border-primary/10 flex items-center justify-between">
-              <span className="text-xs font-bold text-primary uppercase tracking-widest">Cajas / Tanque</span>
+              <span className="text-xs font-bold text-primary uppercase tracking-widest"><LocalizedText text={"Cajas / Tanque"} /></span>
               <span className="text-sm font-black text-slate-700">{factor.toLocaleString()}</span>
             </div>
             <div className="p-4 bg-emerald-50 rounded-xl border border-emerald-100 flex items-center justify-between">
-              <span className="text-xs font-bold text-emerald-600 uppercase tracking-widest">Lts Jarabe / Caja</span>
+              <span className="text-xs font-bold text-emerald-600 uppercase tracking-widest"><LocalizedText text={"Lts Jarabe / Caja"} /></span>
               <span className="text-sm font-black text-slate-700">{syrupFactor.toLocaleString()}</span>
             </div>
           </div>

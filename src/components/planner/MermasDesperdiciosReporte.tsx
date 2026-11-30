@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from 'react';
+
+import { LocalizedText , useLanguage } from '@/components/LanguageProvider';import { useMemo, useState } from 'react';
 import { endOfWeek, format, getISOWeek, getISOWeekYear, setISOWeek, startOfWeek } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { Bar, CartesianGrid, ComposedChart, Legend, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
@@ -48,6 +49,7 @@ export function MermasDesperdiciosReporte({
   loading = false,
   error = null,
 }: MermasDesperdiciosReporteProps) {
+  const { dateLocale, translate } = useLanguage();
   const [mermasView, setMermasView] = useState<'por-lineas' | 'por-presentacion-sabor'>('por-lineas');
   const [desperdiciosView, setDesperdiciosView] = useState<'por-lineas' | 'por-material'>('por-lineas');
   const [lineKind, setLineKind] = useState<'preformas' | 'termo'>('preformas');
@@ -162,7 +164,7 @@ export function MermasDesperdiciosReporte({
                   : 'text-slate-500 hover:text-slate-700'
               )}
             >
-              R {value === 'semanal' ? 'Semana' : 'Mensual'}
+              <LocalizedText text={"R"} /> {value === 'semanal' ? 'Semana' : 'Mensual'}
             </button>
           ))}
         </div>
@@ -172,7 +174,7 @@ export function MermasDesperdiciosReporte({
         <div className="flex flex-wrap items-center gap-2 no-print">
           <input
             type="month"
-            aria-label="Filtrar resumen semanal por mes"
+            aria-label={translate("Filtrar resumen semanal por mes")}
             value={weeklyMonthKey}
             onChange={(event) => {
               const [year, month] = event.target.value.split('-').map(Number);
@@ -182,7 +184,7 @@ export function MermasDesperdiciosReporte({
           />
           <input
             type="week"
-            aria-label="Semana del resumen"
+            aria-label={translate("Semana del resumen")}
             value={`${getISOWeekYear(weekStart)}-W${String(getISOWeek(weekStart)).padStart(2, '0')}`}
             onChange={(event) => {
               const match = /^(\d{4})-W(\d{2})$/.exec(event.target.value);
@@ -193,14 +195,14 @@ export function MermasDesperdiciosReporte({
             className="pointer-events-auto h-9 rounded-full border border-slate-200 bg-white px-3 text-[10px] font-bold uppercase tracking-widest text-slate-700"
           />
           <span className="text-[10px] font-black uppercase tracking-widest text-slate-600">
-            Semana {getISOWeek(weekStart)} · {format(weekStart, 'dd/MM/yyyy')} al {format(weekEnd, 'dd/MM/yyyy')} · Mes: {format(weeklyMonthDate, 'MMMM yyyy', { locale: es })}
+            <LocalizedText text={"Semana"} /> {getISOWeek(weekStart)} · {format(weekStart, 'dd/MM/yyyy')} <LocalizedText text={"al"} /> {format(weekEnd, 'dd/MM/yyyy')} <LocalizedText text={"· Mes:"} /> {format(weeklyMonthDate, 'MMMM yyyy', { locale: dateLocale })}
           </span>
         </div>
       ) : (
         <div className="flex flex-wrap items-center gap-2 no-print">
           <input
             type="month"
-            aria-label="Mes del resumen"
+            aria-label={translate("Mes del resumen")}
             value={format(monthlyDate, 'yyyy-MM')}
             onChange={(event) => {
               const [year, month] = event.target.value.split('-').map(Number);
@@ -257,14 +259,14 @@ export function MermasDesperdiciosReporte({
 
       {error && <div role="alert" className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">{error}</div>}
       {loading ? (
-        <div role="status" className="py-10 text-center text-sm text-slate-500">Cargando datos de Producción...</div>
+        <div role="status" className="py-10 text-center text-sm text-slate-500"><LocalizedText text={"Cargando datos de Producción..."} /></div>
       ) : (
         <>
-          <section aria-label="Tabla resumen" className="overflow-x-auto rounded-2xl border border-slate-200">
+          <section aria-label={translate("Tabla resumen")} className="overflow-x-auto rounded-2xl border border-slate-200">
             <h3 className="px-4 py-3 text-xs font-black uppercase tracking-widest text-slate-700">
               {summaryTitle} · {viewLabel} · {weekly
-                ? `Semana ${getISOWeek(weekStart)} · ${format(weekStart, 'dd/MM/yyyy')} al ${format(weekEnd, 'dd/MM/yyyy')} · Mes: ${format(weeklyMonthDate, 'MMMM yyyy', { locale: es })}`
-                : format(monthlyDate, 'MMMM yyyy', { locale: es })}
+                ? `Semana ${getISOWeek(weekStart)} · ${format(weekStart, 'dd/MM/yyyy')} al ${format(weekEnd, 'dd/MM/yyyy')} · Mes: ${format(weeklyMonthDate, 'MMMM yyyy', { locale: dateLocale })}`
+                : format(monthlyDate, 'MMMM yyyy', { locale: dateLocale })}
             </h3>
             <table className="w-full border-collapse text-left text-xs">
               <thead><tr className={mode === 'mermas' ? 'bg-blue-700 text-white' : 'bg-green-700 text-white'}>
@@ -290,11 +292,11 @@ export function MermasDesperdiciosReporte({
                   </tr>
                   );
                 }) : (
-                  <tr><td colSpan={headers.length} className="px-3 py-8 text-center text-slate-500">No hay registros para este periodo.</td></tr>
+                  <tr><td colSpan={headers.length} className="px-3 py-8 text-center text-slate-500"><LocalizedText text={"No hay registros para este periodo."} /></td></tr>
                 )}
               </tbody>
               {summaryRows.length > 0 && <tfoot><tr className="border-t-2 border-slate-200 bg-slate-50 font-black text-slate-900">
-                <td className="px-3 py-3" colSpan={isMermasByPresentation || isDesperdiciosByMaterial ? 2 : 1}>Totales</td>
+                <td className="px-3 py-3" colSpan={isMermasByPresentation || isDesperdiciosByMaterial ? 2 : 1}><LocalizedText text={"Totales"} /></td>
                 <td className="px-3 py-3 text-right">{totalRecords.toLocaleString('es-VE')}</td>
                 <td className="px-3 py-3 text-right">{totalQuantity.toLocaleString('es-VE')}</td>
                 {isDesperdiciosByLine || isDesperdiciosByMaterial ? <td className="px-3 py-3" /> : null}
@@ -302,8 +304,8 @@ export function MermasDesperdiciosReporte({
             </table>
           </section>
 
-          <section aria-label="Gráfica de barras Pareto">
-            <h3 className="mb-2 text-xs font-black uppercase tracking-widest text-slate-700">Gráfica de barras Pareto · {viewLabel}</h3>
+          <section aria-label={translate("Gráfica de barras Pareto")}>
+            <h3 className="mb-2 text-xs font-black uppercase tracking-widest text-slate-700"><LocalizedText text={"Gráfica de barras Pareto ·"} /> {viewLabel}</h3>
             {paretoRows.some((row) => row.quantity > 0) ? (
               <div className="h-[28rem] min-w-0 rounded-2xl border border-slate-100 p-3">
                 <ResponsiveContainer width="100%" height="100%">
@@ -321,13 +323,13 @@ export function MermasDesperdiciosReporte({
                           <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 shadow-lg">
                             <p className="mb-1 font-semibold text-slate-900">{label}</p>
                             <p className="text-blue-600">
-                              Cantidad: {Number(data.quantity).toLocaleString('es-VE')}
+                              <LocalizedText text={"Cantidad:"} /> {Number(data.quantity).toLocaleString('es-VE')}
                             </p>
                             <p className="text-slate-700">
-                              % que representa: {formatPercent(Number(data.percentOfTotal))}
+                              <LocalizedText text={"% que representa:"} /> {formatPercent(Number(data.percentOfTotal))}
                             </p>
                             <p className="text-orange-600">
-                              % acumulado: {formatPercent(Number(data.cumulativePercent))}
+                              <LocalizedText text={"% acumulado:"} /> {formatPercent(Number(data.cumulativePercent))}
                             </p>
                           </div>
                         );

@@ -1,7 +1,8 @@
 
 "use client";
 
-import { useState } from 'react';
+
+import { LocalizedText } from '@/components/LanguageProvider';import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Sparkles, Loader2 } from 'lucide-react';
 import { suggestTaskLoad } from '@/ai/flows/suggest-task-load';
@@ -55,7 +56,7 @@ export function AIButton({ taskName, onSuggestion }: AIButtonProps) {
       className="flex gap-2 text-primary border-primary/20 hover:bg-primary/5"
     >
       {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-      Sugerir Carga
+      <LocalizedText text={"Sugerir Carga"} />
     </Button>
   );
 }

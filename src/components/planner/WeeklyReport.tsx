@@ -1,3 +1,4 @@
+import { LocalizedText } from '@/components/LanguageProvider';
 import React from 'react';
 import { InventoryReport } from '@/components/planner/InventoryReport';
 import { format } from 'date-fns';
@@ -32,7 +33,7 @@ export const WeeklyReport: React.FC<WeeklyReportProps> = ({ data }) => {
   return (
     <div className="bg-white p-8 max-w-[210mm] mx-auto" id="weekly-report">
       <div className="flex justify-between items-center mb-4">
-        <h2 className="text-xl font-bold" style={{ color: '#F59E0B' }}>Resumen Semanal</h2>
+        <h2 className="text-xl font-bold" style={{ color: '#F59E0B' }}><LocalizedText text={"Resumen Semanal"} /></h2>
         <input
           type="date"
           value={selectedDate}
@@ -43,7 +44,7 @@ export const WeeklyReport: React.FC<WeeklyReportProps> = ({ data }) => {
           onClick={handleExportPDF}
           className="pointer-events-auto px-4 py-2 bg-primary-600 text-white rounded hover:bg-primary-700 transition"
         >
-          Exportar PDF
+          <LocalizedText text={"Exportar PDF"} />
         </button>
       </div>
       {/* Render the existing InventoryReport with a generic type (available) to show consolidated data */}

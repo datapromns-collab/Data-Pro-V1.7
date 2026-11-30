@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo } from 'react';
+
+import { LocalizedText , useLanguage } from '@/components/LanguageProvider';import { useMemo } from 'react';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { format, parseISO, addDays } from 'date-fns';
@@ -14,6 +15,7 @@ interface WeeklySummaryReportProps {
 }
 
 export function WeeklySummaryReport({ realProduction, weekStart }: WeeklySummaryReportProps) {
+  const { dateLocale , translate} = useLanguage();
   const glupLogo = PlaceHolderImages.find(img => img.id === 'glup-logo');
   const { ordenes: ordenesSap } = useOrdenesSap();
 
@@ -70,7 +72,7 @@ export function WeeklySummaryReport({ realProduction, weekStart }: WeeklySummary
   const weekLabel = useMemo(() => {
     const start = parseISO(weekStart);
     const end = addDays(start, 6);
-    return `${format(start, 'd/M', { locale: es })} - ${format(end, 'd/M', { locale: es })}`;
+    return `${format(start, 'd/M', { locale: dateLocale })} - ${format(end, 'd/M', { locale: dateLocale })}`;
   }, [weekStart]);
 
   const totalCrates = useMemo(
@@ -83,14 +85,14 @@ export function WeeklySummaryReport({ realProduction, weekStart }: WeeklySummary
     <div className="bg-white w-full h-full weekly-summary-report-print overflow-hidden flex flex-col p-1" style={{ pageBreakInside: 'avoid' }}>
       <div className="mb-0.5 border-b-2 border-slate-900 pb-0.5 flex justify-between items-center shrink-0">
         <div className="flex-1">
-          <h1 className="text-xl font-headline font-black text-slate-900 leading-none">RESUMEN SEMANAL DE PRODUCCIÓN</h1>
-          <p className="text-primary font-black text-[9px] uppercase tracking-widest mt-0.5">Reporte Ejecutivo de Cajas Reales</p>
+          <h1 className="text-xl font-headline font-black text-slate-900 leading-none"><LocalizedText text={"RESUMEN SEMANAL DE PRODUCCIÓN"} /></h1>
+          <p className="text-primary font-black text-[9px] uppercase tracking-widest mt-0.5"><LocalizedText text={"Reporte Ejecutivo de Cajas Reales"} /></p>
         </div>
         <div className="flex-1 flex justify-center">
-          {glupLogo && <Image src={glupLogo.imageUrl} alt="Logo" width={100} height={35} className="object-contain" />}
+          {glupLogo && <Image src={glupLogo.imageUrl} alt={translate("Logo")} width={100} height={35} className="object-contain" />}
         </div>
         <div className="flex-1 text-right">
-          <p className="text-[6px] font-black text-slate-400 uppercase tracking-[0.2em] mb-0.5">Confidencial - Planta</p>
+          <p className="text-[6px] font-black text-slate-400 uppercase tracking-[0.2em] mb-0.5"><LocalizedText text={"Confidencial - Planta"} /></p>
           <p className="text-xl font-black text-slate-900 leading-none">{weekLabel}</p>
         </div>
       </div>
@@ -99,15 +101,15 @@ export function WeeklySummaryReport({ realProduction, weekStart }: WeeklySummary
         <table className="w-full border-collapse text-[7.5pt] h-full">
           <thead>
             <tr className="bg-[#4a7ebb] text-white font-black uppercase h-6">
-              <th className="px-1.5 py-0 border border-slate-900 text-left min-w-[140px]">SABOR / PRODUCTO</th>
+              <th className="px-1.5 py-0 border border-slate-900 text-left min-w-[140px]"><LocalizedText text={"SABOR / PRODUCTO"} /></th>
               {ALL_LINES_SUMMARY.slice(0, 4).map(l => (
-                <th key={l} className="px-0.5 py-0 border border-slate-900 text-center">LÍNEA {l}</th>
+                <th key={l} className="px-0.5 py-0 border border-slate-900 text-center"><LocalizedText text={"LÍNEA"} /> {l}</th>
               ))}
-              <th className="px-1 py-0 border border-slate-900 text-center bg-[#2f5597] w-14 text-[6.5pt]">TOTAL 2L</th>
+              <th className="px-1 py-0 border border-slate-900 text-center bg-[#2f5597] w-14 text-[6.5pt]"><LocalizedText text={"TOTAL 2L"} /></th>
               {ALL_LINES_SUMMARY.slice(4).map(l => (
-                <th key={l} className="px-0.5 py-0 border border-slate-900 text-center">LÍNEA {l}</th>
+                <th key={l} className="px-0.5 py-0 border border-slate-900 text-center"><LocalizedText text={"LÍNEA"} /> {l}</th>
               ))}
-              <th className="px-1 py-0 border border-slate-900 text-center bg-[#2f5597] w-14">TOTAL</th>
+              <th className="px-1 py-0 border border-slate-900 text-center bg-[#2f5597] w-14"><LocalizedText text={"TOTAL"} /></th>
             </tr>
           </thead>
           <tbody>
@@ -141,7 +143,7 @@ export function WeeklySummaryReport({ realProduction, weekStart }: WeeklySummary
           </tbody>
           <tfoot className="bg-[#dce6f1] text-slate-900 font-black">
             <tr className="h-7">
-              <td className="px-1.5 py-0 border border-slate-900 uppercase">TOTALES</td>
+              <td className="px-1.5 py-0 border border-slate-900 uppercase"><LocalizedText text={"TOTALES"} /></td>
               {ALL_LINES_SUMMARY.slice(0, 4).map(l => {
                 const colTotal = PRODUCT_LIST.reduce((acc, flavor) => acc + (weekData[flavor]?.[l] || 0), 0);
                 return (
@@ -174,11 +176,11 @@ export function WeeklySummaryReport({ realProduction, weekStart }: WeeklySummary
 
       <div className="mt-0.5 flex justify-between items-end border-t border-slate-200 pt-0.5 text-[6.5px] font-black text-slate-400 uppercase tracking-widest shrink-0">
         <div className="space-y-0.5">
-          <p>SISTEMA DE GESTIÓN DE PLANTA</p>
-          <p>EMITIDO: {format(new Date(), 'dd/MM/yyyy HH:mm', { locale: es })}</p>
+          <p><LocalizedText text={"SISTEMA DE GESTIÓN DE PLANTA"} /></p>
+          <p><LocalizedText text={"EMITIDO:"} /> {format(new Date(), 'dd/MM/yyyy HH:mm', { locale: dateLocale })}</p>
         </div>
         <div className="text-right">
-          <p>MULTINACIONAL DE SABORES</p>
+          <p><LocalizedText text={"MULTINACIONAL DE SABORES"} /></p>
         </div>
       </div>
     </div>

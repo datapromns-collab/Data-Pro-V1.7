@@ -1,5 +1,7 @@
 "use client";
 
+
+import { LocalizedText, useLanguage } from '@/components/LanguageProvider';
 import {
   Sidebar,
   SidebarContent,
@@ -17,20 +19,21 @@ import { usePathname } from "next/navigation";
 
 export function AppSidebar() {
   const pathname = usePathname();
+  const { translate } = useLanguage();
 
   return (
     <Sidebar variant="sidebar" className="border-r bg-white">
       <SidebarHeader className="p-6">
         <div className="flex flex-col">
           <p className="text-[10px] font-bold text-[#A5ADB5] tracking-[0.25em] uppercase">
-            Navegación
+            {translate('Navegación')}
           </p>
         </div>
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupLabel className="text-[11px] font-bold text-[#A5ADB5] uppercase tracking-wider px-4">
-            Módulos
+            {translate('Módulos')}
           </SidebarGroupLabel>
           <SidebarGroupContent className="mt-2">
             <SidebarMenu>
@@ -42,7 +45,7 @@ export function AppSidebar() {
                 >
                   <Link href="/">
                     <Activity className="w-5 h-5 mr-2" />
-                    <span className="font-bold text-sm">Control de Paradas</span>
+                    <span className="font-bold text-sm">{translate('Control de Paradas')}</span>
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -54,7 +57,7 @@ export function AppSidebar() {
                 >
                   <Link href="/eficiencia">
                     <BarChart3 className="w-5 h-5 mr-2" />
-                    <span className="font-bold text-sm">Eficiencia</span>
+                    <span className="font-bold text-sm">{translate('Eficiencia')}</span>
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -66,7 +69,7 @@ export function AppSidebar() {
                 >
                   <Link href="/capacidades">
                     <Settings2 className="w-5 h-5 mr-2" />
-                    <span className="font-bold text-sm">Capacidades Fijas</span>
+                    <span className="font-bold text-sm">{translate('Capacidades Fijas')}</span>
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -78,7 +81,7 @@ export function AppSidebar() {
                 >
                   <Link href="/mtto">
                     <Wrench className="w-5 h-5 mr-2" />
-                    <span className="font-bold text-sm">MTTO</span>
+                    <span className="font-bold text-sm"><LocalizedText text={"MTTO"} /></span>
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>

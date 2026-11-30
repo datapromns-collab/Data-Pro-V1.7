@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
+
+import { LocalizedText , useLanguage } from '@/components/LanguageProvider';import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -16,6 +17,7 @@ interface CapacidadesPanelProps {
 }
 
 export default function CapacidadesPanel({ storageKey, readOnly = false }: CapacidadesPanelProps) {
+  const { translate } = useLanguage();
   const { data, setData } = useSeguimiento();
   const [capacities, setCapacities] = useState<FixedCapacityStore>({});
   const [hasHydrated, setHasHydrated] = useState(false);
@@ -58,10 +60,10 @@ export default function CapacidadesPanel({ storageKey, readOnly = false }: Capac
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h2 className="text-2xl font-extrabold text-[#00263E] tracking-tight uppercase">
-            Capacidades Fijas
+            <LocalizedText text={"Capacidades Fijas"} />
           </h2>
           <p className="text-sm text-[#A5ADB5] font-medium">
-            Definición de capacidad nominal por línea (Cajas/Hora)
+            <LocalizedText text={"Definición de capacidad nominal por línea (Cajas/Hora)"} />
           </p>
         </div>
         <Button
@@ -70,22 +72,22 @@ export default function CapacidadesPanel({ storageKey, readOnly = false }: Capac
           className="bg-slate-900 hover:bg-slate-800 text-white font-bold h-11 rounded-xl px-6"
         >
           <Save className="mr-2 h-5 w-5" />
-          GUARDAR CAMBIOS
+          <LocalizedText text={"GUARDAR CAMBIOS"} />
         </Button>
       </div>
 
       <Card className="border border-slate-200 shadow-sm bg-white overflow-hidden">
         <CardHeader className="bg-slate-50/50 border-b border-slate-100">
           <CardTitle className="text-sm font-bold text-slate-700 uppercase tracking-wider">
-            Listado de Líneas de Producción
+            <LocalizedText text={"Listado de Líneas de Producción"} />
           </CardTitle>
         </CardHeader>
         <CardContent className="p-0">
           <Table>
             <TableHeader>
               <TableRow className="bg-slate-50/50 hover:bg-slate-50/50 border-b border-slate-100">
-                <TableHead className="text-slate-600 font-bold h-12 w-[300px]">Línea</TableHead>
-                <TableHead className="text-slate-600 font-bold h-12">Capacidad de Diseño (Cajas/Hora)</TableHead>
+                <TableHead className="text-slate-600 font-bold h-12 w-[300px]"><LocalizedText text={"Línea"} /></TableHead>
+                <TableHead className="text-slate-600 font-bold h-12"><LocalizedText text={"Capacidad de Diseño (Cajas/Hora)"} /></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -97,7 +99,7 @@ export default function CapacidadesPanel({ storageKey, readOnly = false }: Capac
                   <TableCell className="py-2">
                     <Input
                       type="number"
-                      placeholder="Ej: 1200"
+                      placeholder={translate("Ej: 1200")}
                       value={capacities[line.id] || ""}
                       onChange={(e) => handleUpdate(line.id, e.target.value)}
                       disabled={readOnly}

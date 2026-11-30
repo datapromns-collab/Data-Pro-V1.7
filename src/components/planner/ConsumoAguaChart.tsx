@@ -1,6 +1,7 @@
 'use client';
 
-import {
+
+import { LocalizedText } from '@/components/LanguageProvider';import {
   Bar,
   CartesianGrid,
   ComposedChart,
@@ -33,7 +34,7 @@ export function ConsumoAguaChart({ data, xAxisDataKey, height }: Props) {
         style={{ height }}
         className="rounded-2xl border border-dashed border-slate-200 bg-white/50 flex items-center justify-center text-slate-400 uppercase font-black text-xs tracking-widest"
       >
-        Sin datos para graficar
+        <LocalizedText text={"Sin datos para graficar"} />
       </div>
     );
   }

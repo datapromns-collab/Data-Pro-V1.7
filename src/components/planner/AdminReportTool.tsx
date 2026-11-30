@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState, useEffect } from 'react';
+
+import { LocalizedText , useLanguage } from '@/components/LanguageProvider';import { useMemo, useState, useEffect } from 'react';
 import { Card } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
@@ -72,6 +73,7 @@ export function AdminReportTool({
   showSignatureButton = false,
   onPrintMonthlyWithSignature,
 }: AdminReportToolProps) {
+  const { dateLocale, translate } = useLanguage();
   const [weekSelectorMonth, setWeekSelectorMonthRaw] = useState(() => {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('admin-report-week-month');
@@ -142,7 +144,7 @@ export function AdminReportTool({
       const start = week[0];
       const end = week[6];
       const value = format(start, 'yyyy-MM-dd');
-      const label = `${format(start, 'd/M', { locale: es })} - ${format(end, 'd/M', { locale: es })}`;
+      const label = `${format(start, 'd/M', { locale: dateLocale })} - ${format(end, 'd/M', { locale: dateLocale })}`;
       return { value, label };
     });
   }, [weekSelectorMonth]);
@@ -335,22 +337,22 @@ export function AdminReportTool({
               <TabsList className="bg-transparent h-auto p-0 flex-nowrap">
                 {allowedTabs.includes('dia-a-dia') && (
                   <TabsTrigger value="dia-a-dia" className={tabsTriggerClass}>
-                    <CalendarDays className="h-3.5 w-3.5" /> Producción Diaria
+                    <CalendarDays className="h-3.5 w-3.5" /> <LocalizedText text={"Producción Diaria"} />
                   </TabsTrigger>
                 )}
                  {allowedTabs.includes('weekly') && (
                    <TabsTrigger value="weekly" className={tabsTriggerClass}>
-                     <CalendarDays className="h-3.5 w-3.5" /> Control Semanal
+                     <CalendarDays className="h-3.5 w-3.5" /> <LocalizedText text={"Control Semanal"} />
                    </TabsTrigger>
                  )}
                  {allowedTabs.includes('weekly-summary') && (
                    <TabsTrigger value="weekly-summary" className={tabsTriggerClass}>
-                     <CalendarDays className="h-3.5 w-3.5" /> Resumen Semanal
+                     <CalendarDays className="h-3.5 w-3.5" /> <LocalizedText text={"Resumen Semanal"} />
                    </TabsTrigger>
                  )}
                  {allowedTabs.includes('monthly') && (
                    <TabsTrigger value="monthly" className={tabsTriggerClass}>
-                     <FileSpreadsheet className="h-3.5 w-3.5" /> Resumen Mensual
+                     <FileSpreadsheet className="h-3.5 w-3.5" /> <LocalizedText text={"Resumen Mensual"} />
                    </TabsTrigger>
                  )}
               </TabsList>
@@ -365,7 +367,7 @@ export function AdminReportTool({
                      <SelectContent>
                        {Array.from({ length: 12 }).map((_, i) => (
                          <SelectItem key={i} value={`${format(new Date(), 'yyyy')}-${(i + 1).toString().padStart(2, '0')}`} className="font-bold uppercase text-[9px]">
-                           {format(new Date(CURRENT_YEAR, i, 1), 'MMMM yyyy', { locale: es }).toUpperCase()}
+                           {format(new Date(CURRENT_YEAR, i, 1), 'MMMM yyyy', { locale: dateLocale }).toUpperCase()}
                          </SelectItem>
                        ))}
                      </SelectContent>
@@ -393,7 +395,7 @@ export function AdminReportTool({
                     <SelectContent>
                       {Array.from({ length: 12 }).map((_, i) => (
                         <SelectItem key={i} value={(i + 1).toString().padStart(2, '0')} className="font-bold uppercase text-[9px]">
-                          {format(new Date(CURRENT_YEAR, i, 1), 'MMMM', { locale: es }).toUpperCase()}
+                          {format(new Date(CURRENT_YEAR, i, 1), 'MMMM', { locale: dateLocale }).toUpperCase()}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -403,7 +405,7 @@ export function AdminReportTool({
                     value={selectedYear}
                     onChange={(e) => setSelectedYear(e.target.value)}
                     className="w-24 bg-white border-slate-200 font-bold text-center rounded-xl h-10 text-[10px] focus:ring-primary/20"
-                    placeholder="Año"
+                    placeholder={translate("Año")}
                   />
                    <Button 
                      variant="outline" 
@@ -412,7 +414,7 @@ export function AdminReportTool({
                      className="pointer-events-auto gap-2 font-bold text-primary border-primary/20 hover:bg-primary/5 h-10 px-4 rounded-xl text-xs active:scale-100 active:transform-none transition-none"
                    >
                      <FileDown className="h-4 w-4" />
-                     Exportar Resumen Mensual
+                     <LocalizedText text={"Exportar Resumen Mensual"} />
                    </Button>
                    {showSignatureButton && onPrintMonthlyWithSignature && (
                      <Button 
@@ -422,7 +424,7 @@ export function AdminReportTool({
                        className="pointer-events-auto gap-2 font-bold text-primary border-primary/20 hover:bg-primary/5 h-10 px-4 rounded-xl text-xs active:scale-100 active:transform-none transition-none"
                      >
                        <FileDown className="h-4 w-4" />
-                       Exportar Resumen Mensual con Firma
+                       <LocalizedText text={"Exportar Resumen Mensual con Firma"} />
                      </Button>
                    )}
                  </>
@@ -435,7 +437,7 @@ export function AdminReportTool({
                   className="pointer-events-auto gap-2 font-bold text-primary border-primary/20 hover:bg-primary/5 h-10 px-4 rounded-xl text-xs active:scale-100 active:transform-none transition-none"
                 >
                   <FileDown className="h-4 w-4" />
-                  Exportar Resumen Semanal
+                  <LocalizedText text={"Exportar Resumen Semanal"} />
                 </Button>
               )}
             </div>
@@ -452,9 +454,9 @@ export function AdminReportTool({
                   <BarChart3 className="h-4 w-4 text-primary" />
                 </div>
                 <div>
-                  <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">Total Real Semanal</p>
+                  <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1"><LocalizedText text={"Total Real Semanal"} /></p>
                   <h3 className="text-lg font-black text-slate-900 leading-none">
-                    {Math.round(totalCratesWeek).toLocaleString('es-ES')} <span className="text-[10px] font-bold text-slate-400">cjs</span>
+                    {Math.round(totalCratesWeek).toLocaleString('es-ES')} <span className="text-[10px] font-bold text-slate-400"><LocalizedText text={"cjs"} /></span>
                   </h3>
                 </div>
               </Card>
@@ -463,9 +465,9 @@ export function AdminReportTool({
                   <Layers className="h-4 w-4 text-emerald-500" />
                 </div>
                 <div>
-                  <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">Líneas Activas</p>
+                  <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1"><LocalizedText text={"Líneas Activas"} /></p>
                   <h3 className="text-lg font-black text-slate-900 leading-none">
-                    8 <span className="text-[10px] font-bold text-slate-400">unidades</span>
+                    8 <span className="text-[10px] font-bold text-slate-400"><LocalizedText text={"unidades"} /></span>
                   </h3>
                 </div>
               </Card>
@@ -474,8 +476,8 @@ export function AdminReportTool({
                   <Package className="h-4 w-4 text-amber-500" />
                 </div>
                 <div className="flex-1">
-                  <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">Ingreso Rápido</p>
-                  <p className="text-[9px] font-bold text-slate-600 leading-tight">Celdas editables con autoguardado.</p>
+                  <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest leading-none mb-1"><LocalizedText text={"Ingreso Rápido"} /></p>
+                  <p className="text-[9px] font-bold text-slate-600 leading-tight"><LocalizedText text={"Celdas editables con autoguardado."} /></p>
                 </div>
               </Card>
             </div>
@@ -485,7 +487,7 @@ export function AdminReportTool({
                 {lineData.map((line) => (
                   <div key={line.lineId} className="space-y-1">
                      <div className="flex justify-between items-center px-1">
-                       <h3 className="text-[10px] font-black text-slate-900 uppercase tracking-widest">LÍNEA {line.lineId}</h3>
+                       <h3 className="text-[10px] font-black text-slate-900 uppercase tracking-widest"><LocalizedText text={"LÍNEA"} /> {line.lineId}</h3>
                        <div className="flex gap-1">
                          {visibleWeekDays.map((day, idx) => (
                            <span key={idx} className="w-[88px] text-center text-[9px] font-bold text-slate-400">
@@ -500,13 +502,13 @@ export function AdminReportTool({
                        <Table>
                          <TableHeader>
                            <TableRow className="bg-[#4a7ebb] hover:bg-[#4a7ebb] h-8 border-none">
-                             <TableHead className="w-[180px] font-black text-[9px] text-white uppercase h-8 border-r border-white/10 py-0">SABOR</TableHead>
+                             <TableHead className="w-[180px] font-black text-[9px] text-white uppercase h-8 border-r border-white/10 py-0"><LocalizedText text={"SABOR"} /></TableHead>
                              {visibleWeekDays.map((day, idx) => (
                                <TableHead key={idx} className="text-center font-black text-[9px] text-white uppercase h-8 border-r border-white/10 py-0 w-[88px]">
-                                 {format(day, 'EEEE', { locale: es })}
+                                 {format(day, 'EEEE', { locale: dateLocale })}
                                </TableHead>
                              ))}
-                             <TableHead className="text-center font-black text-[9px] text-white uppercase h-8 py-0 w-20">TOTAL</TableHead>
+                             <TableHead className="text-center font-black text-[9px] text-white uppercase h-8 py-0 w-20"><LocalizedText text={"TOTAL"} /></TableHead>
                            </TableRow>
                          </TableHeader>
                          <TableBody>
@@ -530,7 +532,7 @@ export function AdminReportTool({
                          </TableBody>
                          <tfoot className="bg-[#dce6f1] border-t-2 border-slate-200">
                            <TableRow className="h-8">
-                             <TableCell className="font-black text-[9px] text-slate-900 uppercase border-r border-slate-200 px-2 py-0">TOTALES</TableCell>
+                             <TableCell className="font-black text-[9px] text-slate-900 uppercase border-r border-slate-200 px-2 py-0"><LocalizedText text={"TOTALES"} /></TableCell>
                              {visibleWeekDays.map((day, idx) => {
                                const dateKey = format(day, 'yyyy-MM-dd');
                                const dayTotal = line.flavors.reduce((acc, f) => acc + (realProductionAuto[line.lineId]?.[f.flavor]?.[dateKey] || 0), 0);
@@ -556,21 +558,21 @@ export function AdminReportTool({
             <TabsContent value="weekly-summary" className="m-0 animate-in fade-in-50 duration-500">
               <Card className="dark-management-summary-table p-0 bg-white border-slate-200 shadow-sm rounded-2xl overflow-hidden">
                 <div className="px-4 py-3 border-b border-slate-200">
-                  <h3 className="text-[11px] font-black text-slate-900 uppercase tracking-widest">Resumen Semanal por Sabor y Línea</h3>
+                  <h3 className="text-[11px] font-black text-slate-900 uppercase tracking-widest"><LocalizedText text={"Resumen Semanal por Sabor y Línea"} /></h3>
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full border-collapse text-[10px]">
                     <thead>
                       <tr className="bg-[#4a7ebb] text-white font-black uppercase">
-                        <th className="px-3 py-1.5 border border-slate-900 text-left min-w-[140px]">SABOR / PRODUCTO</th>
+                        <th className="px-3 py-1.5 border border-slate-900 text-left min-w-[140px]"><LocalizedText text={"SABOR / PRODUCTO"} /></th>
                         {ALL_LINES_SUMMARY.slice(0, 4).map(l => (
-                          <th key={l} className="px-2 py-1.5 border border-slate-900 text-center w-16">L{l}</th>
+                          <th key={l} className="px-2 py-1.5 border border-slate-900 text-center w-16"><LocalizedText text={"L"} />{l}</th>
                         ))}
-                        <th className="px-2 py-1.5 border border-slate-900 text-center bg-[#2f5597] w-20">TOTAL 2L</th>
+                        <th className="px-2 py-1.5 border border-slate-900 text-center bg-[#2f5597] w-20"><LocalizedText text={"TOTAL 2L"} /></th>
                         {ALL_LINES_SUMMARY.slice(4).map(l => (
-                          <th key={l} className="px-2 py-1.5 border border-slate-900 text-center w-16">L{l}</th>
+                          <th key={l} className="px-2 py-1.5 border border-slate-900 text-center w-16"><LocalizedText text={"L"} />{l}</th>
                         ))}
-                        <th className="px-3 py-1.5 border border-slate-900 text-center bg-[#2f5597] w-24">TOTAL</th>
+                        <th className="px-3 py-1.5 border border-slate-900 text-center bg-[#2f5597] w-24"><LocalizedText text={"TOTAL"} /></th>
                       </tr>
                     </thead>
                     <tbody className="bg-[#dce6f1]">
@@ -610,7 +612,7 @@ export function AdminReportTool({
                     </tbody>
                     <tfoot className="bg-[#b8cce4] font-black text-slate-900 border-t-2 border-slate-900">
                       <tr className="h-9">
-                        <td className="px-3 py-0 border-r border-slate-900 uppercase">TOTALES</td>
+                        <td className="px-3 py-0 border-r border-slate-900 uppercase"><LocalizedText text={"TOTALES"} /></td>
                         {ALL_LINES_SUMMARY.slice(0, 4).map(lineId => {
                           const colTotal = PRODUCT_LIST.reduce((acc, flavor) => {
                             return acc + visibleWeekDays.reduce((dayAcc, day) => {
@@ -668,11 +670,11 @@ export function AdminReportTool({
             <Card className="dark-management-summary-table rounded-2xl border-slate-200 overflow-hidden bg-white shadow-sm">
               <div className="p-4 bg-slate-50 border-b flex justify-between items-center">
                 <div>
-                  <h2 className="text-sm font-headline font-black text-slate-900 uppercase">Resumen Mensual de Producción Real</h2>
-                  <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mt-0.5">Visión ejecutiva de Planta</p>
+                  <h2 className="text-sm font-headline font-black text-slate-900 uppercase"><LocalizedText text={"Resumen Mensual de Producción Real"} /></h2>
+                  <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest mt-0.5"><LocalizedText text={"Visión ejecutiva de Planta"} /></p>
                 </div>
                 <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 px-3 py-1 font-black uppercase text-[9px]">
-                  {format(new Date(parseInt(selectedYear) || CURRENT_YEAR, (parseInt(selectedMonth) || 1) - 1), 'MMMM yyyy', { locale: es })}
+                  {format(new Date(parseInt(selectedYear) || CURRENT_YEAR, (parseInt(selectedMonth) || 1) - 1), 'MMMM yyyy', { locale: dateLocale })}
                 </Badge>
               </div>
 
@@ -680,15 +682,15 @@ export function AdminReportTool({
                 <table className="w-full border-collapse">
                   <thead>
                     <tr className="bg-[#4a7ebb] text-white text-[9px] font-black uppercase tracking-wider">
-                      <th className="px-3 py-2 border border-white/10 text-left min-w-[150px]">SABOR</th>
+                      <th className="px-3 py-2 border border-white/10 text-left min-w-[150px]"><LocalizedText text={"SABOR"} /></th>
                       {ALL_LINES_SUMMARY.slice(0, 4).map(l => (
-                        <th key={l} className="px-1 py-2 border border-white/10 text-center">L{l}</th>
+                        <th key={l} className="px-1 py-2 border border-white/10 text-center"><LocalizedText text={"L"} />{l}</th>
                       ))}
-                      <th className="px-2 py-2 border border-white/10 text-center bg-[#2f5597]">TOTAL 2L</th>
+                      <th className="px-2 py-2 border border-white/10 text-center bg-[#2f5597]"><LocalizedText text={"TOTAL 2L"} /></th>
                       {ALL_LINES_SUMMARY.slice(4).map(l => (
-                        <th key={l} className="px-1 py-2 border border-white/10 text-center">L{l}</th>
+                        <th key={l} className="px-1 py-2 border border-white/10 text-center"><LocalizedText text={"L"} />{l}</th>
                       ))}
-                      <th className="px-2 py-2 border border-white/10 text-center bg-[#2f5597]">TOTAL</th>
+                      <th className="px-2 py-2 border border-white/10 text-center bg-[#2f5597]"><LocalizedText text={"TOTAL"} /></th>
                     </tr>
                   </thead>
                   <tbody>
@@ -734,7 +736,7 @@ export function AdminReportTool({
                   </tbody>
                   <tfoot className="bg-[#dce6f1] text-slate-900 font-black text-[11px]">
                     <tr className="h-9">
-                      <td className="px-3 py-0 border border-slate-200 uppercase">TOTALES</td>
+                      <td className="px-3 py-0 border border-slate-200 uppercase"><LocalizedText text={"TOTALES"} /></td>
                       {ALL_LINES_SUMMARY.slice(0, 4).map(l => {
                         const monthStart = startOfMonth(new Date(parseInt(selectedYear), parseInt(selectedMonth) - 1));
                         const monthEnd = endOfMonth(monthStart);
@@ -815,10 +817,10 @@ export function AdminReportTool({
               <div className="flex items-center bg-slate-100/50 p-1 rounded-full h-11 border border-slate-200 no-print overflow-x-auto -mx-1 scroll-smooth">
                 <TabsList className="bg-transparent h-auto p-0 flex-nowrap">
                   <TabsTrigger value="weekly" className={tabsTriggerClass}>
-                    <CalendarDays className="h-3.5 w-3.5" /> Detalle Semanal
+                    <CalendarDays className="h-3.5 w-3.5" /> <LocalizedText text={"Detalle Semanal"} />
                   </TabsTrigger>
                   <TabsTrigger value="monthly" className={tabsTriggerClass}>
-                    <BarChart3 className="h-3.5 w-3.5" /> Resumen Mensual
+                    <BarChart3 className="h-3.5 w-3.5" /> <LocalizedText text={"Resumen Mensual"} />
                   </TabsTrigger>
                 </TabsList>
               </div>
@@ -831,7 +833,7 @@ export function AdminReportTool({
                   className="pointer-events-auto gap-2 font-bold text-primary border-primary/20 hover:bg-primary/5 h-10 px-4 rounded-xl text-xs active:scale-100 active:transform-none transition-none"
                 >
                   <CheckCircle2 className="h-4 w-4" />
-                  Exportar Reporte Cumplimiento
+                  <LocalizedText text={"Exportar Reporte Cumplimiento"} />
                 </Button>
               ) : (
                 <div className="flex items-center gap-2">
@@ -842,7 +844,7 @@ export function AdminReportTool({
                     <SelectContent>
                       {Array.from({ length: 12 }).map((_, i) => (
                         <SelectItem key={i} value={(i + 1).toString().padStart(2, '0')} className="font-bold uppercase text-[9px]">
-                          {format(new Date(CURRENT_YEAR, i, 1), 'MMMM', { locale: es }).toUpperCase()}
+                          {format(new Date(CURRENT_YEAR, i, 1), 'MMMM', { locale: dateLocale }).toUpperCase()}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -852,7 +854,7 @@ export function AdminReportTool({
                     value={selectedYear}
                     onChange={(e) => setSelectedYear(e.target.value)}
                     className="w-24 bg-white border-slate-200 font-bold text-center rounded-xl h-10 text-[10px] focus:ring-primary/20"
-                    placeholder="Año"
+                    placeholder={translate("Año")}
                   />
                   <Button 
                     variant="outline" 
@@ -861,7 +863,7 @@ export function AdminReportTool({
                     className="pointer-events-auto gap-2 font-bold text-primary border-primary/20 hover:bg-primary/5 h-10 px-4 rounded-xl text-xs active:scale-100 active:transform-none transition-none"
                   >
                     <FileDown className="h-4 w-4" />
-                    Exportar Reporte Mensual
+                    <LocalizedText text={"Exportar Reporte Mensual"} />
                   </Button>
                 </div>
               )}
@@ -878,7 +880,7 @@ export function AdminReportTool({
                      <SelectContent>
                        {Array.from({ length: 12 }).map((_, i) => (
                          <SelectItem key={i} value={`${format(new Date(), 'yyyy')}-${(i + 1).toString().padStart(2, '0')}`} className="font-bold uppercase text-[9px]">
-                           {format(new Date(CURRENT_YEAR, i, 1), 'MMMM yyyy', { locale: es }).toUpperCase()}
+                           {format(new Date(CURRENT_YEAR, i, 1), 'MMMM yyyy', { locale: dateLocale }).toUpperCase()}
                          </SelectItem>
                        ))}
                      </SelectContent>
@@ -900,7 +902,7 @@ export function AdminReportTool({
 
               {selectedTasks.length === 0 ? (
                   <Card className="p-6 bg-white border-slate-200 shadow-sm rounded-2xl">
-                    <p className="text-sm font-bold text-slate-500">Sin tareas planificadas para la semana seleccionada.</p>
+                    <p className="text-sm font-bold text-slate-500"><LocalizedText text={"Sin tareas planificadas para la semana seleccionada."} /></p>
                   </Card>
                 ) : (
                   LINES.map(lineId => {
@@ -916,18 +918,18 @@ export function AdminReportTool({
                     return (
                       <div key={lineId} className="space-y-2">
                         <h3 className="text-[11px] font-black text-slate-900 uppercase tracking-widest text-center border-b border-slate-200 pb-1">
-                          LINEA DE PRODUCCION N°{lineId}
+                          <LocalizedText text={"LINEA DE PRODUCCION N°"} />{lineId}
                         </h3>
                         <div className="dark-management-compliance-table overflow-hidden border border-slate-900 rounded shadow-sm">
                           <table className="w-full border-collapse text-[10px]">
                             <thead>
                               <tr className="bg-[#4a7ebb] text-white font-black uppercase">
-                                <th className="px-3 py-1.5 border border-slate-900 text-left">FECHA</th>
-                                <th className="px-3 py-1.5 border border-slate-900 text-left">DIAS</th>
-                                <th className="px-3 py-1.5 border border-slate-900 text-right">PLANIFICADO</th>
-                                 <th className="px-3 py-1.5 border border-slate-900 text-right">PRODUCCION</th>
-                                 <th className="px-3 py-1.5 border border-slate-900 text-right">FALTANTE</th>
-                                 <th className="px-3 py-1.5 border border-slate-900 text-right">CUMPLIMIENTO</th>
+                                <th className="px-3 py-1.5 border border-slate-900 text-left"><LocalizedText text={"FECHA"} /></th>
+                                <th className="px-3 py-1.5 border border-slate-900 text-left"><LocalizedText text={"DIAS"} /></th>
+                                <th className="px-3 py-1.5 border border-slate-900 text-right"><LocalizedText text={"PLANIFICADO"} /></th>
+                                 <th className="px-3 py-1.5 border border-slate-900 text-right"><LocalizedText text={"PRODUCCION"} /></th>
+                                 <th className="px-3 py-1.5 border border-slate-900 text-right"><LocalizedText text={"FALTANTE"} /></th>
+                                 <th className="px-3 py-1.5 border border-slate-900 text-right"><LocalizedText text={"CUMPLIMIENTO"} /></th>
                               </tr>
                             </thead>
                             <tbody className="bg-[#dce6f1]">
@@ -937,7 +939,7 @@ export function AdminReportTool({
                                     {format(stat.day, 'd/M/yyyy')}
                                   </td>
                                   <td className="px-3 py-1 border border-slate-900 uppercase">
-                                    {format(stat.day, 'EEEE', { locale: es })}
+                                    {format(stat.day, 'EEEE', { locale: dateLocale })}
                                   </td>
                                   <td className="px-3 py-1 border border-slate-900 text-right tabular-nums">
                                     {stat.planned > 0 ? Math.round(stat.planned).toLocaleString('es-ES') : ''}
@@ -959,7 +961,7 @@ export function AdminReportTool({
                             </tbody>
                             <tfoot className="bg-[#b8cce4] font-black text-slate-900 border-t-2 border-slate-900">
                               <tr className="h-8">
-                                <td className="px-3 py-1 border border-slate-900 uppercase">TOTAL</td>
+                                <td className="px-3 py-1 border border-slate-900 uppercase"><LocalizedText text={"TOTAL"} /></td>
                                 <td className="px-3 py-1 border border-slate-900 text-right tabular-nums">
                                   {dailyStats.length}
                                 </td>
@@ -999,18 +1001,18 @@ export function AdminReportTool({
                 <div className="space-y-4">
                   <div className="flex items-center gap-2 mb-2">
                     <TrendingUp className="h-5 w-5 text-primary" />
-                    <h3 className="text-sm font-black text-slate-900 uppercase tracking-widest">Resumen Comparativo Mensual</h3>
+                    <h3 className="text-sm font-black text-slate-900 uppercase tracking-widest"><LocalizedText text={"Resumen Comparativo Mensual"} /></h3>
                   </div>
                   
                   <div className="dark-management-compliance-table overflow-hidden border border-slate-900 rounded shadow-md">
                     <table className="w-full border-collapse text-[10px]">
                       <thead>
                         <tr className="bg-[#4a7ebb] text-white font-black uppercase text-center">
-                          <th className="px-3 py-2 border border-slate-900 text-left">LINEAS</th>
-                          <th className="px-3 py-2 border border-slate-900 text-right">PLANIFICADO</th>
-                           <th className="px-3 py-2 border border-slate-900 text-right">PRODUCCION</th>
-                           <th className="px-3 py-2 border border-slate-900 text-right">FALTANTE</th>
-                           <th className="px-3 py-2 border border-slate-900 text-right">CUMPLIMIENTO</th>
+                          <th className="px-3 py-2 border border-slate-900 text-left"><LocalizedText text={"LINEAS"} /></th>
+                          <th className="px-3 py-2 border border-slate-900 text-right"><LocalizedText text={"PLANIFICADO"} /></th>
+                           <th className="px-3 py-2 border border-slate-900 text-right"><LocalizedText text={"PRODUCCION"} /></th>
+                           <th className="px-3 py-2 border border-slate-900 text-right"><LocalizedText text={"FALTANTE"} /></th>
+                           <th className="px-3 py-2 border border-slate-900 text-right"><LocalizedText text={"CUMPLIMIENTO"} /></th>
                         </tr>
                       </thead>
                       <tbody className="bg-[#dce6f1]">
@@ -1037,7 +1039,7 @@ export function AdminReportTool({
                       </tbody>
                       <tfoot className="bg-[#b8cce4] font-black text-slate-900 border-t-2 border-slate-900">
                         <tr className="h-10">
-                          <td className="px-3 py-1 border border-slate-900 uppercase">TOTAL PLANTA</td>
+                          <td className="px-3 py-1 border border-slate-900 uppercase"><LocalizedText text={"TOTAL PLANTA"} /></td>
                           <td className="px-3 py-1 border border-slate-900 text-right tabular-nums">
                             {monthlyComplianceData.reduce((a, b) => a + b.planned, 0).toLocaleString('es-ES')}
                           </td>
@@ -1063,15 +1065,15 @@ export function AdminReportTool({
 
                 <Card className="p-6 bg-white border-slate-200 shadow-sm rounded-2xl h-[450px] flex flex-col">
                   <div className="flex justify-between items-center mb-6">
-                    <h3 className="text-sm font-black text-slate-900 uppercase tracking-widest">Planificado vs Real (Mensual)</h3>
+                    <h3 className="text-sm font-black text-slate-900 uppercase tracking-widest"><LocalizedText text={"Planificado vs Real (Mensual)"} /></h3>
                     <div className="flex items-center gap-4">
                       <div className="flex items-center gap-1.5">
                         <div className="w-3 h-3 bg-primary rounded-sm"></div>
-                        <span className="text-[9px] font-black text-slate-400 uppercase">Plan</span>
+                        <span className="text-[9px] font-black text-slate-400 uppercase"><LocalizedText text={"Plan"} /></span>
                       </div>
                       <div className="flex items-center gap-1.5">
                         <div className="w-3 h-3 bg-emerald-500 rounded-sm"></div>
-                        <span className="text-[9px] font-black text-slate-400 uppercase">Real</span>
+                        <span className="text-[9px] font-black text-slate-400 uppercase"><LocalizedText text={"Real"} /></span>
                       </div>
                     </div>
                   </div>

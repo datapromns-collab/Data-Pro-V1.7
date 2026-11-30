@@ -1,7 +1,8 @@
 
 "use client";
 
-import { useState, useEffect, useMemo, useRef } from 'react';
+
+import { LocalizedText , useLanguage } from '@/components/LanguageProvider';import { useState, useEffect, useMemo, useRef } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -63,6 +64,7 @@ export function TaskDialog({
   readOnly = false,
   onWeekChange
 }: TaskDialogProps) {
+  const { translate } = useLanguage();
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [lineId, setLineId] = useState(defaultLineId);
@@ -320,7 +322,7 @@ export function TaskDialog({
               <DialogTitle className="font-headline text-2xl text-slate-900">
                 {initialTask ? 'Editar Tarea' : 'Nueva Tarea'}
               </DialogTitle>
-              {readOnly && <Badge variant="secondary" className="bg-amber-50 text-amber-600 border-amber-100 dark:bg-amber-950 dark:text-amber-200 dark:border-amber-800 uppercase text-[8px] font-black tracking-widest mt-1">Solo Lectura</Badge>}
+              {readOnly && <Badge variant="secondary" className="bg-amber-50 text-amber-600 border-amber-100 dark:bg-amber-950 dark:text-amber-200 dark:border-amber-800 uppercase text-[8px] font-black tracking-widest mt-1"><LocalizedText text={"Solo Lectura"} /></Badge>}
             </div>
           </div>
           <DialogDescription className="text-slate-500">
@@ -331,28 +333,28 @@ export function TaskDialog({
         {readOnly && (
            <div className="mx-1 p-3 bg-amber-50/50 dark:bg-amber-950/60 rounded-2xl border border-amber-100 dark:border-amber-800 flex items-center gap-3 mb-2">
             <ShieldAlert className="h-4 w-4 text-amber-500 dark:text-amber-300" />
-            <span className="text-[10px] font-bold text-amber-700 dark:text-amber-200 uppercase tracking-widest leading-none">Modo de consulta: Edición deshabilitada</span>
+            <span className="text-[10px] font-bold text-amber-700 dark:text-amber-200 uppercase tracking-widest leading-none"><LocalizedText text={"Modo de consulta: Edición deshabilitada"} /></span>
           </div>
         )}
 
         <div className="grid gap-5 py-2">
           <div className="grid grid-cols-2 gap-4">
             <div className="grid gap-2">
-              <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">LÍNEA</Label>
+              <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1"><LocalizedText text={"LÍNEA"} /></Label>
               <Select value={lineId} onValueChange={setLineId} disabled={readOnly}>
                 <SelectTrigger className="h-12 rounded-2xl border-slate-100 bg-slate-50 disabled:opacity-80 font-bold">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="rounded-xl">
-                  {LINES.map(l => <SelectItem key={l} value={l} className="font-bold">Línea {l}</SelectItem>)}
+                  {LINES.map(l => <SelectItem key={l} value={l} className="font-bold"><LocalizedText text={"Línea"} /> {l}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>
             <div className="grid gap-2">
-              <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">PRODUCTO / TAREA</Label>
+              <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1"><LocalizedText text={"PRODUCTO / TAREA"} /></Label>
               <Select value={name} onValueChange={(val) => { setName(val); if (val !== 'CIP') setCipSubOption(''); if (val !== 'OTROS') setDescription(''); }} disabled={readOnly}>
                 <SelectTrigger className="h-12 rounded-2xl border-slate-100 bg-slate-50 disabled:opacity-80 font-bold">
-                  <SelectValue placeholder="Seleccionar" />
+                  <SelectValue placeholder={translate("Seleccionar")} />
                 </SelectTrigger>
                 <SelectContent className="rounded-xl">
                   {PRODUCT_LIST.map((p) => <SelectItem key={p} value={p}>{p}</SelectItem>)}
@@ -363,10 +365,10 @@ export function TaskDialog({
 
           {name === 'CIP' && (
             <div className="grid gap-2 animate-in fade-in slide-in-from-top-2">
-              <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">TIPO DE CIP</Label>
+              <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1"><LocalizedText text={"TIPO DE CIP"} /></Label>
               <Select value={cipSubOption} onValueChange={setCipSubOption} disabled={readOnly}>
                 <SelectTrigger className="h-12 rounded-2xl border-slate-100 bg-slate-50 disabled:opacity-80">
-                  <SelectValue placeholder="Seleccionar tipo de CIP" />
+                  <SelectValue placeholder={translate("Seleccionar tipo de CIP")} />
                 </SelectTrigger>
                 <SelectContent className="rounded-xl">
                   {CIP_OPTIONS.map((opt) => <SelectItem key={opt} value={opt}>{opt}</SelectItem>)}
@@ -377,7 +379,7 @@ export function TaskDialog({
 
           {name === 'OTROS' && (
             <div className="grid gap-2 animate-in fade-in slide-in-from-top-2">
-              <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">DESCRIPCIÓN DE LA TAREA</Label>
+              <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1"><LocalizedText text={"DESCRIPCIÓN DE LA TAREA"} /></Label>
               <div className="relative">
                 <AlignLeft className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
                 <Textarea 
@@ -385,7 +387,7 @@ export function TaskDialog({
                   onChange={(e) => setDescription(e.target.value)} 
                   disabled={readOnly}
                   className="min-h-[80px] rounded-2xl border-slate-100 bg-slate-50 pl-10 pt-2 disabled:opacity-80 font-bold resize-none"
-                  placeholder="Escribe aquí la descripción de la tarea..."
+                  placeholder={translate("Escribe aquí la descripción de la tarea...")}
                 />
               </div>
             </div>
@@ -394,10 +396,10 @@ export function TaskDialog({
           {!isSpecialTask && (
             <div className="grid grid-cols-2 gap-4">
               <div className="grid gap-2">
-                <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">PRESENTACIÓN</Label>
+                <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1"><LocalizedText text={"PRESENTACIÓN"} /></Label>
                 <Select value={presentation} onValueChange={setPresentation} disabled={readOnly}>
                   <SelectTrigger className="h-12 rounded-2xl border-slate-100 bg-slate-50 disabled:opacity-80 font-bold">
-                    <SelectValue placeholder="Tamaño" />
+                    <SelectValue placeholder={translate("Tamaño")} />
                   </SelectTrigger>
                   <SelectContent className="rounded-xl">
                     {PRESENTATIONS.map((p) => <SelectItem key={p} value={p}>{p}</SelectItem>)}
@@ -405,7 +407,7 @@ export function TaskDialog({
                 </Select>
               </div>
               <div className="grid gap-2">
-                <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1 text-primary">TANQUES</Label>
+                <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1 text-primary"><LocalizedText text={"TANQUES"} /></Label>
                 <Input 
                   type="number" 
                   step="0.01"
@@ -413,7 +415,7 @@ export function TaskDialog({
                   onChange={(e) => { setTanks(parseFloat(e.target.value) || 0); setLastEdited('tanks'); }} 
                   disabled={readOnly}
                   className="h-12 rounded-2xl border-primary/20 bg-indigo-50/30 disabled:opacity-80 font-black text-lg text-primary"
-                  placeholder="0.00"
+                  placeholder={translate("0.00")}
                 />
               </div>
             </div>
@@ -421,7 +423,7 @@ export function TaskDialog({
 
           <div className="grid grid-cols-2 gap-4">
             <div className="grid gap-2">
-              <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">DÍA</Label>
+              <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1"><LocalizedText text={"DÍA"} /></Label>
               <Select value={selectedDayIdx} onValueChange={setSelectedDayIdx} disabled={readOnly}>
                 <SelectTrigger className="h-12 rounded-2xl border-slate-100 bg-slate-50 disabled:opacity-80 font-bold">
                   <SelectValue>
@@ -438,7 +440,7 @@ export function TaskDialog({
               </Select>
             </div>
             <div className="grid gap-2">
-              <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">HORA INICIO</Label>
+              <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1"><LocalizedText text={"HORA INICIO"} /></Label>
               <div className="relative">
                 <Clock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                 <Input 
@@ -455,7 +457,7 @@ export function TaskDialog({
           {!isSpecialTask && (
             <div className="grid grid-cols-2 gap-4">
               <div className="grid gap-2">
-                <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">CAJAS/HORA</Label>
+                <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1"><LocalizedText text={"CAJAS/HORA"} /></Label>
                 <Input 
                   type="number" 
                   value={loadPerHour || ''} 
@@ -465,14 +467,14 @@ export function TaskDialog({
                 />
               </div>
               <div className="grid gap-2">
-                <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1 text-emerald-600 dark:text-emerald-300">CANTIDAD (CAJAS)</Label>
+                <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1 text-emerald-600 dark:text-emerald-300"><LocalizedText text={"CANTIDAD (CAJAS)"} /></Label>
                 <Input 
                   type="number" 
                   value={quantity === 0 ? '' : quantity} 
                   onChange={(e) => { setQuantity(parseInt(e.target.value) || 0); setLastEdited('quantity'); }}
                   disabled={readOnly}
                   className="h-12 rounded-2xl border-emerald-100 bg-emerald-50/50 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200 disabled:opacity-80 font-black text-lg text-emerald-700"
-                  placeholder="0"
+                  placeholder={translate("0")}
                 />
               </div>
             </div>
@@ -486,7 +488,7 @@ export function TaskDialog({
             <div className="flex flex-col gap-4">
               <div className="flex justify-between items-center">
                 <div className="flex flex-col">
-                  <span className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] leading-none mb-1">TIEMPO PROGRAMADO</span>
+                  <span className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] leading-none mb-1"><LocalizedText text={"TIEMPO PROGRAMADO"} /></span>
                   <span className="text-[9px] font-bold text-slate-400 italic">
                     {isSpecialTask ? 'Ajuste manual de duración' : 'Sincronizado con cantidad/velocidad'}
                   </span>
@@ -501,16 +503,16 @@ export function TaskDialog({
                     onChange={(e) => { setDuration(Number(e.target.value)); setLastEdited('duration'); }} 
                     disabled={readOnly}
                     className="w-28 h-12 bg-white rounded-xl border-primary/20 font-black text-xl text-center text-primary focus:ring-primary/20"
-                    placeholder="0.00"
+                    placeholder={translate("0.00")}
                   />
-                  <span className="text-sm font-black text-primary">hrs</span>
+                  <span className="text-sm font-black text-primary"><LocalizedText text={"hrs"} /></span>
                 </div>
               </div>
               
               <div className="pt-4 border-t border-slate-200/50 space-y-2">
                 <div className="flex justify-between items-center text-[10px]">
                   <div className="flex items-center gap-1.5 text-slate-500 font-bold uppercase tracking-wider">
-                    <Info className="h-3 w-3" /> ESPACIO LIBRE EN LÍNEA:
+                    <Info className="h-3 w-3" /> <LocalizedText text={"ESPACIO LIBRE EN LÍNEA:"} />
                   </div>
                   <span className={cn(
                     "font-black px-2 py-0.5 rounded-lg",
@@ -518,7 +520,7 @@ export function TaskDialog({
                       ? "bg-destructive/10 text-destructive"
                       : "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-300"
                   )}>
-                    {availableGap.hours.toFixed(2)} hrs
+                    {availableGap.hours.toFixed(2)} <LocalizedText text={"hrs"} />
                   </span>
                 </div>
               </div>
@@ -534,7 +536,7 @@ export function TaskDialog({
               className="gap-2 sm:mr-auto rounded-xl h-12 font-bold text-destructive hover:bg-destructive/5 px-4 transition-all"
             >
               <Trash2 className="h-4 w-4" /> 
-              <span>Eliminar</span>
+              <span><LocalizedText text={"Eliminar"} /></span>
             </Button>
           )}
           
@@ -552,10 +554,10 @@ export function TaskDialog({
                 variant="outline" 
                 onClick={() => handleSave(true)} 
                 className="rounded-xl h-12 font-bold px-4 border-emerald-200 text-emerald-600 hover:bg-emerald-50 hover:border-emerald-300 dark:border-emerald-700 dark:text-emerald-300 dark:hover:bg-emerald-950 dark:hover:border-emerald-600 transition-all flex items-center justify-center gap-2 flex-1 sm:flex-none"
-                title="Copia esta tarea a otra línea o día"
+                title={translate("Copia esta tarea a otra línea o día")}
               >
                 <Copy className="h-4 w-4" /> 
-                <span>Duplicar</span>
+                <span><LocalizedText text={"Duplicar"} /></span>
               </Button>
             )}
 

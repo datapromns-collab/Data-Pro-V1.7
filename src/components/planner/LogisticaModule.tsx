@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+
+import { LocalizedText , useLanguage } from '@/components/LanguageProvider';import React, { useEffect, useRef, useState } from 'react';
 import ExcelJS from 'exceljs';
 import { UDocClient } from '@docmentis/udoc-viewer';
 import { Button } from '@/components/ui/button';
@@ -17,6 +18,7 @@ type InventarioMensualData = {
 const EMPTY_INVENTARIO_MENSUAL: InventarioMensualData = { periods: {} };
 
 export function LogisticaModule() {
+  const { translate } = useLanguage();
   const [logisticaSubTab, setLogisticaSubTab] = useState<'stock-producto-terminado' | 'inventario-mensual'>('stock-producto-terminado');
   const currentDate = new Date();
   const [inventarioMes, setInventarioMes] = useState(currentDate.getMonth());
@@ -491,10 +493,10 @@ export function LogisticaModule() {
       <table className="w-full border-collapse text-center [&_th:not(:last-child)]:!border-r-2 [&_th:not(:last-child)]:!border-r-slate-400 [&_td:not(:last-child)]:!border-r-2 [&_td:not(:last-child)]:!border-r-slate-400">
         <thead>
           <tr className="bg-slate-100">
-            <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[110px]">Código</th>
-            <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[300px]">Descripción</th>
-            <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[180px]">Producto</th>
-            <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-slate-200 min-w-[120px]">Stock</th>
+            <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[110px]"><LocalizedText text={"Código"} /></th>
+            <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[300px]"><LocalizedText text={"Descripción"} /></th>
+            <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-r border-slate-200 min-w-[180px]"><LocalizedText text={"Producto"} /></th>
+            <th className="px-2 py-2 text-[10px] font-black text-slate-600 uppercase tracking-widest border-b border-slate-200 min-w-[120px]"><LocalizedText text={"Stock"} /></th>
           </tr>
         </thead>
         <tbody>
@@ -544,7 +546,7 @@ export function LogisticaModule() {
               className="h-8 pl-3 pr-4 rounded-full bg-orange-600 text-white font-black uppercase text-[9px] tracking-widest hover:bg-orange-700 transition-none shadow-sm active:scale-95 flex items-center gap-1.5 whitespace-nowrap flex-shrink-0"
             >
               <Upload className="h-3 w-3" />
-              Actualizar
+              <LocalizedText text={"Actualizar"} />
             </Button>
             <input
               ref={logisticaFileInputRef}
@@ -563,12 +565,12 @@ export function LogisticaModule() {
             <div className="rounded-2xl border border-slate-200 bg-white">
               <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100">
                 <div className="text-[10px] font-black uppercase tracking-widest text-slate-500">
-                  Adjuntado - actualizado el {logisticaUploadedFile?.uploadedAt || ''}
+                  <LocalizedText text={"Adjuntado - actualizado el"} /> {logisticaUploadedFile?.uploadedAt || ''}
                 </div>
               </div>
               <div className="flex items-center gap-3 p-4">
                 <div className="flex items-center justify-center w-12 h-12 rounded-xl bg-emerald-600 text-white font-black text-xs shadow-sm">
-                  XLS
+                  <LocalizedText text={"XLS"} />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="text-sm font-bold text-slate-900 truncate">{logisticaUploadedFile.name}</div>
@@ -581,21 +583,21 @@ export function LogisticaModule() {
                   onClick={() => setLogisticaShowPreview(true)}
                 >
                   <FileDown className="h-3 w-3 mr-1.5" />
-                  Ver
+                  <LocalizedText text={"Ver"} />
                 </Button>
               </div>
 
               {logisticaShowPreview && logisticaExcelBuffer && (
                 <div className="border-t border-slate-100 p-4">
                   <div className="mb-3 flex items-center justify-between">
-                    <div className="text-[10px] font-black uppercase tracking-widest text-slate-500">Vista previa</div>
+                    <div className="text-[10px] font-black uppercase tracking-widest text-slate-500"><LocalizedText text={"Vista previa"} /></div>
                     <Button
                       size="sm"
                       variant="ghost"
                       className="h-7 px-2 rounded-full text-[10px] font-black uppercase tracking-widest text-slate-500 hover:bg-slate-100"
                       onClick={() => setLogisticaShowPreview(false)}
                     >
-                      Cerrar
+                      <LocalizedText text={"Cerrar"} />
                     </Button>
                   </div>
                   <div className="h-[520px] w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
@@ -609,8 +611,8 @@ export function LogisticaModule() {
             <div className="flex h-full min-h-[220px] items-center justify-center rounded-[2rem] border-2 border-dashed border-slate-300 bg-slate-50/80 text-center">
               <div className="flex flex-col items-center gap-2 text-slate-400">
                 <FileDown className="h-10 w-10 text-slate-300" />
-                <div className="text-[10px] font-black uppercase tracking-widest text-slate-400">Sin archivo cargado</div>
-                <div className="text-xs font-medium text-slate-500">Sube el stock del producto terminado para visualizarlo.</div>
+                <div className="text-[10px] font-black uppercase tracking-widest text-slate-400"><LocalizedText text={"Sin archivo cargado"} /></div>
+                <div className="text-xs font-medium text-slate-500"><LocalizedText text={"Sube el stock del producto terminado para visualizarlo."} /></div>
               </div>
             </div>
           )}
@@ -625,7 +627,7 @@ export function LogisticaModule() {
               value={inventarioMes}
               onChange={(event) => setInventarioMes(Number(event.target.value))}
               className="h-9 rounded-full border border-slate-200 bg-white px-4 text-[10px] font-black uppercase tracking-widest text-slate-700 outline-none focus:ring-2 focus:ring-orange-200"
-              aria-label="Mes del inventario"
+              aria-label={translate("Mes del inventario")}
             >
               {[
                 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
@@ -638,7 +640,7 @@ export function LogisticaModule() {
               value={inventarioAnio}
               onChange={(event) => setInventarioAnio(Number(event.target.value))}
               className="h-9 rounded-full border border-slate-200 bg-white px-4 text-[10px] font-black uppercase tracking-widest text-slate-700 outline-none focus:ring-2 focus:ring-orange-200"
-              aria-label="Año del inventario"
+              aria-label={translate("Año del inventario")}
             >
               {Array.from({ length: 11 }, (_, index) => currentDate.getFullYear() - 5 + index).map((anio) => (
                 <option key={anio} value={anio}>{anio}</option>
@@ -672,7 +674,7 @@ export function LogisticaModule() {
               className="h-9 rounded-full bg-blue-600 px-5 text-[10px] font-black uppercase tracking-widest text-white shadow-sm transition-none hover:bg-blue-700 active:scale-95"
             >
               <Upload className="mr-1.5 h-3.5 w-3.5" />
-              Cargar
+              <LocalizedText text={"Cargar"} />
             </Button>
             <input
               ref={inventarioCargaRef}
@@ -691,10 +693,10 @@ export function LogisticaModule() {
                     <table className="w-full min-w-[700px] border-collapse text-left text-sm">
                       <thead>
                         <tr className="border-b-2 border-slate-900 bg-white">
-                          <th className="w-[125px] border-r border-slate-300 px-2 py-2 font-bold text-slate-900">Artículo</th>
-                          <th className="border-r border-slate-300 px-2 py-2 font-bold text-slate-900">Denominación</th>
-                          <th className="w-[115px] border-r border-slate-300 px-2 py-2 text-center font-bold text-slate-900">Presentación</th>
-                          <th className="w-[135px] px-2 py-2 font-bold text-slate-900">Stock</th>
+                          <th className="w-[125px] border-r border-slate-300 px-2 py-2 font-bold text-slate-900"><LocalizedText text={"Artículo"} /></th>
+                          <th className="border-r border-slate-300 px-2 py-2 font-bold text-slate-900"><LocalizedText text={"Denominación"} /></th>
+                          <th className="w-[115px] border-r border-slate-300 px-2 py-2 text-center font-bold text-slate-900"><LocalizedText text={"Presentación"} /></th>
+                          <th className="w-[135px] px-2 py-2 font-bold text-slate-900"><LocalizedText text={"Stock"} /></th>
                         </tr>
                       </thead>
                       <tbody>

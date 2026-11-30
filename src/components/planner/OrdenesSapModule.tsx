@@ -1,6 +1,7 @@
 ﻿"use client";
 
-import { Factory, Plus, CalendarIcon, FileDown, FileSpreadsheet, Image } from 'lucide-react';
+
+import { LocalizedText , useLanguage } from '@/components/LanguageProvider';import { Factory, Plus, CalendarIcon, FileDown, FileSpreadsheet, Image } from 'lucide-react';
 import { useState, useMemo, useEffect, useRef } from 'react';
 import {
   Bar,
@@ -174,6 +175,7 @@ const TURNOS_OPCIONES = [
 ];
 
 export function CorrelativoSelector({ activeLinea = 1, selectedFecha }: { activeLinea?: number; selectedFecha?: Date | undefined; }) {
+  const { dateLocale, translate } = useLanguage();
   const { toast } = useToast();
   const fallbackCopy = (texto: string): boolean => {
     if (typeof document === 'undefined') return false;
@@ -329,7 +331,7 @@ export function CorrelativoSelector({ activeLinea = 1, selectedFecha }: { active
         <span className="text-[10px] font-black uppercase tracking-widest text-slate-700">
           {getFechaLinea()}
         </span>
-        <button onClick={() => copiarAlPortapapeles(getFechaLinea())} className="h-7 w-7 flex items-center justify-center rounded-md border border-slate-200 text-slate-500 hover:text-slate-900 hover:border-slate-900 transition-none flex-shrink-0" title="Copiar fecha">
+        <button onClick={() => copiarAlPortapapeles(getFechaLinea())} className="h-7 w-7 flex items-center justify-center rounded-md border border-slate-200 text-slate-500 hover:text-slate-900 hover:border-slate-900 transition-none flex-shrink-0" title={translate("Copiar fecha")}>
           <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
         </button>
         <Select
@@ -350,7 +352,7 @@ export function CorrelativoSelector({ activeLinea = 1, selectedFecha }: { active
         <span className="text-[10px] font-black uppercase tracking-widest text-slate-700">
           {getCorrelativo()}
         </span>
-        <button onClick={() => copiarAlPortapapeles(getCorrelativo())} className="h-7 w-7 flex items-center justify-center rounded-md border border-slate-200 text-slate-500 hover:text-slate-900 hover:border-slate-900 transition-none flex-shrink-0" title="Copiar correlativo">
+        <button onClick={() => copiarAlPortapapeles(getCorrelativo())} className="h-7 w-7 flex items-center justify-center rounded-md border border-slate-200 text-slate-500 hover:text-slate-900 hover:border-slate-900 transition-none flex-shrink-0" title={translate("Copiar correlativo")}>
           <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
         </button>
       </div>
@@ -365,12 +367,12 @@ export function CorrelativoSelector({ activeLinea = 1, selectedFecha }: { active
           <SelectContent>
             {TURNOS_OPCIONES.map(opcion => (
               <SelectItem key={opcion} value={opcion} className="font-black text-[10px] uppercase tracking-widest">
-                {opcion} {getFechaParaTurno(opcion)} L{activeLinea}
+                {opcion} {getFechaParaTurno(opcion)} <LocalizedText text={"L"} />{activeLinea}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
-        <button onClick={() => copiarAlPortapapeles(`${turnoSeleccionado} ${getFechaParaTurno(turnoSeleccionado)} L${activeLinea}`)} className="h-7 w-7 flex items-center justify-center rounded-md border border-slate-200 text-slate-500 hover:text-slate-900 hover:border-slate-900 transition-none flex-shrink-0" title="Copiar turno">
+        <button onClick={() => copiarAlPortapapeles(`${turnoSeleccionado} ${getFechaParaTurno(turnoSeleccionado)} L${activeLinea}`)} className="h-7 w-7 flex items-center justify-center rounded-md border border-slate-200 text-slate-500 hover:text-slate-900 hover:border-slate-900 transition-none flex-shrink-0" title={translate("Copiar turno")}>
           <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
         </button>
       </div>
@@ -391,6 +393,7 @@ export default function OrdenesSapModule({
   onFechaChange?: (fecha: Date | undefined) => void;
   userId?: string;
 }) {
+  const { dateLocale, translate } = useLanguage();
   const { toast } = useToast();
   const fallbackCopy = (texto: string): boolean => {
     if (typeof document === 'undefined') return false;
@@ -1575,9 +1578,9 @@ export default function OrdenesSapModule({
 
 const exportarPDFdia = async () => {
     const fecha = fechaDiaADia || new Date();
-    const diaNombre = format(fecha, 'eeee', { locale: es }).toUpperCase();
+    const diaNombre = format(fecha, 'eeee', { locale: dateLocale }).toUpperCase();
     const fechaStr = format(fecha, 'd/M/yyyy');
-    const mes = format(fecha, 'MMMM', { locale: es }).toUpperCase();
+    const mes = format(fecha, 'MMMM', { locale: dateLocale }).toUpperCase();
     const fechaComparacion = format(fecha, 'yyyy-MM-dd');
 
     const lineas = [1, 2, 3, 4, 5, 6, 7];
@@ -1729,7 +1732,7 @@ const exportarPDFdia = async () => {
     const fecha = selectedFechaProdtSemanal || new Date();
     const semana = getISOWeek(fecha);
     const fechaStr = format(fecha, 'd/M/yyyy');
-    const mes = format(fecha, 'MMMM', { locale: es }).toUpperCase();
+    const mes = format(fecha, 'MMMM', { locale: dateLocale }).toUpperCase();
 
     const lineas = [1, 2, 3, 4, 5, 6, 7, 8];
     const headers = ['SABOR', ...lineas.map((n) => `LINEA ${n}`), 'TOTAL'];
@@ -1876,7 +1879,7 @@ const exportarPDFdia = async () => {
 
   const exportarPDFResumenMensual = async () => {
     const fecha = selectedFecha || new Date();
-    const mes = format(fecha, 'MMMM', { locale: es }).toUpperCase();
+    const mes = format(fecha, 'MMMM', { locale: dateLocale }).toUpperCase();
     const anio = fecha.getFullYear();
 
     const lineas = [1, 2, 3, 4, 5, 6, 7, 8];
@@ -2038,7 +2041,7 @@ const exportarPDFdia = async () => {
     ) => {
      const mes = seguimientoResumenMes;
      const anio = seguimientoResumenAnio;
-     const fechaLabel = mes && anio ? `${format(new Date(anio, mes - 1, 1), 'MMMM', { locale: es }).toUpperCase()} ${anio}` : 'SIN MES';
+     const fechaLabel = mes && anio ? `${format(new Date(anio, mes - 1, 1), 'MMMM', { locale: dateLocale }).toUpperCase()} ${anio}` : 'SIN MES';
      const items = resumen.items.slice();
      if (!items.length) return;
 
@@ -2187,7 +2190,7 @@ const exportarPDFdia = async () => {
 
   const exportarExcelResumenMensual = () => {
     const fecha = selectedFecha || new Date();
-    const mes = format(fecha, 'MMMM', { locale: es }).toUpperCase();
+    const mes = format(fecha, 'MMMM', { locale: dateLocale }).toUpperCase();
     const anio = fecha.getFullYear();
 
     const mesActual = fecha.getMonth();
@@ -2258,7 +2261,7 @@ const exportarPDFdia = async () => {
 
   const exportarImagenResumenMensual = async () => {
     const fecha = selectedFecha || new Date();
-    const mes = format(fecha, 'MMMM', { locale: es }).toUpperCase();
+    const mes = format(fecha, 'MMMM', { locale: dateLocale }).toUpperCase();
     const anio = fecha.getFullYear();
 
     const total = PRODUCT_LIST.reduce((sum, sabor) => {
@@ -2345,7 +2348,7 @@ const exportarPDFdia = async () => {
 
   const exportarExcelDia = () => {
     const fecha = fechaDiaADia || new Date();
-    const diaNombre = format(fecha, 'eeee', { locale: es }).toUpperCase();
+    const diaNombre = format(fecha, 'eeee', { locale: dateLocale }).toUpperCase();
     const fechaStr = format(fecha, 'd/M/yyyy');
     const fechaComparacion = format(fecha, 'yyyy-MM-dd');
 
@@ -2531,9 +2534,9 @@ const exportarPDFdia = async () => {
     <div className="pb-10">
       {ordenesSaveError && (
         <div role="alert" className="mb-4 flex items-center gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
-          <p className="flex-1">Los cambios de Órdenes SAP no se sincronizaron con la base compartida y permanecen guardados localmente. {ordenesSaveError}</p>
+          <p className="flex-1"><LocalizedText text={"Los cambios de Órdenes SAP no se sincronizaron con la base compartida y permanecen guardados localmente."} /> {ordenesSaveError}</p>
           <button type="button" onClick={retryOrdenesSave} className="shrink-0 rounded px-2 py-1 font-bold hover:bg-red-100">
-            Reintentar
+            <LocalizedText text={"Reintentar"} />
           </button>
         </div>
       )}
@@ -2545,7 +2548,7 @@ const exportarPDFdia = async () => {
                   onClick={() => setActiveSection('carga-prod')}
                   className={`inline-flex items-center justify-center gap-2 h-9 px-6 rounded-full font-bold text-[10px] uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:text-slate-900 data-[state=active]:shadow-sm transition-none flex-shrink-0 outline-none focus:ring-0 active:scale-95 transform-none border-0 select-none ${activeSection === 'carga-prod' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                 >
-                  <Factory className="h-3.5 w-3.5" /> CARGA PRODT
+                  <Factory className="h-3.5 w-3.5" /> <LocalizedText text={"CARGA PRODT"} />
                 </button>
               )}
               {isSectionAllowed('creador-ordenes') && (
@@ -2553,7 +2556,7 @@ const exportarPDFdia = async () => {
                   onClick={() => setActiveSection('creador-ordenes')}
                   className={`inline-flex items-center justify-center gap-2 h-9 px-6 rounded-full font-bold text-[10px] uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:text-slate-900 data-[state=active]:shadow-sm transition-none flex-shrink-0 outline-none focus:ring-0 active:scale-95 transform-none border-0 select-none ${activeSection === 'creador-ordenes' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                 >
-                   <Factory className="h-3.5 w-3.5" /> CREADOR DE ORDENES
+                   <Factory className="h-3.5 w-3.5" /> <LocalizedText text={"CREADOR DE ORDENES"} />
                  </button>
               )}
               {isSectionAllowed('mermas-por-crear') && (
@@ -2561,7 +2564,7 @@ const exportarPDFdia = async () => {
                   onClick={() => setActiveSection('mermas-por-crear')}
                   className={`inline-flex items-center justify-center gap-2 h-9 px-6 rounded-full font-bold text-[10px] uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:text-slate-900 data-[state=active]:shadow-sm transition-none flex-shrink-0 outline-none focus:ring-0 active:scale-95 transform-none border-0 select-none ${activeSection === 'mermas-por-crear' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                 >
-                  <Factory className="h-3.5 w-3.5" /> MERMAS POR CREAR
+                  <Factory className="h-3.5 w-3.5" /> <LocalizedText text={"MERMAS POR CREAR"} />
                 </button>
               )}
                {isSectionAllowed('seguimiento-ordenes') && (
@@ -2569,7 +2572,7 @@ const exportarPDFdia = async () => {
                    onClick={() => setActiveSection('seguimiento-ordenes')}
                    className={`inline-flex items-center justify-center gap-2 h-9 px-6 rounded-full font-bold text-[10px] uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:text-slate-900 data-[state=active]:shadow-sm transition-none flex-shrink-0 outline-none focus:ring-0 active:scale-95 transform-none border-0 select-none ${activeSection === 'seguimiento-ordenes' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                  >
-                   <Factory className="h-3.5 w-3.5" /> SEGUIMIENTO ORDENES
+                   <Factory className="h-3.5 w-3.5" /> <LocalizedText text={"SEGUIMIENTO ORDENES"} />
                  </button>
                )}
                {isSectionAllowed('dia-a-dia') && (
@@ -2577,7 +2580,7 @@ const exportarPDFdia = async () => {
                    onClick={() => setActiveSection('dia-a-dia')}
                   className={`inline-flex items-center justify-center gap-2 h-9 px-6 rounded-full font-bold text-[10px] uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:text-slate-900 data-[state=active]:shadow-sm transition-none flex-shrink-0 outline-none focus:ring-0 active:scale-95 transform-none border-0 select-none ${activeSection === 'dia-a-dia' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                  >
-                   <Factory className="h-3.5 w-3.5" /> DÍA A DÍA
+                   <Factory className="h-3.5 w-3.5" /> <LocalizedText text={"DÍA A DÍA"} />
                  </button>
                )}
                {isSectionAllowed('prodt-semanal') && (
@@ -2585,7 +2588,7 @@ const exportarPDFdia = async () => {
                    onClick={() => setActiveSection('prodt-semanal')}
                    className={`inline-flex items-center justify-center gap-2 h-9 px-6 rounded-full font-bold text-[10px] uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:text-slate-900 data-[state=active]:shadow-sm transition-none flex-shrink-0 outline-none focus:ring-0 active:scale-95 transform-none border-0 select-none ${activeSection === 'prodt-semanal' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                  >
-                   <Factory className="h-3.5 w-3.5" /> PRODT SEMANAL
+                   <Factory className="h-3.5 w-3.5" /> <LocalizedText text={"PRODT SEMANAL"} />
                  </button>
                )}
                {isSectionAllowed('resumen-mensual') && (
@@ -2593,7 +2596,7 @@ const exportarPDFdia = async () => {
                    onClick={() => setActiveSection('resumen-mensual')}
                    className={`inline-flex items-center justify-center gap-2 h-9 px-6 rounded-full font-bold text-[10px] uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:text-slate-900 data-[state=active]:shadow-sm transition-none flex-shrink-0 outline-none focus:ring-0 active:scale-95 transform-none border-0 select-none ${activeSection === 'resumen-mensual' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                  >
-                   <Factory className="h-3.5 w-3.5" /> RESUMEN MENSUAL
+                   <Factory className="h-3.5 w-3.5" /> <LocalizedText text={"RESUMEN MENSUAL"} />
                  </button>
                )}
             </div>
@@ -2605,7 +2608,7 @@ const exportarPDFdia = async () => {
                    className="pointer-events-auto inline-flex items-center gap-2 h-9 pl-3 pr-4 rounded-full font-bold text-[11px] whitespace-nowrap border-0 bg-white text-slate-700 shadow-sm cursor-pointer"
                  >
                    <CalendarIcon className="h-3.5 w-3.5 text-primary" />
-                   {selectedFecha ? format(selectedFecha, "dd 'de' MMM, yyyy", { locale: es }) : "Seleccionar fecha"}
+                   {selectedFecha ? format(selectedFecha, "dd 'de' MMM, yyyy", { locale: dateLocale }) : "Seleccionar fecha"}
                  </Button>
                </PopoverTrigger>
                <PopoverContent className="w-auto rounded-lg border border-slate-200 bg-white p-2 shadow-lg" align="start">
@@ -2617,7 +2620,7 @@ const exportarPDFdia = async () => {
                      onFechaChange?.(date);
                      setCargaProdDatePickerOpen(false);
                    }}
-                   locale={es}
+                   locale={dateLocale}
                    className="p-1"
                    classNames={{
                      month: "space-y-3",
@@ -2646,7 +2649,7 @@ const exportarPDFdia = async () => {
                        setCargaProdDatePickerOpen(false);
                      }}
                    >
-                     Hoy
+                     <LocalizedText text={"Hoy"} />
                    </button>
                  </div>
                </PopoverContent>
@@ -2660,7 +2663,7 @@ const exportarPDFdia = async () => {
                    className="pointer-events-auto inline-flex items-center gap-2 h-9 pl-3 pr-4 rounded-full font-bold text-[11px] whitespace-nowrap border-0 bg-white text-slate-700 shadow-sm cursor-pointer"
                  >
                    <CalendarIcon className="h-3.5 w-3.5 text-primary" />
-                   {selectedFechaProdtSemanal ? format(selectedFechaProdtSemanal, "dd 'de' MMM, yyyy", { locale: es }) : "Seleccionar fecha"}
+                   {selectedFechaProdtSemanal ? format(selectedFechaProdtSemanal, "dd 'de' MMM, yyyy", { locale: dateLocale }) : "Seleccionar fecha"}
                  </Button>
                </PopoverTrigger>
                <PopoverContent className="w-auto rounded-lg border border-slate-200 bg-white p-2 shadow-lg" align="start">
@@ -2672,7 +2675,7 @@ const exportarPDFdia = async () => {
                      setSelectedFechaProdtSemanal(date);
                      setProdtSemanalDatePickerOpen(false);
                    }}
-                   locale={es}
+                   locale={dateLocale}
                    className="p-1"
                    classNames={{
                      month: "space-y-3",
@@ -2701,7 +2704,7 @@ const exportarPDFdia = async () => {
                        setProdtSemanalDatePickerOpen(false);
                      }}
                    >
-                     Hoy
+                     <LocalizedText text={"Hoy"} />
                    </button>
                  </div>
                </PopoverContent>
@@ -2722,7 +2725,7 @@ const exportarPDFdia = async () => {
                       onClick={() => !isActive && setActiveLinea(linea)}
                       className={`inline-flex items-center justify-center gap-2 h-9 px-6 rounded-full font-bold text-[10px] uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:text-slate-900 data-[state=active]:shadow-sm transition-none flex-shrink-0 outline-none focus:ring-0 active:scale-95 transform-none border-0 select-none ${isActive ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                     >
-                       Línea {linea}
+                       <LocalizedText text={"Línea"} /> {linea}
                     </button>
                   );
                 })}
@@ -2734,7 +2737,7 @@ const exportarPDFdia = async () => {
                   className="h-9 pl-4 pr-5 rounded-full bg-blue-600 text-white font-black uppercase text-[10px] tracking-widest hover:bg-blue-700 transition-none shadow-sm active:scale-95 flex items-center gap-1.5 whitespace-nowrap flex-shrink-0"
                 >
                   <Plus className="h-3.5 w-3.5" />
-                  Nueva Orden
+                  <LocalizedText text={"Nueva Orden"} />
                 </Button>
                 <Button
                   size="sm"
@@ -2742,7 +2745,7 @@ const exportarPDFdia = async () => {
                   className="pointer-events-auto h-9 pl-4 pr-5 rounded-full bg-blue-600 text-white font-black uppercase text-[10px] tracking-widest hover:bg-blue-700 transition-none shadow-sm active:scale-95 flex items-center gap-1.5 whitespace-nowrap flex-shrink-0"
                 >
                   <Plus className="h-3.5 w-3.5" />
-                  Exportar Archivo
+                  <LocalizedText text={"Exportar Archivo"} />
                 </Button>
               </div>
             </>
@@ -2753,13 +2756,13 @@ const exportarPDFdia = async () => {
                   onClick={() => setActiveSubsection('dia')}
                   className={`inline-flex items-center justify-center gap-2 h-9 px-6 rounded-full font-bold text-[10px] uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:text-slate-900 data-[state=active]:shadow-sm transition-none flex-shrink-0 outline-none focus:ring-0 active:scale-95 transform-none border-0 select-none ${activeSubsection === 'dia' || activeSubsection === null ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                 >
-                   Día
+                   <LocalizedText text={"Día"} />
                 </button>
                 <button
                   onClick={() => setActiveSubsection('diurno')}
                   className={`inline-flex items-center justify-center gap-2 h-9 px-6 rounded-full font-bold text-[10px] uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:text-slate-900 data-[state=active]:shadow-sm transition-none flex-shrink-0 outline-none focus:ring-0 active:scale-95 transform-none border-0 select-none ${activeSubsection === 'diurno' || activeSubsection === 'nocturno' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                 >
-                  Por Turno
+                  <LocalizedText text={"Por Turno"} />
                 </button>
               </div>
               <Popover>
@@ -2769,7 +2772,7 @@ const exportarPDFdia = async () => {
                     className="pointer-events-auto h-9 w-[240px] justify-start rounded-full border-slate-200 bg-white font-bold text-[10px] uppercase tracking-widest px-3 text-left"
                   >
                     <CalendarIcon className="h-3.5 w-3.5 mr-2" />
-                     {fechaDiaADia ? format(fechaDiaADia, "d 'de' MMM, yyyy", { locale: es }) : "Seleccionar día"}
+                     {fechaDiaADia ? format(fechaDiaADia, "d 'de' MMM, yyyy", { locale: dateLocale }) : "Seleccionar día"}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0 rounded-md" align="start">
@@ -2777,7 +2780,7 @@ const exportarPDFdia = async () => {
                     mode="single"
                     selected={fechaDiaADia}
                     onSelect={setFechaDiaADia}
-                    locale={es}
+                    locale={dateLocale}
                   />
                 </PopoverContent>
               </Popover>
@@ -2792,7 +2795,7 @@ const exportarPDFdia = async () => {
                        className="pointer-events-auto h-9 w-[240px] justify-start rounded-full border-slate-200 bg-white font-bold text-[10px] uppercase tracking-widest px-3 text-left"
                      >
                        <CalendarIcon className="h-3.5 w-3.5 mr-2" />
-                       {selectedFecha ? format(selectedFecha, 'MMMM yyyy', { locale: es }).toUpperCase() : 'SELECCIONE MES'}
+                       {selectedFecha ? format(selectedFecha, 'MMMM yyyy', { locale: dateLocale }).toUpperCase() : 'SELECCIONE MES'}
                      </Button>
                    </PopoverTrigger>
                    <PopoverContent className="w-auto p-3 rounded-2xl" align="start">
@@ -2856,13 +2859,13 @@ const exportarPDFdia = async () => {
               onClick={() => setActiveSubsection('diurno')}
               className={`inline-flex items-center justify-center gap-2 h-9 px-6 rounded-full font-bold text-[10px] uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:text-slate-900 data-[state=active]:shadow-sm transition-none flex-shrink-0 outline-none focus:ring-0 active:scale-95 transform-none border-0 select-none ${activeSubsection === 'diurno' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
             >
-              Diurno
+              <LocalizedText text={"Diurno"} />
             </button>
             <button
               onClick={() => setActiveSubsection('nocturno')}
               className={`inline-flex items-center justify-center gap-2 h-9 px-6 rounded-full font-bold text-[10px] uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:text-slate-900 data-[state=active]:shadow-sm transition-none flex-shrink-0 outline-none focus:ring-0 active:scale-95 transform-none border-0 select-none ${activeSubsection === 'nocturno' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
             >
-              Nocturno
+              <LocalizedText text={"Nocturno"} />
             </button>
           </div>
         )}
@@ -2877,13 +2880,13 @@ const exportarPDFdia = async () => {
                  onClick={() => setCreadorSubsection('fijas')}
                  className={`inline-flex items-center justify-center gap-2 h-9 px-6 rounded-full font-bold text-[10px] uppercase tracking-widest transition-none flex-shrink-0 outline-none focus:ring-0 active:scale-95 transform-none border-0 select-none ${creadorSubsection === 'fijas' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                >
-                 Fijas
+                 <LocalizedText text={"Fijas"} />
                </button>
                <button
                  onClick={() => setCreadorSubsection('ordenes')}
                  className={`inline-flex items-center justify-center gap-2 h-9 px-6 rounded-full font-bold text-[10px] uppercase tracking-widest transition-none flex-shrink-0 outline-none focus:ring-0 active:scale-95 transform-none border-0 select-none ${creadorSubsection === 'ordenes' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                >
-                 Ordenes
+                 <LocalizedText text={"Ordenes"} />
                </button>
              </div>
 
@@ -2891,78 +2894,78 @@ const exportarPDFdia = async () => {
                 <div className="border border-slate-200 rounded-[2rem] bg-slate-50/30 overflow-visible">
                   <div className="flex items-center gap-2 px-6 py-4 border-b border-slate-100">
                     <div className="w-2 h-2 rounded-full bg-sky-500" />
-                    <h4 className="font-black text-[10px] uppercase tracking-widest text-slate-700">Fijas</h4>
+                    <h4 className="font-black text-[10px] uppercase tracking-widest text-slate-700"><LocalizedText text={"Fijas"} /></h4>
                   </div>
                   <div className="p-4">
                     <div className="rounded-2xl border border-slate-200 bg-white overflow-x-auto">
                       <table className="w-full border-collapse text-center">
                         <thead>
                           <tr className="bg-slate-100">
-                            <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200">Nombre</th>
-                            <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200">Código</th>
-                            <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200">Descripción</th>
+                            <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200"><LocalizedText text={"Nombre"} /></th>
+                            <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200"><LocalizedText text={"Código"} /></th>
+                            <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200"><LocalizedText text={"Descripción"} /></th>
                           </tr>
                         </thead>
                         <tbody>
                           <tr className="even:bg-slate-50/60">
-                            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-100 whitespace-nowrap">Agua F</td>
+                            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-100 whitespace-nowrap"><LocalizedText text={"Agua F"} /></td>
                             <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-100 whitespace-nowrap">
                               <div className="flex items-center justify-center gap-1.5">
-                                <span>AGUA-00005</span>
-                                <button onClick={() => copiarAlPortapapeles('AGUA-00005')} className="h-6 w-6 flex items-center justify-center rounded-md border border-slate-200 text-slate-500 hover:text-slate-900 hover:border-slate-900 transition-none flex-shrink-0" title="Copiar código">
+                                <span><LocalizedText text={"AGUA-00005"} /></span>
+                                <button onClick={() => copiarAlPortapapeles('AGUA-00005')} className="h-6 w-6 flex items-center justify-center rounded-md border border-slate-200 text-slate-500 hover:text-slate-900 hover:border-slate-900 transition-none flex-shrink-0" title={translate("Copiar código")}>
                                   <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
                                 </button>
                               </div>
                             </td>
-                            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-b border-slate-100 text-left">AGUA CRUDA FILTRADA ( JUSTY - GLUP - TEA )</td>
+                            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-b border-slate-100 text-left"><LocalizedText text={"AGUA CRUDA FILTRADA ( JUSTY - GLUP - TEA )"} /></td>
                           </tr>
                           <tr className="even:bg-slate-50/60">
-                            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-100 whitespace-nowrap">Agua P</td>
+                            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-100 whitespace-nowrap"><LocalizedText text={"Agua P"} /></td>
                             <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-100 whitespace-nowrap">
                               <div className="flex items-center justify-center gap-1.5">
-                                <span>AGUA-00004</span>
-                                <button onClick={() => copiarAlPortapapeles('AGUA-00004')} className="h-6 w-6 flex items-center justify-center rounded-md border border-slate-200 text-slate-500 hover:text-slate-900 hover:border-slate-900 transition-none flex-shrink-0" title="Copiar código">
+                                <span><LocalizedText text={"AGUA-00004"} /></span>
+                                <button onClick={() => copiarAlPortapapeles('AGUA-00004')} className="h-6 w-6 flex items-center justify-center rounded-md border border-slate-200 text-slate-500 hover:text-slate-900 hover:border-slate-900 transition-none flex-shrink-0" title={translate("Copiar código")}>
                                   <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
                                 </button>
                               </div>
                             </td>
-                            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-b border-slate-100 text-left">AGUA DE PROCESOS</td>
+                            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-b border-slate-100 text-left"><LocalizedText text={"AGUA DE PROCESOS"} /></td>
                           </tr>
                           <tr className="even:bg-slate-50/60">
-                            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-100 whitespace-nowrap">Agua SU</td>
+                            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-100 whitespace-nowrap"><LocalizedText text={"Agua SU"} /></td>
                             <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-100 whitespace-nowrap">
                               <div className="flex items-center justify-center gap-1.5">
-                                <span>AGUA-00003</span>
-                                <button onClick={() => copiarAlPortapapeles('AGUA-00003')} className="h-6 w-6 flex items-center justify-center rounded-md border border-slate-200 text-slate-500 hover:text-slate-900 hover:border-slate-900 transition-none flex-shrink-0" title="Copiar código">
+                                <span><LocalizedText text={"AGUA-00003"} /></span>
+                                <button onClick={() => copiarAlPortapapeles('AGUA-00003')} className="h-6 w-6 flex items-center justify-center rounded-md border border-slate-200 text-slate-500 hover:text-slate-900 hover:border-slate-900 transition-none flex-shrink-0" title={translate("Copiar código")}>
                                   <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
                                 </button>
                               </div>
                             </td>
-                            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-b border-slate-100 text-left">AGUA SUAVIZADA</td>
+                            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-b border-slate-100 text-left"><LocalizedText text={"AGUA SUAVIZADA"} /></td>
                           </tr>
                           <tr className="even:bg-slate-50/60">
-                            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-100 whitespace-nowrap">Agua SER</td>
+                            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-100 whitespace-nowrap"><LocalizedText text={"Agua SER"} /></td>
                             <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-100 whitespace-nowrap">
                               <div className="flex items-center justify-center gap-1.5">
-                                <span>AGUA-00002</span>
-                                <button onClick={() => copiarAlPortapapeles('AGUA-00002')} className="h-6 w-6 flex items-center justify-center rounded-md border border-slate-200 text-slate-500 hover:text-slate-900 hover:border-slate-900 transition-none flex-shrink-0" title="Copiar código">
+                                <span><LocalizedText text={"AGUA-00002"} /></span>
+                                <button onClick={() => copiarAlPortapapeles('AGUA-00002')} className="h-6 w-6 flex items-center justify-center rounded-md border border-slate-200 text-slate-500 hover:text-slate-900 hover:border-slate-900 transition-none flex-shrink-0" title={translate("Copiar código")}>
                                   <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
                                 </button>
                               </div>
                             </td>
-                            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-b border-slate-100 text-left">AGUA DE SERVICIOS</td>
+                            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-b border-slate-100 text-left"><LocalizedText text={"AGUA DE SERVICIOS"} /></td>
                           </tr>
                           <tr className="even:bg-slate-50/60">
-                            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-100 whitespace-nowrap">Jarabe S</td>
+                            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-100 whitespace-nowrap"><LocalizedText text={"Jarabe S"} /></td>
                             <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-100 whitespace-nowrap">
                               <div className="flex items-center justify-center gap-1.5">
-                                <span>JARA-00001</span>
-                                <button onClick={() => copiarAlPortapapeles('JARA-00001')} className="h-6 w-6 flex items-center justify-center rounded-md border border-slate-200 text-slate-500 hover:text-slate-900 hover:border-slate-900 transition-none flex-shrink-0" title="Copiar código">
+                                <span><LocalizedText text={"JARA-00001"} /></span>
+                                <button onClick={() => copiarAlPortapapeles('JARA-00001')} className="h-6 w-6 flex items-center justify-center rounded-md border border-slate-200 text-slate-500 hover:text-slate-900 hover:border-slate-900 transition-none flex-shrink-0" title={translate("Copiar código")}>
                                   <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
                                 </button>
                               </div>
                             </td>
-                            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-b border-slate-100 text-left">JARABE SIMPLE</td>
+                            <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-b border-slate-100 text-left"><LocalizedText text={"JARABE SIMPLE"} /></td>
                           </tr>
                         </tbody>
                       </table>
@@ -2973,15 +2976,15 @@ const exportarPDFdia = async () => {
                 <div className="border border-slate-200 rounded-[2rem] bg-slate-50/30 overflow-visible">
                   <div className="flex items-center gap-2 px-6 py-4 border-b border-slate-100">
                     <div className="w-2 h-2 rounded-full bg-sky-500" />
-                    <h4 className="font-black text-[10px] uppercase tracking-widest text-slate-700">Ordenes</h4>
+                    <h4 className="font-black text-[10px] uppercase tracking-widest text-slate-700"><LocalizedText text={"Ordenes"} /></h4>
                   </div>
                   <div className="p-4">
                     <div className="rounded-2xl border border-slate-200 bg-white overflow-x-auto">
                       <table className="w-full border-collapse text-center">
                         <thead>
                           <tr className="bg-slate-100">
-                            <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200">Linea</th>
-                            <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200">Sabor</th>
+                            <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200"><LocalizedText text={"Linea"} /></th>
+                            <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200"><LocalizedText text={"Sabor"} /></th>
                           </tr>
                         </thead>
                         <tbody>
@@ -2989,12 +2992,12 @@ const exportarPDFdia = async () => {
                             <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-100">
                               <Select value={ordenLineaSeleccionada} onValueChange={setOrdenLineaSeleccionada}>
                                 <SelectTrigger className="h-7 w-full rounded-md border-slate-100 bg-white text-center text-[10px] font-bold text-slate-700 hover:border-slate-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none transition-none">
-                                  <SelectValue placeholder="Seleccione línea" />
+                                  <SelectValue placeholder={translate("Seleccione línea")} />
                                 </SelectTrigger>
                                 <SelectContent>
                                   {[1, 2, 3, 4, 5, 6, 7].map((n) => (
                                     <SelectItem key={n} value={String(n)} className="font-bold">
-                                      Línea {n}
+                                      <LocalizedText text={"Línea"} /> {n}
                                     </SelectItem>
                                   ))}
                                 </SelectContent>
@@ -3003,7 +3006,7 @@ const exportarPDFdia = async () => {
                             <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-b border-slate-100">
                               <Select value={ordenSaborSeleccionado} onValueChange={setOrdenSaborSeleccionado}>
                                 <SelectTrigger className="h-7 w-full rounded-md border-slate-100 bg-white text-center text-[10px] font-bold text-slate-700 hover:border-slate-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none transition-none">
-                                  <SelectValue placeholder="Seleccione sabor" />
+                                  <SelectValue placeholder={translate("Seleccione sabor")} />
                                 </SelectTrigger>
                                 <SelectContent>
                                   {ordenSaboresList.map((s) => (
@@ -3023,9 +3026,9 @@ const exportarPDFdia = async () => {
                       <table className="w-full border-collapse text-center">
                         <thead>
                           <tr className="bg-slate-100">
-                            <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200">Nombre</th>
-                            <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200">codigo</th>
-                            <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200">descripcion</th>
+                            <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200"><LocalizedText text={"Nombre"} /></th>
+                            <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200"><LocalizedText text={"codigo"} /></th>
+                            <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200"><LocalizedText text={"descripcion"} /></th>
                           </tr>
                         </thead>
                         <tbody>
@@ -3035,7 +3038,7 @@ const exportarPDFdia = async () => {
                               <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-100 whitespace-nowrap">
                                 <div className="flex items-center justify-center gap-1.5">
                                   <span>{values.codigo}</span>
-                                  <button onClick={() => copiarAlPortapapeles(values.codigo)} className="h-6 w-6 flex items-center justify-center rounded-md border border-slate-200 text-slate-500 hover:text-slate-900 hover:border-slate-900 transition-none flex-shrink-0" title="Copiar código">
+                                  <button onClick={() => copiarAlPortapapeles(values.codigo)} className="h-6 w-6 flex items-center justify-center rounded-md border border-slate-200 text-slate-500 hover:text-slate-900 hover:border-slate-900 transition-none flex-shrink-0" title={translate("Copiar código")}>
                                     <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
                                   </button>
                                 </div>
@@ -3051,8 +3054,8 @@ const exportarPDFdia = async () => {
                       <table className="w-full border-collapse text-center">
                         <thead>
                           <tr className="bg-slate-100">
-                            <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200">Orden I</th>
-                            <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200">Orden F</th>
+                            <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200"><LocalizedText text={"Orden I"} /></th>
+                            <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200"><LocalizedText text={"Orden F"} /></th>
                           </tr>
                         </thead>
                         <tbody>
@@ -3062,7 +3065,7 @@ const exportarPDFdia = async () => {
                                 type="number"
                                 value={ordenInicial}
                                 onChange={(e) => setOrdenInicial(e.target.value)}
-                                placeholder="Orden I"
+                                placeholder={translate("Orden I")}
                                 className="h-7 w-full rounded-md border border-slate-100 bg-white text-center text-[10px] font-bold text-slate-700 hover:border-slate-300 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none transition-none"
                               />
                             </td>
@@ -3084,7 +3087,7 @@ const exportarPDFdia = async () => {
           {isSectionAllowed('mermas-por-crear') && activeSection === 'mermas-por-crear' && (
             <div className="rounded-[2.5rem] border border-slate-200 bg-white p-4">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                <h3 className="font-black text-sm uppercase tracking-widest text-slate-800">Mermas por crear</h3>
+                <h3 className="font-black text-sm uppercase tracking-widest text-slate-800"><LocalizedText text={"Mermas por crear"} /></h3>
                 <Input
                   type="month"
                   value={mermasPorCrearMonth}
@@ -3094,7 +3097,7 @@ const exportarPDFdia = async () => {
                     }
                   }}
                   className="pointer-events-auto w-full sm:w-48"
-                  aria-label="Mes y año de Mermas por crear"
+                  aria-label={translate("Mes y año de Mermas por crear")}
                 />
               </div>
 
@@ -3104,14 +3107,14 @@ const exportarPDFdia = async () => {
                   onClick={() => setMermasPorCrearSubsection('por-crear')}
                   className={`h-9 rounded-full px-6 text-[10px] font-bold uppercase tracking-widest ${mermasPorCrearSubsection === 'por-crear' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                 >
-                  Por crear
+                  <LocalizedText text={"Por crear"} />
                 </button>
                 <button
                   type="button"
                   onClick={() => setMermasPorCrearSubsection('fechas')}
                   className={`h-9 rounded-full px-6 text-[10px] font-bold uppercase tracking-widest ${mermasPorCrearSubsection === 'fechas' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                 >
-                  Fechas
+                  <LocalizedText text={"Fechas"} />
                 </button>
               </div>
 
@@ -3126,13 +3129,13 @@ const exportarPDFdia = async () => {
                 </p>
               )}
               {!mermasPorCrearStore.isLoaded && (
-                <p role="status" className="mb-3 text-xs text-slate-500">Cargando Stock y fechas guardadas...</p>
+                <p role="status" className="mb-3 text-xs text-slate-500"><LocalizedText text={"Cargando Stock y fechas guardadas..."} /></p>
               )}
 
               {mermasPorCrearSubsection === 'por-crear' ? (
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <p className="text-xs text-slate-500">Para crear = mermas del mes menos Stock. Las fechas inactivas no se suman.</p>
+                    <p className="text-xs text-slate-500"><LocalizedText text={"Para crear = mermas del mes menos Stock. Las fechas inactivas no se suman."} /></p>
                     <div className="flex items-center gap-2">
                       <input
                         ref={stockFileInputRef}
@@ -3140,7 +3143,7 @@ const exportarPDFdia = async () => {
                         accept=".xlsx,.xls"
                         onChange={handleStockExcelImport}
                         className="hidden"
-                        aria-label="Archivo Excel de Stock"
+                        aria-label={translate("Archivo Excel de Stock")}
                       />
                       {canEditMermasPorCrearStock && (
                         <Button
@@ -3169,7 +3172,7 @@ const exportarPDFdia = async () => {
                   {stockImportError && <p role="alert" className="text-xs font-medium text-red-700">{stockImportError}</p>}
                   {stockImportMessage && <p role="status" className="text-xs font-medium text-emerald-700">{stockImportMessage}</p>}
                   {productionMermasError && <p role="alert" className="text-xs font-medium text-red-700">{productionMermasError}</p>}
-                  {productionMermasLoading && <p role="status" className="text-xs text-slate-500">Cargando mermas del mes...</p>}
+                  {productionMermasLoading && <p role="status" className="text-xs text-slate-500"><LocalizedText text={"Cargando mermas del mes..."} /></p>}
 
                   {mermasPorCrearStore.isLoaded && !mermasPorCrearStore.loadError && !productionMermasLoading && !productionMermasError && (
                   <div className="overflow-x-auto rounded-2xl border border-slate-200">
@@ -3215,19 +3218,19 @@ const exportarPDFdia = async () => {
                 <div className="space-y-4">
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                     <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3">
-                      <div className="text-[10px] font-black uppercase tracking-widest text-emerald-700">Días activos</div>
+                      <div className="text-[10px] font-black uppercase tracking-widest text-emerald-700"><LocalizedText text={"Días activos"} /></div>
                       <div className="mt-1 text-2xl font-black text-emerald-800">
                         {mermasPorCrearCalendar.days.filter((day) => mermasPorCrearData.inactiveDates?.[day] !== true).length}
                       </div>
                     </div>
                     <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3">
-                      <div className="text-[10px] font-black uppercase tracking-widest text-red-700">Días desactivados</div>
+                      <div className="text-[10px] font-black uppercase tracking-widest text-red-700"><LocalizedText text={"Días desactivados"} /></div>
                       <div className="mt-1 text-2xl font-black text-red-800">
                         {mermasPorCrearCalendar.days.filter((day) => mermasPorCrearData.inactiveDates?.[day] === true).length}
                       </div>
                     </div>
                     <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs font-medium leading-5 text-slate-600">
-                      Los registros de Producción se conservan. Desactivar un día lo excluye de la suma mensual de mermas.
+                      <LocalizedText text={"Los registros de Producción se conservan. Desactivar un día lo excluye de la suma mensual de mermas."} />
                     </div>
                   </div>
                   <div className="rounded-2xl border border-slate-200 bg-white p-3 sm:p-5">
@@ -3250,7 +3253,7 @@ const exportarPDFdia = async () => {
                             disabled={!canToggleDate}
                             onClick={() => toggleMermasPorCrearDate(day, inactive)}
                             aria-pressed={!inactive}
-                            aria-label={`${format(new Date(`${day}T00:00:00`), 'd MMMM yyyy', { locale: es })}: ${inactive ? 'desactivado' : 'activo'}`}
+                            aria-label={`${format(new Date(`${day}T00:00:00`), 'd MMMM yyyy', { locale: dateLocale })}: ${inactive ? 'desactivado' : 'activo'}`}
                             className={`min-h-16 rounded-xl border p-2 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-20 ${
                               inactive
                                 ? 'border-red-200 bg-red-50 text-red-800 hover:bg-red-100'
@@ -3267,10 +3270,10 @@ const exportarPDFdia = async () => {
                     </div>
                   </div>
                   {!canEditMermasPorCrearDates && (
-                    <p className="text-sm font-semibold text-amber-700">Solo Maria, Alex, Demon y Demon2 pueden modificar las fechas.</p>
+                    <p className="text-sm font-semibold text-amber-700"><LocalizedText text={"Solo Maria, Alex, Demon y Demon2 pueden modificar las fechas."} /></p>
                   )}
                   {mermasPorCrearStore.hasPendingChanges && !mermasPorCrearStore.syncError && (
-                    <p role="status" className="text-xs font-semibold text-amber-700">Guardando cambios de fechas...</p>
+                    <p role="status" className="text-xs font-semibold text-amber-700"><LocalizedText text={"Guardando cambios de fechas..."} /></p>
                   )}
                 </div>
               )}
@@ -3291,20 +3294,20 @@ const exportarPDFdia = async () => {
                           onClick={() => setSeguimientoSubsection(n)}
                           className={`inline-flex items-center justify-center gap-2 h-9 px-6 rounded-full font-bold text-[10px] uppercase tracking-widest transition-none flex-shrink-0 outline-none focus:ring-0 active:scale-95 transform-none border-0 select-none ${seguimientoSubsection === n ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                         >
-                          Línea {n}
+                          <LocalizedText text={"Línea"} /> {n}
                         </button>
                       ))}
                       <button
                        onClick={() => setSeguimientoSubsection('resumen')}
                        className={`inline-flex items-center justify-center gap-2 h-9 px-6 rounded-full font-bold text-[10px] uppercase tracking-widest transition-none flex-shrink-0 outline-none focus:ring-0 active:scale-95 transform-none border-0 select-none ${seguimientoSubsection === 'resumen' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                        >
-                         Resumen Semana
+                         <LocalizedText text={"Resumen Semana"} />
                        </button>
                        <button
                        onClick={() => setSeguimientoSubsection('resumen-mensual')}
                        className={`inline-flex items-center justify-center gap-2 h-9 px-6 rounded-full font-bold text-[10px] uppercase tracking-widest transition-none flex-shrink-0 outline-none focus:ring-0 active:scale-95 transform-none border-0 select-none ${seguimientoSubsection === 'resumen-mensual' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                        >
-                         Resumen mensual
+                         <LocalizedText text={"Resumen mensual"} />
                        </button>
                      </div>
 
@@ -3355,7 +3358,7 @@ const exportarPDFdia = async () => {
                            className="inline-flex items-center gap-2 h-9 pl-3 pr-4 rounded-full font-bold text-[11px] whitespace-nowrap border-0 bg-white text-slate-700 shadow-sm cursor-pointer"
                          >
                            <CalendarIcon className="h-3.5 w-3.5 text-primary" />
-                           {selectedFechaSeguimiento ? format(selectedFechaSeguimiento, "dd 'de' MMM, yyyy", { locale: es }) : "Seleccionar fecha"}
+                           {selectedFechaSeguimiento ? format(selectedFechaSeguimiento, "dd 'de' MMM, yyyy", { locale: dateLocale }) : "Seleccionar fecha"}
                          </Button>
                        </PopoverTrigger>
                        <PopoverContent className="w-auto rounded-lg border border-slate-200 bg-white p-2 shadow-lg" align="start">
@@ -3367,7 +3370,7 @@ const exportarPDFdia = async () => {
                              setSelectedFechaSeguimiento(date);
                              setSeguimientoDatePickerOpen(false);
                            }}
-                           locale={es}
+                           locale={dateLocale}
                            className="p-1"
                            classNames={{
                              month: "space-y-3",
@@ -3396,7 +3399,7 @@ const exportarPDFdia = async () => {
                                setSeguimientoDatePickerOpen(false);
                              }}
                            >
-                             Hoy
+                             <LocalizedText text={"Hoy"} />
                            </button>
                          </div>
                        </PopoverContent>
@@ -3410,25 +3413,25 @@ const exportarPDFdia = async () => {
                         onClick={() => setSeguimientoResumenMensualSubsection('resumen-por-sabor')}
                         className={`inline-flex items-center justify-center gap-2 h-9 px-6 rounded-full font-bold text-[10px] uppercase tracking-widest transition-none flex-shrink-0 outline-none focus:ring-0 active:scale-95 transform-none border-0 select-none ${seguimientoResumenMensualSubsection === 'resumen-por-sabor' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                       >
-                        RESUMEN POR SABOR
+                        <LocalizedText text={"RESUMEN POR SABOR"} />
                       </button>
                       <button
                         onClick={() => setSeguimientoResumenMensualSubsection('resumen-por-lineas')}
                         className={`inline-flex items-center justify-center gap-2 h-9 px-6 rounded-full font-bold text-[10px] uppercase tracking-widest transition-none flex-shrink-0 outline-none focus:ring-0 active:scale-95 transform-none border-0 select-none ${seguimientoResumenMensualSubsection === 'resumen-por-lineas' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                       >
-                        resumen por lineas
+                        <LocalizedText text={"resumen por lineas"} />
                       </button>
                       <button
                         onClick={() => setSeguimientoResumenMensualSubsection('sabor-por-linea')}
                         className={`inline-flex items-center justify-center gap-2 h-9 px-6 rounded-full font-bold text-[10px] uppercase tracking-widest transition-none flex-shrink-0 outline-none focus:ring-0 active:scale-95 transform-none border-0 select-none ${seguimientoResumenMensualSubsection === 'sabor-por-linea' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                       >
-                        sabor por línea
+                        <LocalizedText text={"sabor por línea"} />
                       </button>
                       <button
                         onClick={() => setSeguimientoResumenMensualSubsection('rendimiento-azucar')}
                         className={`inline-flex items-center justify-center gap-2 h-9 px-6 rounded-full font-bold text-[10px] uppercase tracking-widest transition-none flex-shrink-0 outline-none focus:ring-0 active:scale-95 transform-none border-0 select-none ${seguimientoResumenMensualSubsection === 'rendimiento-azucar' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                       >
-                        rendimiento de azucar
+                        <LocalizedText text={"rendimiento de azucar"} />
                       </button>
                     </div>
                   )}
@@ -3441,7 +3444,7 @@ const exportarPDFdia = async () => {
                     <div className="border border-slate-200 rounded-[2rem] bg-slate-50/30 overflow-visible">
                       <div className="flex items-center justify-end gap-2 px-6 py-4 border-b border-slate-100">
                         <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">
-                          {seguimientoResumenMes && seguimientoResumenAnio ? `${format(new Date(seguimientoResumenAnio, seguimientoResumenMes - 1, 1), 'MMMM yyyy', { locale: es }).toUpperCase()}` : ''}
+                          {seguimientoResumenMes && seguimientoResumenAnio ? `${format(new Date(seguimientoResumenAnio, seguimientoResumenMes - 1, 1), 'MMMM yyyy', { locale: dateLocale }).toUpperCase()}` : ''}
                         </span>
                         <Button
                           size="sm"
@@ -3451,7 +3454,7 @@ const exportarPDFdia = async () => {
                           className="pointer-events-auto h-8 pl-3 pr-4 rounded-full bg-blue-600 text-white font-black uppercase text-[9px] tracking-widest hover:bg-blue-700 transition-none shadow-sm active:scale-95 flex items-center gap-1.5 whitespace-nowrap flex-shrink-0"
                         >
                           <FileDown className="h-3 w-3" />
-                          Exportar PDF
+                          <LocalizedText text={"Exportar PDF"} />
                         </Button>
                       </div>
                       <div className="p-4">
@@ -3461,11 +3464,11 @@ const exportarPDFdia = async () => {
                              <table className="w-full border-collapse text-center">
                                <thead>
                                  <tr className="bg-slate-100">
-                                   <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200">Sabor</th>
-                                   <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200">Jarabe requerido de cajas completadas</th>
-                                   <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200">Jarabe Real</th>
-                                   <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200">Diferencia</th>
-                                   <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200">Porcentaje</th>
+                                   <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200"><LocalizedText text={"Sabor"} /></th>
+                                   <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200"><LocalizedText text={"Jarabe requerido de cajas completadas"} /></th>
+                                   <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200"><LocalizedText text={"Jarabe Real"} /></th>
+                                   <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200"><LocalizedText text={"Diferencia"} /></th>
+                                   <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200"><LocalizedText text={"Porcentaje"} /></th>
                                  </tr>
                                </thead>
                                <tbody>
@@ -3489,7 +3492,7 @@ const exportarPDFdia = async () => {
                               </table>
                              </div>
                             <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-4">
-                              <h3 className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2">Tendencia de pérdida por sabor</h3>
+                              <h3 className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2"><LocalizedText text={"Tendencia de pérdida por sabor"} /></h3>
                               {pctParetoData.length > 0 ? (
                                 <div style={{ height: 320 }}>
                                   <ResponsiveContainer width="100%" height="100%">
@@ -3505,7 +3508,7 @@ const exportarPDFdia = async () => {
                                   </ResponsiveContainer>
                                 </div>
                               ) : (
-                                <p className="text-[10px] text-slate-500 text-center py-8">No hay datos suficientes para mostrar la gráfica</p>
+                                <p className="text-[10px] text-slate-500 text-center py-8"><LocalizedText text={"No hay datos suficientes para mostrar la gráfica"} /></p>
                               )}
                             </div>
                            </>
@@ -3515,17 +3518,17 @@ const exportarPDFdia = async () => {
                                 <table className="w-full border-collapse text-center">
                                   <thead>
                                     <tr className="bg-slate-100">
-                                      <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200">Lineas</th>
-                                      <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200">Jarabe requerido de cajas completadas</th>
-                                      <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200">Jarabe Real</th>
-                                      <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200">Diferencia</th>
-                                      <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200">Porcentaje de jarabe</th>
+                                      <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200"><LocalizedText text={"Lineas"} /></th>
+                                      <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200"><LocalizedText text={"Jarabe requerido de cajas completadas"} /></th>
+                                      <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200"><LocalizedText text={"Jarabe Real"} /></th>
+                                      <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200"><LocalizedText text={"Diferencia"} /></th>
+                                      <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200"><LocalizedText text={"Porcentaje de jarabe"} /></th>
                                     </tr>
                                   </thead>
                                   <tbody>
                                     {resumenMensualSeguimientoPorLineas.items.map((item) => (
                                       <tr key={item.linea} className="even:bg-slate-50/60">
-                                        <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-100 whitespace-nowrap">L{item.linea}</td>
+                                        <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-100 whitespace-nowrap"><LocalizedText text={"L"} />{item.linea}</td>
                                         <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-100">{item.requerido.toFixed(2).replace('.', ',')}</td>
                                         <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-100">{item.real.toFixed(2).replace('.', ',')}</td>
                                         <td className="px-2 py-1 text-[10px] font-bold text-slate-700 border-r border-b border-slate-100">{item.diff.toFixed(2).replace('.', ',')}</td>
@@ -3543,7 +3546,7 @@ const exportarPDFdia = async () => {
                                 </table>
                               </div>
                               <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-4">
-<h3 className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2">Tendencia de pérdida por línea</h3>
+<h3 className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2"><LocalizedText text={"Tendencia de pérdida por línea"} /></h3>
                                 {pctParetoDataLineas.length > 0 ? (
                                   <div style={{ height: 320 }}>
                                     <ResponsiveContainer width="100%" height="100%">
@@ -3559,14 +3562,14 @@ const exportarPDFdia = async () => {
                                     </ResponsiveContainer>
                                   </div>
                                 ) : (
-                                  <p className="text-[10px] text-slate-500 text-center py-8">No hay datos suficientes para mostrar la gráfica</p>
+                                  <p className="text-[10px] text-slate-500 text-center py-8"><LocalizedText text={"No hay datos suficientes para mostrar la gráfica"} /></p>
                                 )}
                               </div>
                             </>
                            ) : seguimientoResumenMensualSubsection === 'sabor-por-linea' ? (
                             <>
                               <div className="mb-4 flex flex-wrap items-center gap-2">
-                                <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">Filtrar por línea:</span>
+                                <span className="text-[10px] font-black uppercase tracking-widest text-slate-500"><LocalizedText text={"Filtrar por línea:"} /></span>
                                 <div className="inline-flex flex-wrap items-center gap-1 rounded-full border border-slate-200 bg-slate-100/50 p-1">
                                   {lineas.map((linea) => (
                                     <button
@@ -3576,7 +3579,7 @@ const exportarPDFdia = async () => {
                                       onClick={() => setSeguimientoResumenLinea(linea)}
                                       className={`rounded-full px-4 py-2 text-[10px] font-bold uppercase tracking-widest transition-none ${seguimientoResumenLinea === linea ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
                                     >
-                                      Línea {linea}
+                                      <LocalizedText text={"Línea"} /> {linea}
                                     </button>
                                   ))}
                                 </div>
@@ -3585,18 +3588,18 @@ const exportarPDFdia = async () => {
                                 <table className="w-full border-collapse text-center">
                                   <thead>
                                     <tr className="bg-slate-100">
-                                      <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200">Sabor</th>
-                                      <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200">Jarabe requerido de cajas completadas</th>
-                                      <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200">Jarabe Real</th>
-                                      <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200">Diferencia</th>
-                                      <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200">Porcentaje</th>
+                                      <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200"><LocalizedText text={"Sabor"} /></th>
+                                      <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200"><LocalizedText text={"Jarabe requerido de cajas completadas"} /></th>
+                                      <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200"><LocalizedText text={"Jarabe Real"} /></th>
+                                      <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200"><LocalizedText text={"Diferencia"} /></th>
+                                      <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200"><LocalizedText text={"Porcentaje"} /></th>
                                     </tr>
                                   </thead>
                                   <tbody>
                                     {resumenMensualSeguimientoPorSaborLinea.items.length === 0 ? (
                                       <tr>
                                         <td colSpan={5} className="px-3 py-10 text-[10px] font-bold uppercase tracking-widest text-slate-400">
-                                          Sin registros para la línea {seguimientoResumenLinea} en este mes
+                                          <LocalizedText text={"Sin registros para la línea"} /> {seguimientoResumenLinea} <LocalizedText text={"en este mes"} />
                                         </td>
                                       </tr>
                                     ) : (
@@ -3623,7 +3626,7 @@ const exportarPDFdia = async () => {
                                 </table>
                               </div>
                               <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-4">
-                                <h3 className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2">Tendencia de pérdida por sabor - Línea {seguimientoResumenLinea}</h3>
+                                <h3 className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2"><LocalizedText text={"Tendencia de pérdida por sabor - Línea"} /> {seguimientoResumenLinea}</h3>
                                 {pctParetoDataPorLinea.length > 0 ? (
                                   <div style={{ height: 320 }}>
                                     <ResponsiveContainer width="100%" height="100%">
@@ -3639,7 +3642,7 @@ const exportarPDFdia = async () => {
                                     </ResponsiveContainer>
                                   </div>
                                 ) : (
-                                  <p className="text-[10px] text-slate-500 text-center py-8">No hay datos suficientes para mostrar la gráfica</p>
+                                  <p className="text-[10px] text-slate-500 text-center py-8"><LocalizedText text={"No hay datos suficientes para mostrar la gráfica"} /></p>
                                 )}
                               </div>
                             </>
@@ -3649,17 +3652,17 @@ const exportarPDFdia = async () => {
                                 <table className="w-full border-collapse text-center">
                                   <thead>
                                     <tr className="bg-slate-100">
-                                      <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200">Sabor</th>
-                                      <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200">Jarabe requerido de cajas completadas</th>
-                                      <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200">Jarabe real</th>
-                                      <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200">Diferencia</th>
-                                      <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200">Azúcar por diferencia de jarabe terminado</th>
+                                      <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200"><LocalizedText text={"Sabor"} /></th>
+                                      <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200"><LocalizedText text={"Jarabe requerido de cajas completadas"} /></th>
+                                      <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200"><LocalizedText text={"Jarabe real"} /></th>
+                                      <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200"><LocalizedText text={"Diferencia"} /></th>
+                                      <th className="px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200"><LocalizedText text={"Azúcar por diferencia de jarabe terminado"} /></th>
                                     </tr>
                                   </thead>
                                   <tbody>
                                     {rendimientoAzucar.items.length === 0 ? (
                                       <tr>
-                                        <td colSpan={5} className="px-3 py-10 text-[10px] font-bold uppercase tracking-widest text-slate-400">Sin registros para este mes</td>
+                                        <td colSpan={5} className="px-3 py-10 text-[10px] font-bold uppercase tracking-widest text-slate-400"><LocalizedText text={"Sin registros para este mes"} /></td>
                                       </tr>
                                     ) : rendimientoAzucar.items.map((item) => (
                                       <tr key={item.sabor} className="even:bg-slate-50/60">
@@ -3674,7 +3677,7 @@ const exportarPDFdia = async () => {
                                   {rendimientoAzucar.items.length > 0 && (
                                     <tfoot>
                                       <tr className="bg-slate-100">
-                                        <td className="px-2 py-1.5 text-[10px] font-black text-slate-700 text-center border-r border-t-2 border-slate-200">TOTAL</td>
+                                        <td className="px-2 py-1.5 text-[10px] font-black text-slate-700 text-center border-r border-t-2 border-slate-200"><LocalizedText text={"TOTAL"} /></td>
                                         <td className="px-2 py-1.5 text-[10px] font-black text-slate-700 border-r border-t-2 border-slate-200">{rendimientoAzucar.total.requerido.toFixed(2).replace('.', ',')}</td>
                                         <td className="px-2 py-1.5 text-[10px] font-black text-slate-700 border-r border-t-2 border-slate-200">{rendimientoAzucar.total.real.toFixed(2).replace('.', ',')}</td>
                                         <td className="px-2 py-1.5 text-[10px] font-black text-slate-700 border-r border-t-2 border-slate-200">{rendimientoAzucar.total.diferencia.toFixed(2).replace('.', ',')}</td>
@@ -3685,7 +3688,7 @@ const exportarPDFdia = async () => {
                                 </table>
                               </div>
                               <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-4">
-                                <h3 className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2">Azúcar por diferencia de jarabe terminado por sabor</h3>
+                                <h3 className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2"><LocalizedText text={"Azúcar por diferencia de jarabe terminado por sabor"} /></h3>
                                 {rendimientoAzucarPorSabor.length > 0 ? (
                                   <div style={{ height: 320 }}>
                                     <ResponsiveContainer width="100%" height="100%">
@@ -3701,7 +3704,7 @@ const exportarPDFdia = async () => {
                                     </ResponsiveContainer>
                                   </div>
                                 ) : (
-                                  <p className="text-[10px] text-slate-500 text-center py-8">No hay datos con factores de azúcar para mostrar la gráfica</p>
+                                  <p className="text-[10px] text-slate-500 text-center py-8"><LocalizedText text={"No hay datos con factores de azúcar para mostrar la gráfica"} /></p>
                                 )}
                               </div>
                             </>
@@ -3731,7 +3734,7 @@ const exportarPDFdia = async () => {
           {activeSection !== 'creador-ordenes' && activeSection !== 'mermas-por-crear' && activeSection !== 'seguimiento-ordenes' && activeLinea === null && (
            <div className="bg-white rounded-[2.5rem] border border-slate-200 p-8">
              <div className="h-48 flex items-center justify-center text-slate-400">
-                <p className="text-[10px] font-bold uppercase tracking-widest">Seleccione una línea para ver los datos</p>
+                <p className="text-[10px] font-bold uppercase tracking-widest"><LocalizedText text={"Seleccione una línea para ver los datos"} /></p>
              </div>
            </div>
          )}
@@ -3743,13 +3746,13 @@ const exportarPDFdia = async () => {
                     <div className="flex items-center gap-2 px-6 py-4 border-b border-slate-100">
                       <div className="w-2 h-2 rounded-full bg-sky-500" />
                       <h4 className="font-black text-[10px] uppercase tracking-widest text-slate-700">
-                         Línea {activeLinea}
+                         <LocalizedText text={"Línea"} /> {activeLinea}
                       </h4>
                     </div>
                     <div className="p-4">
                       {ordenesPorLinea.length === 0 && (
                         <div className="h-32 flex items-center justify-center text-slate-400">
-                          <p className="text-[10px] font-bold uppercase tracking-widest">Sin órdenes registradas para esta línea</p>
+                          <p className="text-[10px] font-bold uppercase tracking-widest"><LocalizedText text={"Sin órdenes registradas para esta línea"} /></p>
                         </div>
                       )}
 
@@ -3767,13 +3770,13 @@ const exportarPDFdia = async () => {
                                   <div key={orden.id} className="border border-slate-200 rounded-xl bg-white overflow-hidden" data-ordenes-sap-linea={orden.linea}>
                               <div className={`px-3 py-1.5 border-b border-slate-200 flex items-center justify-between ${colorClass}`}>
                                 <p className="text-[10px] font-black uppercase tracking-widest truncate">
-                                  {orden.sabor} - SEMANA {orden.semana}
+                                  {orden.sabor} <LocalizedText text={"- SEMANA"} /> {orden.semana}
                                 </p>
                                 <button
                                   onClick={() => eliminarOrden(orden.id)}
                                   className="text-[9px] font-black uppercase tracking-widest text-red-600 hover:text-red-800 transition-none"
                                 >
-                                  Eliminar orden
+                                  <LocalizedText text={"Eliminar orden"} />
                                 </button>
                               </div>
                                {diasFiltrados.map((dia, diaIndex) => (
@@ -3786,22 +3789,22 @@ const exportarPDFdia = async () => {
                                       onClick={() => eliminarDia(orden.id, diaIndex)}
                                       className="text-[9px] font-black uppercase tracking-widest text-red-600 hover:text-red-800 transition-none"
                                     >
-                                      Eliminar fecha
+                                      <LocalizedText text={"Eliminar fecha"} />
                                     </button>
                                   </div>
                                   <div className="border-b border-slate-200">
                                   <div className="grid grid-cols-[80px_96px_1fr_80px_112px] gap-0">
-                                    <div className="px-1 py-1 text-[9px] font-black text-slate-500 uppercase border-b border-r border-slate-200 bg-slate-50">Fecha</div>
-                                    <div className="px-1 py-1 text-[9px] font-black text-slate-500 uppercase border-b border-r border-slate-200 bg-slate-50">Ticket</div>
-                                    <div className="px-1 py-1 text-[9px] font-black text-slate-500 uppercase border-b border-r border-slate-200 bg-slate-50">Cajas</div>
-                                    <div className="px-1 py-1 text-[9px] font-black text-slate-500 uppercase border-b border-r border-slate-200 bg-slate-50">Total día</div>
-                                    <div className="px-1 py-1 text-[9px] font-black text-slate-500 uppercase border-b border-r border-slate-200 bg-slate-50">N° Orden</div>
+                                    <div className="px-1 py-1 text-[9px] font-black text-slate-500 uppercase border-b border-r border-slate-200 bg-slate-50"><LocalizedText text={"Fecha"} /></div>
+                                    <div className="px-1 py-1 text-[9px] font-black text-slate-500 uppercase border-b border-r border-slate-200 bg-slate-50"><LocalizedText text={"Ticket"} /></div>
+                                    <div className="px-1 py-1 text-[9px] font-black text-slate-500 uppercase border-b border-r border-slate-200 bg-slate-50"><LocalizedText text={"Cajas"} /></div>
+                                    <div className="px-1 py-1 text-[9px] font-black text-slate-500 uppercase border-b border-r border-slate-200 bg-slate-50"><LocalizedText text={"Total día"} /></div>
+                                    <div className="px-1 py-1 text-[9px] font-black text-slate-500 uppercase border-b border-r border-slate-200 bg-slate-50"><LocalizedText text={"N° Orden"} /></div>
 
                                     <div className="px-1 py-1 text-[10px] font-bold text-slate-700 border-r border-slate-100 border-b border-slate-100 whitespace-nowrap">
                                       {formatDate(dia.fechaInicio)}
                                     </div>
                                     <div className="p-1 border-r border-slate-100 border-b border-slate-100">
-                                      <Input value={dia.ticket1} onChange={(e) => updateDia(orden.id, diaIndex, 'ticket1', e.target.value)} placeholder="Ticket" className="h-7 text-[10px] font-bold rounded-md border-slate-100 bg-slate-50 px-1.5 w-full" />
+                                      <Input value={dia.ticket1} onChange={(e) => updateDia(orden.id, diaIndex, 'ticket1', e.target.value)} placeholder={translate("Ticket")} className="h-7 text-[10px] font-bold rounded-md border-slate-100 bg-slate-50 px-1.5 w-full" />
                                     </div>
                                      <div className="p-1 border-r border-slate-100 border-b border-slate-100">
                                         <NumberInput value={dia.cajas1} onChange={(value: number) => updateDia(orden.id, diaIndex, 'cajas1', value)} className="h-7 text-center text-[10px] font-bold rounded-md border-slate-100 bg-slate-50 px-1.5 w-full" />
@@ -3812,7 +3815,7 @@ const exportarPDFdia = async () => {
                                     <div className="p-1 border-b border-slate-100">
                                       <div className="flex items-center gap-1">
                                         <Input value={orden.ordenNumero} readOnly className="h-7 text-[10px] font-bold rounded-md border-slate-100 bg-slate-50 text-slate-500 px-1.5 flex-1 min-w-0" />
-                                        <button onClick={() => copiarAlPortapapeles(orden.ordenNumero)} className="h-7 w-7 flex items-center justify-center rounded-md border border-slate-200 text-slate-500 hover:text-slate-900 hover:border-slate-900 transition-none flex-shrink-0" title="Copiar número de orden">
+                                        <button onClick={() => copiarAlPortapapeles(orden.ordenNumero)} className="h-7 w-7 flex items-center justify-center rounded-md border border-slate-200 text-slate-500 hover:text-slate-900 hover:border-slate-900 transition-none flex-shrink-0" title={translate("Copiar número de orden")}>
                                           <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
                                         </button>
                                       </div>
@@ -3828,7 +3831,7 @@ const exportarPDFdia = async () => {
 
                                     <div className="p-1 border-r border-slate-100 border-b border-slate-100"></div>
                                     <div className="p-1 border-r border-slate-100 border-b border-slate-100">
-                                      <Input value={dia.ticket2} onChange={(e) => updateDia(orden.id, diaIndex, 'ticket2', e.target.value)} placeholder="Ticket" className="h-7 text-[10px] font-bold rounded-md border-slate-100 bg-slate-50 px-1.5 w-full" />
+                                      <Input value={dia.ticket2} onChange={(e) => updateDia(orden.id, diaIndex, 'ticket2', e.target.value)} placeholder={translate("Ticket")} className="h-7 text-[10px] font-bold rounded-md border-slate-100 bg-slate-50 px-1.5 w-full" />
                                     </div>
                                      <div className="p-1 border-r border-slate-100 border-b border-slate-100">
                                         <NumberInput value={dia.cajas3} onChange={(value: number) => updateDia(orden.id, diaIndex, 'cajas3', value)} className="h-7 text-center text-[10px] font-bold rounded-md border-slate-100 bg-slate-50 px-1.5 w-full" />
@@ -3861,7 +3864,7 @@ const exportarPDFdia = async () => {
                               onClick={() => agregarDia(orden.id)}
                               className="w-full h-8 rounded-lg border border-dashed border-slate-200 text-[10px] font-black uppercase tracking-widest text-slate-500 hover:text-slate-900 hover:border-slate-900 transition-none"
                             >
-                              Agregar fecha
+                              <LocalizedText text={"Agregar fecha"} />
                             </button>
                           </div>
                             </div>
@@ -3876,7 +3879,7 @@ const exportarPDFdia = async () => {
                       <div className="flex items-center gap-2">
                         <div className="w-2 h-2 rounded-full bg-sky-500" />
                         <h4 className="font-black text-[10px] uppercase tracking-widest text-slate-700">
-                           {fechaDiaADia ? format(fechaDiaADia, "eeee d/M/yyyy", { locale: es }) : "Día a día - Línea " + activeLinea}
+                           {fechaDiaADia ? format(fechaDiaADia, "eeee d/M/yyyy", { locale: dateLocale }) : "Día a día - Línea " + activeLinea}
                         </h4>
                       </div>
                       <div className="flex items-center gap-2">
@@ -3886,7 +3889,7 @@ const exportarPDFdia = async () => {
                           className="pointer-events-auto h-8 pl-3 pr-4 rounded-full bg-blue-600 text-white font-black uppercase text-[9px] tracking-widest hover:bg-blue-700 transition-none shadow-sm active:scale-95 flex items-center gap-1.5 whitespace-nowrap flex-shrink-0"
                         >
                           <FileSpreadsheet className="h-3 w-3" />
-                          Exportar archivo
+                          <LocalizedText text={"Exportar archivo"} />
                         </Button>
                         <Button
                           size="sm"
@@ -3894,7 +3897,7 @@ const exportarPDFdia = async () => {
                           className="pointer-events-auto h-8 pl-3 pr-4 rounded-full bg-blue-600 text-white font-black uppercase text-[9px] tracking-widest hover:bg-blue-700 transition-none shadow-sm active:scale-95 flex items-center gap-1.5 whitespace-nowrap flex-shrink-0"
                         >
                           <FileDown className="h-3 w-3" />
-                          Exportar PDF
+                          <LocalizedText text={"Exportar PDF"} />
                         </Button>
                       </div>
                     </div>
@@ -3903,11 +3906,11 @@ const exportarPDFdia = async () => {
                         <table className="w-full border-collapse text-center">
                           <thead>
                             <tr className="bg-slate-100">
-                              <th className="sticky left-0 z-20 bg-slate-100 px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 w-36">Sabor</th>
+                              <th className="sticky left-0 z-20 bg-slate-100 px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 w-36"><LocalizedText text={"Sabor"} /></th>
                               {[1,2,3,4,5,6,7].map(n => (
-                                <th key={n} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[60px]">Línea {n}</th>
+                                <th key={n} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[60px]"><LocalizedText text={"Línea"} /> {n}</th>
                               ))}
-                              <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200 min-w-[50px]">Totales</th>
+                              <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200 min-w-[50px]"><LocalizedText text={"Totales"} /></th>
                             </tr>
                           </thead>
                           <tbody>
@@ -3938,7 +3941,7 @@ const exportarPDFdia = async () => {
                               );
                             })}
                             <tr className="bg-slate-100 font-black">
-                              <td className="sticky left-0 z-20 bg-slate-100 px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-r border-b border-slate-200">Totales</td>
+                              <td className="sticky left-0 z-20 bg-slate-100 px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-r border-b border-slate-200"><LocalizedText text={"Totales"} /></td>
                               {[1,2,3,4,5,6,7].map(linea => {
                                 const totalColumna = PRODUCT_LIST.reduce((sum, sabor) => sum + (tablaDiaADIAEdits[sabor]?.[linea] ?? tablaDiaADia[sabor]?.[linea] ?? 0), 0);
                                 return (
@@ -3957,7 +3960,7 @@ const exportarPDFdia = async () => {
                     <div className="flex items-center gap-2 px-6 py-4 border-b border-slate-100">
                       <div className="w-2 h-2 rounded-full bg-sky-500" />
                       <h4 className="font-black text-[10px] uppercase tracking-widest text-slate-700">
-                        Diurno - {fechaDiaADia ? format(fechaDiaADia, "eeee d/M/yyyy", { locale: es }) : 'Seleccione fecha'}
+                        <LocalizedText text={"Diurno -"} /> {fechaDiaADia ? format(fechaDiaADia, "eeee d/M/yyyy", { locale: dateLocale }) : 'Seleccione fecha'}
                       </h4>
                     </div>
                     <div className="p-4">
@@ -3965,11 +3968,11 @@ const exportarPDFdia = async () => {
                         <table className="w-full border-collapse text-center">
                           <thead>
                             <tr className="bg-slate-100">
-                              <th className="sticky left-0 z-20 bg-slate-100 px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 w-36">Sabor</th>
+                              <th className="sticky left-0 z-20 bg-slate-100 px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 w-36"><LocalizedText text={"Sabor"} /></th>
                               {[1,2,3,4,5,6,7].map(n => (
-                                <th key={n} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[60px]">Línea {n}</th>
+                                <th key={n} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[60px]"><LocalizedText text={"Línea"} /> {n}</th>
                               ))}
-                              <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200 min-w-[50px]">Totales</th>
+                              <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200 min-w-[50px]"><LocalizedText text={"Totales"} /></th>
                             </tr>
                           </thead>
                           <tbody>
@@ -4003,7 +4006,7 @@ const exportarPDFdia = async () => {
                               );
                             })}
                             <tr className="bg-slate-100 font-black">
-                              <td className="sticky left-0 z-20 bg-slate-100 px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-r border-b border-slate-200">Totales</td>
+                              <td className="sticky left-0 z-20 bg-slate-100 px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-r border-b border-slate-200"><LocalizedText text={"Totales"} /></td>
                               {[1,2,3,4,5,6,7].map(linea => {
                                 const totalColumna = PRODUCT_LIST.reduce((sum, sabor) => sum + (tablaTurnoEdits['diurno']?.[sabor]?.[linea] ?? (tablaTurnoDiurnoAuto[sabor]?.[linea] || 0)), 0);
                                 return (
@@ -4024,7 +4027,7 @@ const exportarPDFdia = async () => {
                     <div className="flex items-center gap-2 px-6 py-4 border-b border-slate-100">
                       <div className="w-2 h-2 rounded-full bg-sky-500" />
                       <h4 className="font-black text-[10px] uppercase tracking-widest text-slate-700">
-                        Nocturno - {fechaDiaADia ? format(fechaDiaADia, "eeee d/M/yyyy", { locale: es }) : 'Seleccione fecha'}
+                        <LocalizedText text={"Nocturno -"} /> {fechaDiaADia ? format(fechaDiaADia, "eeee d/M/yyyy", { locale: dateLocale }) : 'Seleccione fecha'}
                       </h4>
                     </div>
                     <div className="p-4">
@@ -4032,11 +4035,11 @@ const exportarPDFdia = async () => {
                         <table className="w-full border-collapse text-center">
                           <thead>
                             <tr className="bg-slate-100">
-                              <th className="sticky left-0 z-20 bg-slate-100 px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 w-36">Sabor</th>
+                              <th className="sticky left-0 z-20 bg-slate-100 px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 w-36"><LocalizedText text={"Sabor"} /></th>
                               {[1,2,3,4,5,6,7].map(n => (
-                                <th key={n} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[60px]">Línea {n}</th>
+                                <th key={n} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[60px]"><LocalizedText text={"Línea"} /> {n}</th>
                               ))}
-                              <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200 min-w-[50px]">Totales</th>
+                              <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200 min-w-[50px]"><LocalizedText text={"Totales"} /></th>
                             </tr>
                           </thead>
                           <tbody>
@@ -4070,7 +4073,7 @@ const exportarPDFdia = async () => {
                               );
                             })}
                             <tr className="bg-slate-100 font-black">
-                              <td className="sticky left-0 z-20 bg-slate-100 px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-r border-b border-slate-200">Totales</td>
+                              <td className="sticky left-0 z-20 bg-slate-100 px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-r border-b border-slate-200"><LocalizedText text={"Totales"} /></td>
                               {[1,2,3,4,5,6,7].map(linea => {
                                 const totalColumna = PRODUCT_LIST.reduce((sum, sabor) => sum + (tablaTurnoEdits['nocturno']?.[sabor]?.[linea] ?? (tablaTurnoNocturnoAuto[sabor]?.[linea] || 0)), 0);
                                 return (
@@ -4098,7 +4101,7 @@ const exportarPDFdia = async () => {
                           className="pointer-events-auto h-8 pl-3 pr-4 rounded-full bg-blue-600 text-white font-black uppercase text-[9px] tracking-widest hover:bg-blue-700 transition-none shadow-sm active:scale-95 flex items-center gap-1.5 whitespace-nowrap flex-shrink-0"
                         >
                           <FileDown className="h-3 w-3" />
-                          Exportar PDF
+                          <LocalizedText text={"Exportar PDF"} />
                         </Button>
                       </div>
                       <div className="p-4">
@@ -4106,11 +4109,11 @@ const exportarPDFdia = async () => {
                           <table className="w-full border-collapse text-center">
                             <thead>
                               <tr className="bg-slate-100">
-                                <th className="sticky left-0 z-20 bg-slate-100 px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 w-36">Sabor</th>
+                                <th className="sticky left-0 z-20 bg-slate-100 px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 w-36"><LocalizedText text={"Sabor"} /></th>
                                 {[1,2,3,4,5,6,7,8].map(n => (
-                                <th key={n} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[60px]">Línea {n}</th>
+                                <th key={n} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[60px]"><LocalizedText text={"Línea"} /> {n}</th>
                                 ))}
-                                <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200 min-w-[50px]">Totales</th>
+                                <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200 min-w-[50px]"><LocalizedText text={"Totales"} /></th>
                               </tr>
                             </thead>
                             <tbody>
@@ -4141,7 +4144,7 @@ const exportarPDFdia = async () => {
                                 );
                               })}
                               <tr className="bg-slate-100 font-black">
-                                <td className="sticky left-0 z-20 bg-slate-100 px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-r border-b border-slate-200">Totales</td>
+                                <td className="sticky left-0 z-20 bg-slate-100 px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-r border-b border-slate-200"><LocalizedText text={"Totales"} /></td>
                                 {[1,2,3,4,5,6,7,8].map(linea => {
                                   const totalColumna = PRODUCT_LIST.reduce((sum, sabor) => sum + (tablaProdtSemanalEdits[sabor]?.[linea] ?? (prodtSemanalTabla[sabor]?.[linea] || 0)), 0);
                                   return (
@@ -4161,7 +4164,7 @@ const exportarPDFdia = async () => {
                       <div className="border border-slate-200 rounded-[2rem] bg-slate-50/30 overflow-visible">
                         <div className="flex items-center justify-end gap-2 px-6 py-4 border-b border-slate-100">
                           <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">
-                            {selectedFecha ? format(selectedFecha, 'MMMM yyyy', { locale: es }).toUpperCase() : ''}
+                            {selectedFecha ? format(selectedFecha, 'MMMM yyyy', { locale: dateLocale }).toUpperCase() : ''}
                           </span>
                            <Button
                              size="sm"
@@ -4169,7 +4172,7 @@ const exportarPDFdia = async () => {
                              className="pointer-events-auto h-8 pl-3 pr-4 rounded-full bg-blue-600 text-white font-black uppercase text-[9px] tracking-widest hover:bg-blue-700 transition-none shadow-sm active:scale-95 flex items-center gap-1.5 whitespace-nowrap flex-shrink-0"
                            >
                              <FileDown className="h-3 w-3" />
-                             Exportar PDF
+                             <LocalizedText text={"Exportar PDF"} />
                            </Button>
                            <Button
                              size="sm"
@@ -4177,7 +4180,7 @@ const exportarPDFdia = async () => {
                              className="pointer-events-auto h-8 pl-3 pr-4 rounded-full bg-emerald-600 text-white font-black uppercase text-[9px] tracking-widest hover:bg-emerald-700 transition-none shadow-sm active:scale-95 flex items-center gap-1.5 whitespace-nowrap flex-shrink-0"
                            >
                              <FileSpreadsheet className="h-3 w-3" />
-                             Exportar Excel
+                             <LocalizedText text={"Exportar Excel"} />
                            </Button>
                            <Button
                              size="sm"
@@ -4185,7 +4188,7 @@ const exportarPDFdia = async () => {
                              className="pointer-events-auto h-8 pl-3 pr-4 rounded-full bg-blue-600 text-white font-black uppercase text-[9px] tracking-widest hover:bg-blue-700 transition-none shadow-sm active:scale-95 flex items-center gap-1.5 whitespace-nowrap flex-shrink-0"
                            >
                              <Image className="h-3 w-3" />
-                             Exportar Imagen
+                             <LocalizedText text={"Exportar Imagen"} />
                            </Button>
                         </div>
                       <div className="p-4">
@@ -4193,15 +4196,15 @@ const exportarPDFdia = async () => {
                           <table className="w-full border-collapse text-center">
                             <thead>
                               <tr className="bg-slate-100">
-                                <th className="sticky left-0 z-20 bg-slate-100 px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 w-36">Sabor</th>
+                                <th className="sticky left-0 z-20 bg-slate-100 px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 w-36"><LocalizedText text={"Sabor"} /></th>
                                  {[1,2,3,4].map(n => (
-                                   <th key={n} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[60px]">Línea {n}</th>
+                                   <th key={n} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[60px]"><LocalizedText text={"Línea"} /> {n}</th>
                                  ))}
-                                 <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[60px]">Total 2L</th>
+                                 <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[60px]"><LocalizedText text={"Total 2L"} /></th>
                                  {[5,6,7,8].map(n => (
-                                   <th key={n} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[60px]">Línea {n}</th>
+                                   <th key={n} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[60px]"><LocalizedText text={"Línea"} /> {n}</th>
                                  ))}
-                                <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200 min-w-[50px]">Totales</th>
+                                <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200 min-w-[50px]"><LocalizedText text={"Totales"} /></th>
                               </tr>
                             </thead>
                             <tbody>
@@ -4261,7 +4264,7 @@ const exportarPDFdia = async () => {
                                 );
                               })}
                               <tr className="bg-slate-100 font-black">
-                                <td className="sticky left-0 z-20 bg-slate-100 px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-r border-b border-slate-200">Totales</td>
+                                <td className="sticky left-0 z-20 bg-slate-100 px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-r border-b border-slate-200"><LocalizedText text={"Totales"} /></td>
                                 {[1,2,3,4].map(linea => {
                                   const totalColumna = PRODUCT_LIST.reduce((sum, sabor) => sum + (tablaResumenMensualEdits[sabor]?.[linea] ?? (resumenMensualTabla[sabor]?.[linea] || 0)), 0);
                                   return (
@@ -4297,12 +4300,12 @@ const exportarPDFdia = async () => {
                      <div className="flex items-center gap-2 px-6 py-4 border-b border-slate-100">
                        <div className="w-2 h-2 rounded-full bg-sky-500" />
                        <h4 className="font-black text-[10px] uppercase tracking-widest text-slate-700">
-                         Por Turno - Línea {activeLinea}
+                         <LocalizedText text={"Por Turno - Línea"} /> {activeLinea}
                        </h4>
                      </div>
                      <div className="p-4">
                        <div className="h-32 flex items-center justify-center text-slate-400">
-                         <p className="text-[10px] font-bold uppercase tracking-widest">Seleccione turno</p>
+                         <p className="text-[10px] font-bold uppercase tracking-widest"><LocalizedText text={"Seleccione turno"} /></p>
                        </div>
                      </div>
                    </div>
@@ -4315,16 +4318,16 @@ const exportarPDFdia = async () => {
          <DialogContent className="sm:max-w-[520px] rounded-3xl">
           <DialogHeader>
             <DialogTitle className="font-headline text-xl text-slate-900">
-              Nueva Orden {dialogLinea ? `- Línea ${dialogLinea}` : ''}
+              <LocalizedText text={"Nueva Orden"} /> {dialogLinea ? `- Línea ${dialogLinea}` : ''}
             </DialogTitle>
           </DialogHeader>
 
           <div className="space-y-5 py-2">
             <div className="grid gap-2">
-              <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Sabor</Label>
+              <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1"><LocalizedText text={"Sabor"} /></Label>
               <Select value={sabor} onValueChange={setSabor}>
                 <SelectTrigger className="h-11 rounded-xl border-slate-100 bg-slate-50 font-bold text-sm">
-                  <SelectValue placeholder="Seleccione un sabor" />
+                  <SelectValue placeholder={translate("Seleccione un sabor")} />
                 </SelectTrigger>
                 <SelectContent>
                   {PRODUCT_LIST.map((flavor) => (
@@ -4337,17 +4340,17 @@ const exportarPDFdia = async () => {
             </div>
 
             <div className="grid gap-2">
-              <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">número de Orden</Label>
+              <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1"><LocalizedText text={"número de Orden"} /></Label>
               <Input
                 value={ordenNumero}
                 onChange={(e) => setOrdenNumero(e.target.value)}
-                placeholder="Ej: 00123456"
+                placeholder={translate("Ej: 00123456")}
                 className="h-11 rounded-xl border-slate-100 bg-slate-50 font-bold text-sm"
               />
             </div>
 
             <div className="grid gap-2">
-              <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Fecha de Inicio</Label>
+              <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1"><LocalizedText text={"Fecha de Inicio"} /></Label>
               <Input
                 type="date"
                 value={fechaInicio}
@@ -4363,7 +4366,7 @@ const exportarPDFdia = async () => {
               disabled={!sabor || !ordenNumero || !fechaInicio}
               className="w-full h-11 rounded-xl bg-slate-900 text-white font-black uppercase text-[10px] tracking-widest hover:bg-slate-800 transition-none shadow-sm disabled:opacity-50"
             >
-              Crear
+              <LocalizedText text={"Crear"} />
             </Button>
           </DialogFooter>
         </DialogContent>

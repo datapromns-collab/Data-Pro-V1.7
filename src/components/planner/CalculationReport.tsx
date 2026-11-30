@@ -1,6 +1,7 @@
 "use client";
 
-import { ScheduledTask } from '@/lib/types';
+
+import { LocalizedText , useLanguage } from '@/components/LanguageProvider';import { ScheduledTask } from '@/lib/types';
 import { addDays, format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -34,6 +35,7 @@ interface CalculationReportProps {
 }
 
 export function CalculationReport({ tasks, calcStartDate, calcEndDate, availability, recipes, packagingRecipes }: CalculationReportProps) {
+  const { dateLocale } = useLanguage();
   const calcEndExclusive = addDays(calcEndDate, 1);
 
   const getCalculatedValue = (code: string) => {
@@ -186,10 +188,10 @@ export function CalculationReport({ tasks, calcStartDate, calcEndDate, availabil
   return (
     <div id="report" className="bg-white print:pt-0 print:px-3 print:pb-0 print:max-w-none">
       <div className="mb-0.5">
-        <h1 className="text-[11px] font-bold text-slate-900">Reporte de Calculo para Solicitud</h1>
-        <p className="text-[9px] font-black text-primary uppercase tracking-widest">Gestion de Materiales de Empaque</p>
+        <h1 className="text-[11px] font-bold text-slate-900"><LocalizedText text={"Reporte de Calculo para Solicitud"} /></h1>
+        <p className="text-[9px] font-black text-primary uppercase tracking-widest"><LocalizedText text={"Gestion de Materiales de Empaque"} /></p>
         <p className="text-[8px] font-black text-slate-500 uppercase mt-0.5">
-          {format(calcStartDate, "dd/MM/yyyy", { locale: es })} - {format(calcEndDate, "dd/MM/yyyy", { locale: es })}
+          {format(calcStartDate, "dd/MM/yyyy", { locale: dateLocale })} - {format(calcEndDate, "dd/MM/yyyy", { locale: dateLocale })}
         </p>
       </div>
 
@@ -198,10 +200,10 @@ export function CalculationReport({ tasks, calcStartDate, calcEndDate, availabil
             <Table>
               <TableHeader>
                 <TableRow className="bg-slate-50">
-                  <TableHead className="py-0.5 font-bold text-slate-700 text-[10px]">Descripcion</TableHead>
-                  <TableHead className="py-0.5 text-right font-bold text-slate-700 text-[10px]">Cantidad Requerida</TableHead>
-                  <TableHead className="py-0.5 text-right font-bold text-slate-700 text-[10px]">Disponibilidad</TableHead>
-                  <TableHead className="py-0.5 text-right font-bold text-slate-700 text-[10px]">Cantidad para Solicitar</TableHead>
+                  <TableHead className="py-0.5 font-bold text-slate-700 text-[10px]"><LocalizedText text={"Descripcion"} /></TableHead>
+                  <TableHead className="py-0.5 text-right font-bold text-slate-700 text-[10px]"><LocalizedText text={"Cantidad Requerida"} /></TableHead>
+                  <TableHead className="py-0.5 text-right font-bold text-slate-700 text-[10px]"><LocalizedText text={"Disponibilidad"} /></TableHead>
+                  <TableHead className="py-0.5 text-right font-bold text-slate-700 text-[10px]"><LocalizedText text={"Cantidad para Solicitar"} /></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -223,8 +225,8 @@ export function CalculationReport({ tasks, calcStartDate, calcEndDate, availabil
           </div>
         </div>
       <div className="mt-12 pt-4 border-t border-slate-200 flex justify-between items-center text-[9px] text-slate-400 font-black uppercase tracking-widest">
-        <span>Data Pro - Sistema de Requerimiento de Produccion</span>
-        <span>Generado: {format(new Date(), "dd/MM/yyyy HH:mm:ss")}</span>
+        <span><LocalizedText text={"Data Pro - Sistema de Requerimiento de Produccion"} /></span>
+        <span><LocalizedText text={"Generado:"} /> {format(new Date(), "dd/MM/yyyy HH:mm:ss")}</span>
       </div>
     </div>
   );

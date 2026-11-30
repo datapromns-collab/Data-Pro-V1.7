@@ -1,6 +1,7 @@
 "use client";
 
-import { format } from 'date-fns';
+
+import { LocalizedText , useLanguage } from '@/components/LanguageProvider';import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { PRODUCT_LIST } from '@/lib/planner-utils';
 
@@ -22,18 +23,19 @@ export function PurchasingSalesProjectionReport({
   salesProjection,
   periodLabel,
 }: PurchasingSalesProjectionReportProps) {
+  const { dateLocale } = useLanguage();
   return (
     <div className="purchasing-summary-report mx-auto max-w-none bg-white p-8">
       <header className="purchasing-report-header mb-5 flex items-start justify-between gap-6 border-b-2 border-[#A67B5B] pb-4">
         <div>
-          <h1 className="text-xl font-black uppercase leading-tight text-slate-900">Planificación de Ventas · {section.toUpperCase()}</h1>
-          <p className="mt-1 text-[9px] font-bold uppercase tracking-wider text-slate-500">Proyección mensual por producto y presentación</p>
-          {periodLabel && <p className="mt-1 text-[9px] font-black uppercase tracking-wide text-[#5C4033]">Período: {periodLabel}</p>}
+          <h1 className="text-xl font-black uppercase leading-tight text-slate-900"><LocalizedText text={"Planificación de Ventas ·"} /> {section.toUpperCase()}</h1>
+          <p className="mt-1 text-[9px] font-bold uppercase tracking-wider text-slate-500"><LocalizedText text={"Proyección mensual por producto y presentación"} /></p>
+          {periodLabel && <p className="mt-1 text-[9px] font-black uppercase tracking-wide text-[#5C4033]"><LocalizedText text={"Período:"} /> {periodLabel}</p>}
         </div>
         <div className="shrink-0 text-right">
-          <p className="mb-1 text-[8px] font-black uppercase tracking-widest text-[#A67B5B]">Confidencial · Planta</p>
-          <p className="text-[9px] font-bold uppercase text-slate-600">{format(new Date(), "dd 'de' MMMM yyyy", { locale: es })}</p>
-          <p className="mt-1 text-[8px] font-medium text-slate-400">Emitido {format(new Date(), 'HH:mm')}</p>
+          <p className="mb-1 text-[8px] font-black uppercase tracking-widest text-[#A67B5B]"><LocalizedText text={"Confidencial · Planta"} /></p>
+          <p className="text-[9px] font-bold uppercase text-slate-600">{format(new Date(), "dd 'de' MMMM yyyy", { locale: dateLocale })}</p>
+          <p className="mt-1 text-[8px] font-medium text-slate-400"><LocalizedText text={"Emitido"} /> {format(new Date(), 'HH:mm')}</p>
         </div>
       </header>
 
@@ -54,8 +56,8 @@ export function PurchasingSalesProjectionReport({
               <table className="purchasing-report-table w-full border-collapse text-[9px]">
                 <thead>
                   <tr className="text-center font-black uppercase text-white" style={{ backgroundColor: '#A67B5B' }}>
-                    <th className="px-3 py-2 text-left">Producto</th>
-                    <th className="px-3 py-2 text-right">Proyección de ventas (cajas)</th>
+                    <th className="px-3 py-2 text-left"><LocalizedText text={"Producto"} /></th>
+                    <th className="px-3 py-2 text-right"><LocalizedText text={"Proyección de ventas (cajas)"} /></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -69,7 +71,7 @@ export function PurchasingSalesProjectionReport({
                   )) : (
                     <tr>
                       <td colSpan={2} className="border-b border-slate-100 px-3 py-5 text-center font-semibold text-slate-500">
-                        No hay proyecciones para esta presentación en el período.
+                        <LocalizedText text={"No hay proyecciones para esta presentación en el período."} />
                       </td>
                     </tr>
                   )}
@@ -81,8 +83,8 @@ export function PurchasingSalesProjectionReport({
       </div>
 
       <footer className="purchasing-report-footer mt-5 flex items-center justify-between border-t border-slate-200 pt-3 text-[8px] font-black uppercase tracking-widest text-slate-400">
-        <span>Data Pro · Sistema de Gestión de Compras</span>
-        <span>Uso interno · {section.toUpperCase()}</span>
+        <span><LocalizedText text={"Data Pro · Sistema de Gestión de Compras"} /></span>
+        <span><LocalizedText text={"Uso interno ·"} /> {section.toUpperCase()}</span>
       </footer>
     </div>
   );

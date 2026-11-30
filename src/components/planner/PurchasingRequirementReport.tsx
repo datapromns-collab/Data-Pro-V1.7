@@ -1,6 +1,7 @@
 "use client";
 
-import React from 'react';
+
+import { LocalizedText , useLanguage } from '@/components/LanguageProvider';import React from 'react';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -45,6 +46,7 @@ export function PurchasingRequirementReport({
   customPackagingRecipes,
   periodLabel,
 }: PurchasingRequirementReportProps) {
+  const { dateLocale } = useLanguage();
   const sectionLabel = section.toUpperCase();
 
   const calculateRequirement = (code: string) => {
@@ -172,9 +174,9 @@ export function PurchasingRequirementReport({
           <Table className="purchasing-report-table">
             <TableHeader>
               <TableRow className="bg-slate-50 h-7">
-                <TableHead className="py-1 font-bold text-slate-500 text-[10px] uppercase">Código SAP</TableHead>
-                <TableHead className="py-1 font-bold text-slate-500 text-[10px] uppercase">Descripción</TableHead>
-                <TableHead className="py-1 text-right font-bold text-slate-500 text-[10px] uppercase">Cantidad</TableHead>
+                <TableHead className="py-1 font-bold text-slate-500 text-[10px] uppercase"><LocalizedText text={"Código SAP"} /></TableHead>
+                <TableHead className="py-1 font-bold text-slate-500 text-[10px] uppercase"><LocalizedText text={"Descripción"} /></TableHead>
+                <TableHead className="py-1 text-right font-bold text-slate-500 text-[10px] uppercase"><LocalizedText text={"Cantidad"} /></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -202,21 +204,21 @@ export function PurchasingRequirementReport({
       {/* HEADER */}
       <div className="mb-6 flex items-center justify-between gap-6 border-b-2 border-primary pb-4">
         <div className="flex-1">
-          <h1 className="text-xl font-headline font-black text-slate-900 leading-tight uppercase">Reporte de Requerimientos de Compra</h1>
-          <p className="mt-1 text-[10px] font-black uppercase tracking-widest text-primary">Proyección de Ventas · {sectionLabel}</p>
-          {periodLabel && <p className="mt-1 text-[9px] font-black uppercase tracking-wide text-[#5C4033]">Período: {periodLabel}</p>}
+          <h1 className="text-xl font-headline font-black text-slate-900 leading-tight uppercase"><LocalizedText text={"Reporte de Requerimientos de Compra"} /></h1>
+          <p className="mt-1 text-[10px] font-black uppercase tracking-widest text-primary"><LocalizedText text={"Proyección de Ventas ·"} /> {sectionLabel}</p>
+          {periodLabel && <p className="mt-1 text-[9px] font-black uppercase tracking-wide text-[#5C4033]"><LocalizedText text={"Período:"} /> {periodLabel}</p>}
         </div>
         <div className="shrink-0 text-right">
-          <p className="text-[8px] font-black text-primary uppercase tracking-widest mb-0.5">Confidencial - Planta</p>
-          <p className="text-[10px] text-slate-500 font-bold uppercase">{format(new Date(), "EEEE dd 'de' MMMM yyyy", { locale: es })}</p>
-          <p className="text-[8px] text-slate-400 font-medium italic">Emitido: {format(new Date(), "HH:mm:ss")}</p>
+          <p className="text-[8px] font-black text-primary uppercase tracking-widest mb-0.5"><LocalizedText text={"Confidencial - Planta"} /></p>
+          <p className="text-[10px] text-slate-500 font-bold uppercase">{format(new Date(), "EEEE dd 'de' MMMM yyyy", { locale: dateLocale })}</p>
+          <p className="text-[8px] text-slate-400 font-medium italic"><LocalizedText text={"Emitido:"} /> {format(new Date(), "HH:mm:ss")}</p>
         </div>
       </div>
 
       {/* CONTENIDO - MATERIA PRIMA */}
       <div className="mb-4">
         <h3 className="text-sm font-black text-emerald-700 uppercase tracking-widest border-b-2 border-emerald-100 mb-4 pb-1 flex items-center gap-2">
-          I. MATERIA PRIMA
+          <LocalizedText text={"I. MATERIA PRIMA"} />
         </h3>
         {renderSection("1. Azúcar", SUGAR_DATA, 'KG', "border-emerald-600", 2)}
         {renderSection("2. Concentrados", [...CONCENTRATES_SOFT_DRINKS, ...CONCENTRATES_JUICES], 'LTS/KG', "border-emerald-600", 2)}
@@ -227,7 +229,7 @@ export function PurchasingRequirementReport({
       {/* CONTENIDO - MATERIAL DE EMPAQUE */}
       <div className="mb-4 pt-4 border-t-2 border-slate-100">
         <h3 className="text-sm font-black text-blue-700 uppercase tracking-widest border-b-2 border-blue-100 mb-4 pb-1 flex items-center gap-2">
-          II. MATERIAL DE EMPAQUE
+          <LocalizedText text={"II. MATERIAL DE EMPAQUE"} />
         </h3>
         {renderSection("5. Preformas", PREFORMS_DATA, 'UND', "border-blue-600", 2)}
         {renderSection("6. Tapas", CAPS_DATA, 'UND', "border-blue-600", 2)}
@@ -241,8 +243,8 @@ export function PurchasingRequirementReport({
 
       {/* FOOTER */}
       <div className="mt-6 flex justify-between items-center border-t border-slate-200 pt-4 text-[7px] text-slate-400 font-black uppercase tracking-widest">
-        <span>DATA PRO - SISTEMA DE GESTIÓN DE COMPRAS - MULTINACIONAL DE SABORES</span>
-        <span>USO INTERNO - {sectionLabel}</span>
+        <span><LocalizedText text={"DATA PRO - SISTEMA DE GESTIÓN DE COMPRAS - MULTINACIONAL DE SABORES"} /></span>
+        <span><LocalizedText text={"USO INTERNO -"} /> {sectionLabel}</span>
       </div>
     </div>
   );

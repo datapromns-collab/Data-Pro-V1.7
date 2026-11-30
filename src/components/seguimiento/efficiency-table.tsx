@@ -1,6 +1,7 @@
 "use client";
 
-import React, { memo, useMemo } from 'react';
+
+import { LocalizedText } from '@/components/LanguageProvider';import React, { memo, useMemo } from 'react';
 import {
   Table,
   TableBody,
@@ -168,7 +169,7 @@ export const EfficiencyTable = memo(function EfficiencyTable({
         <Table className="min-w-[800px]">
           <TableHeader>
             <TableRow className={cn(styles.headerBg, "border-b-transparent")}>
-              <TableHead className={cn("font-bold h-12 w-[200px]", styles.headerText)}>CP</TableHead>
+              <TableHead className={cn("font-bold h-12 w-[200px]", styles.headerText)}><LocalizedText text={"CP"} /></TableHead>
               {DAYS.map((day, i) => (
                 <TableHead key={day} className={cn("font-bold h-12 text-center capitalize", styles.headerText)}>
                   <div className="flex flex-col items-center">
@@ -179,7 +180,7 @@ export const EfficiencyTable = memo(function EfficiencyTable({
                   </div>
                 </TableHead>
               ))}
-              <TableHead className={cn("font-bold h-12 text-center", styles.headerText)}>Total</TableHead>
+              <TableHead className={cn("font-bold h-12 text-center", styles.headerText)}><LocalizedText text={"Total"} /></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from 'react';
+
+import { LocalizedText , useLanguage } from '@/components/LanguageProvider';import { useState } from 'react';
 import { addDays, format, getISOWeek, startOfWeek } from 'date-fns';
 import { es } from 'date-fns/locale';
 import {
@@ -31,6 +32,7 @@ interface MttoModuleProps {
 }
 
 export default function MttoModule({ getCo2TheoreticalForDate, co2Consumption, readOnly }: MttoModuleProps) {
+  const { dateLocale, translate } = useLanguage();
   const [activeGas, setActiveGas] = useState<'co2' | 'nitrogen'>('co2');
   const [activeSection, setActiveSection] = useState<'daily' | 'weekly' | 'monthly'>('daily');
   const [weekStart, setWeekStart] = useState(() => startOfWeek(new Date(), { weekStartsOn: 1 }));
@@ -88,7 +90,7 @@ export default function MttoModule({ getCo2TheoreticalForDate, co2Consumption, r
 
     return {
       dateKey,
-      day: format(day, 'EEEE', { locale: es }).toUpperCase(),
+      day: format(day, 'EEEE', { locale: dateLocale }).toUpperCase(),
       physical,
       theoretical,
       yield: physical > 0 ? Number((theoretical / physical).toFixed(2)) : 0,
@@ -130,7 +132,7 @@ export default function MttoModule({ getCo2TheoreticalForDate, co2Consumption, r
   const yearOptions = Array.from({ length: 11 }, (_, index) => currentYear - 5 + index);
   const monthOptions = Array.from({ length: 12 }, (_, index) => ({
     value: index,
-    label: format(new Date(2024, index, 1), 'MMMM', { locale: es }),
+    label: format(new Date(2024, index, 1), 'MMMM', { locale: dateLocale }),
   }));
   const formatCo2Value = (value: number) => value.toLocaleString('es-VE', {
     minimumFractionDigits: 2,
@@ -146,7 +148,7 @@ export default function MttoModule({ getCo2TheoreticalForDate, co2Consumption, r
 
   return (
     <div className="flex h-full min-h-[420px] flex-col">
-      <nav aria-label="Secciones de MTTO" className="mb-4 flex w-fit items-center rounded-full border border-slate-200 bg-slate-100/50 p-1">
+      <nav aria-label={translate("Secciones de MTTO")} className="mb-4 flex w-fit items-center rounded-full border border-slate-200 bg-slate-100/50 p-1">
         {([
           { id: 'co2', label: 'CO2' },
           { id: 'nitrogen', label: 'Nitrógeno' },
@@ -188,7 +190,7 @@ export default function MttoModule({ getCo2TheoreticalForDate, co2Consumption, r
           <div className="flex h-full min-h-0 flex-col gap-2">
             {!activeConsumption.isLoaded && (
               <p role="status" className="text-[10px] font-bold text-slate-500">
-                Cargando datos compartidos de consumo {gasLabel}...
+                <LocalizedText text={"Cargando datos compartidos de consumo"} /> {gasLabel}...
               </p>
             )}
             {(activeConsumption.loadError || activeConsumption.syncError) && (
@@ -201,18 +203,18 @@ export default function MttoModule({ getCo2TheoreticalForDate, co2Consumption, r
               <button
                 type="button"
                 onClick={() => setWeekStart((current) => addDays(current, -7))}
-                aria-label="Semana anterior"
+                aria-label={translate("Semana anterior")}
                 className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
               <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500">
-                Semana {getISOWeek(weekStart)} del {format(weekStart, 'd/M/yyyy')} a {format(addDays(weekStart, 6), 'd/M/yyyy')}
+                <LocalizedText text={"Semana"} /> {getISOWeek(weekStart)} <LocalizedText text={"del"} /> {format(weekStart, 'd/M/yyyy')} <LocalizedText text={"a"} /> {format(addDays(weekStart, 6), 'd/M/yyyy')}
               </span>
               <button
                 type="button"
                 onClick={() => setWeekStart((current) => addDays(current, 7))}
-                aria-label="Semana siguiente"
+                aria-label={translate("Semana siguiente")}
                 className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
               >
                 <ChevronRight className="h-4 w-4" />
@@ -222,18 +224,18 @@ export default function MttoModule({ getCo2TheoreticalForDate, co2Consumption, r
               <table className="mtto-gas-consumption-table w-full min-w-[760px] border-collapse text-[11px]">
                 <thead className="sticky top-0 z-10">
                   <tr className="bg-white text-slate-800">
-                    <th rowSpan={2} className="border border-slate-300 px-2 py-1 text-left font-bold uppercase">Tanque</th>
+                    <th rowSpan={2} className="border border-slate-300 px-2 py-1 text-left font-bold uppercase"><LocalizedText text={"Tanque"} /></th>
                     {weekDays.map((day) => (
                       <th key={format(day, 'yyyy-MM-dd')} className="border border-slate-300 px-2 py-1 text-center font-bold">
                         {format(day, 'd/M/yyyy')}
                       </th>
                     ))}
-                    <th rowSpan={2} className="border border-slate-300 bg-[#5b9bd5] px-2 py-1 text-center font-bold uppercase text-white">Total</th>
+                    <th rowSpan={2} className="border border-slate-300 bg-[#5b9bd5] px-2 py-1 text-center font-bold uppercase text-white"><LocalizedText text={"Total"} /></th>
                   </tr>
                   <tr className="bg-[#5b9bd5] text-white">
                     {weekDays.map((day) => (
                       <th key={format(day, 'yyyy-MM-dd')} className="border border-white/30 px-2 py-1 text-center font-bold uppercase">
-                        {format(day, 'EEEE', { locale: es })}
+                        {format(day, 'EEEE', { locale: dateLocale })}
                       </th>
                     ))}
                   </tr>
@@ -249,7 +251,7 @@ export default function MttoModule({ getCo2TheoreticalForDate, co2Consumption, r
                             min="0"
                             step="any"
                             disabled={!activeConsumption.isLoaded || readOnly}
-                            aria-label={`Tanque ${tank}, ${format(day, 'EEEE d/M/yyyy', { locale: es })}`}
+                            aria-label={`Tanque ${tank}, ${format(day, 'EEEE d/M/yyyy', { locale: dateLocale })}`}
                             value={getCellValue(day, tank)}
                             onChange={(event) => {
                               activeConsumption.patchData({
@@ -266,7 +268,7 @@ export default function MttoModule({ getCo2TheoreticalForDate, co2Consumption, r
                     </tr>
                   ))}
                   <tr className="bg-[#deebf7] font-bold text-slate-800">
-                    <th scope="row" className="border border-slate-300 px-2 py-2 text-left">Total</th>
+                    <th scope="row" className="border border-slate-300 px-2 py-2 text-left"><LocalizedText text={"Total"} /></th>
                     {weekDays.map((day) => (
                       <td key={format(day, 'yyyy-MM-dd')} className="border border-slate-300 px-2 py-2 text-right">
                         {formatTotal(activeTanks.reduce((total, tank) => total + getNumericValue(getCellValue(day, tank)), 0))}
@@ -291,7 +293,7 @@ export default function MttoModule({ getCo2TheoreticalForDate, co2Consumption, r
           <div className="flex h-full min-h-0 flex-col gap-3 overflow-auto">
             {!activeConsumption.isLoaded && (
               <p role="status" className="text-[10px] font-bold text-slate-500">
-                Cargando datos compartidos de consumo {gasLabel}...
+                <LocalizedText text={"Cargando datos compartidos de consumo"} /> {gasLabel}...
               </p>
             )}
             {(activeConsumption.loadError || activeConsumption.syncError) && (
@@ -309,13 +311,13 @@ export default function MttoModule({ getCo2TheoreticalForDate, co2Consumption, r
                     setWeekStart(weeklyWeeks[selectedWeeklyWeekIndex - 1]);
                   }
                 }}
-                aria-label="Semana anterior"
+                aria-label={translate("Semana anterior")}
                 className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
               <div className="flex flex-wrap items-center justify-center gap-2">
-                <label htmlFor="mtto-co2-weekly-month" className="sr-only">Mes del resumen semanal</label>
+                <label htmlFor="mtto-co2-weekly-month" className="sr-only"><LocalizedText text={"Mes del resumen semanal"} /></label>
                 <select
                   id="mtto-co2-weekly-month"
                   value={weeklySelectedMonth}
@@ -326,7 +328,7 @@ export default function MttoModule({ getCo2TheoreticalForDate, co2Consumption, r
                     <option key={month.value} value={month.value}>{month.label}</option>
                   ))}
                 </select>
-                <label htmlFor="mtto-co2-weekly-year" className="sr-only">Año del resumen semanal</label>
+                <label htmlFor="mtto-co2-weekly-year" className="sr-only"><LocalizedText text={"Año del resumen semanal"} /></label>
                 <select
                   id="mtto-co2-weekly-year"
                   value={weeklySelectedYear}
@@ -338,7 +340,7 @@ export default function MttoModule({ getCo2TheoreticalForDate, co2Consumption, r
                   ))}
                 </select>
                 <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500">
-                  Semana {getISOWeek(weekStart)} del {format(weeklyDays[0] ?? weekStart, 'd/M/yyyy')} a {format(weeklyDays[weeklyDays.length - 1] ?? addDays(weekStart, 6), 'd/M/yyyy')}
+                  <LocalizedText text={"Semana"} /> {getISOWeek(weekStart)} <LocalizedText text={"del"} /> {format(weeklyDays[0] ?? weekStart, 'd/M/yyyy')} <LocalizedText text={"a"} /> {format(weeklyDays[weeklyDays.length - 1] ?? addDays(weekStart, 6), 'd/M/yyyy')}
                 </span>
               </div>
               <button
@@ -349,7 +351,7 @@ export default function MttoModule({ getCo2TheoreticalForDate, co2Consumption, r
                     setWeekStart(weeklyWeeks[selectedWeeklyWeekIndex + 1]);
                   }
                 }}
-                aria-label="Semana siguiente"
+                aria-label={translate("Semana siguiente")}
                 className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <ChevronRight className="h-4 w-4" />
@@ -357,16 +359,16 @@ export default function MttoModule({ getCo2TheoreticalForDate, co2Consumption, r
             </div>
             <div className="rounded-2xl border border-slate-200 bg-white">
               <div className="px-4 py-2 text-center text-[11px] font-black uppercase tracking-widest text-slate-700">
-                Semana {getISOWeek(weekStart)} · {format(weeklyMonthStart, 'MMMM yyyy', { locale: es })}
+                <LocalizedText text={"Semana"} /> {getISOWeek(weekStart)} · {format(weeklyMonthStart, 'MMMM yyyy', { locale: dateLocale })}
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[760px] border-collapse text-[11px]">
                   <thead>
                     <tr className="bg-[#002D82] text-white">
-                      <th className="border border-white/10 px-2 py-2 text-left font-black uppercase tracking-wider">Consumo {gasLabel}</th>
+                      <th className="border border-white/10 px-2 py-2 text-left font-black uppercase tracking-wider"><LocalizedText text={"Consumo"} /> {gasLabel}</th>
                       {weeklyConsumptionData.map((day) => (
                         <th key={day.dateKey} className="border border-white/10 px-2 py-2 text-center font-black uppercase tracking-wider">
-                          {format(new Date(`${day.dateKey}T00:00:00`), 'EEEE d/M/yy', { locale: es })}
+                          {format(new Date(`${day.dateKey}T00:00:00`), 'EEEE d/M/yy', { locale: dateLocale })}
                         </th>
                       ))}
                     </tr>
@@ -392,7 +394,7 @@ export default function MttoModule({ getCo2TheoreticalForDate, co2Consumption, r
             </div>
             <div className="rounded-2xl border border-slate-100 bg-white">
               <div className="px-4 pt-4 text-xs font-black uppercase tracking-widest text-slate-700">
-                Consumo de {gasLabel} - Gráfico semanal
+                <LocalizedText text={"Consumo de"} /> {gasLabel} <LocalizedText text={"- Gráfico semanal"} />
               </div>
               <div className="h-[420px] px-4 pb-4 pt-2">
                 <ResponsiveContainer width="100%" height="100%">
@@ -420,7 +422,7 @@ export default function MttoModule({ getCo2TheoreticalForDate, co2Consumption, r
           <div className="flex h-full min-h-0 flex-col gap-3 overflow-auto">
             {!activeConsumption.isLoaded && (
               <p role="status" className="text-[10px] font-bold text-slate-500">
-                Cargando datos compartidos de consumo {gasLabel}...
+                <LocalizedText text={"Cargando datos compartidos de consumo"} /> {gasLabel}...
               </p>
             )}
             {(activeConsumption.loadError || activeConsumption.syncError) && (
@@ -430,7 +432,7 @@ export default function MttoModule({ getCo2TheoreticalForDate, co2Consumption, r
               </div>
             )}
             <div className="flex items-center justify-end gap-2">
-              <label htmlFor="mtto-co2-month" className="sr-only">Mes del resumen {gasLabel}</label>
+              <label htmlFor="mtto-co2-month" className="sr-only"><LocalizedText text={"Mes del resumen"} /> {gasLabel}</label>
               <select
                 id="mtto-co2-month"
                 value={monthlyDate.getMonth()}
@@ -441,7 +443,7 @@ export default function MttoModule({ getCo2TheoreticalForDate, co2Consumption, r
                   <option key={month.value} value={month.value}>{month.label}</option>
                 ))}
               </select>
-              <label htmlFor="mtto-co2-year" className="sr-only">Año del resumen {gasLabel}</label>
+              <label htmlFor="mtto-co2-year" className="sr-only"><LocalizedText text={"Año del resumen"} /> {gasLabel}</label>
               <select
                 id="mtto-co2-year"
                 value={monthlyDate.getFullYear()}
@@ -455,16 +457,16 @@ export default function MttoModule({ getCo2TheoreticalForDate, co2Consumption, r
             </div>
             <div className="rounded-2xl border border-slate-200 bg-white">
               <div className="px-4 py-2 text-[11px] font-black uppercase tracking-widest text-slate-700">
-                {format(monthlyDate, 'MMMM yyyy', { locale: es })}
+                {format(monthlyDate, 'MMMM yyyy', { locale: dateLocale })}
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[520px] border-collapse text-[11px]">
                   <thead>
                     <tr className="bg-[#002D82] text-white">
-                      <th className="border border-white/10 px-2 py-2 text-left font-black uppercase tracking-wider">Consumo {gasLabel}</th>
+                      <th className="border border-white/10 px-2 py-2 text-left font-black uppercase tracking-wider"><LocalizedText text={"Consumo"} /> {gasLabel}</th>
                       {monthlyWeeks.map((week) => (
                         <th key={week.isoWeek} className="min-w-[70px] border border-white/10 px-2 py-2 text-center font-black uppercase tracking-wider">
-                          SEM {week.isoWeek}
+                          <LocalizedText text={"SEM"} /> {week.isoWeek}
                         </th>
                       ))}
                     </tr>
@@ -490,7 +492,7 @@ export default function MttoModule({ getCo2TheoreticalForDate, co2Consumption, r
             </div>
             <div className="rounded-2xl border border-slate-100 bg-white p-4">
               <div className="mb-2 text-xs font-black uppercase tracking-widest text-slate-700">
-                Consumo de {gasLabel} - Gráfico mensual
+                <LocalizedText text={"Consumo de"} /> {gasLabel} <LocalizedText text={"- Gráfico mensual"} />
               </div>
               <div className="min-h-[320px]">
                 {monthlyConsumptionData.length > 0 ? (
@@ -513,7 +515,7 @@ export default function MttoModule({ getCo2TheoreticalForDate, co2Consumption, r
                   </ResponsiveContainer>
                 ) : (
                   <div className="flex h-[320px] items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-white/50 text-xs font-black uppercase tracking-widest text-slate-400">
-                    Sin datos para graficar
+                    <LocalizedText text={"Sin datos para graficar"} />
                   </div>
                 )}
               </div>

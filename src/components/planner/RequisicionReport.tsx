@@ -1,6 +1,7 @@
 "use client";
 
-import React from 'react';
+
+import { LocalizedText , useLanguage } from '@/components/LanguageProvider';import React from 'react';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 
@@ -27,21 +28,22 @@ export function RequisicionReport({
   customPackagingRecipes,
   periodLabel
 }: RequisicionReportProps) {
+  const { dateLocale } = useLanguage();
   const materialsList = getAllMaterialsList();
 
   return (
     <div id="report" className="purchasing-summary-report mx-0 max-w-none bg-white p-4">
       <div className="mb-4 flex items-center justify-between gap-6 border-b-2 border-[#A67B5B] pb-3">
         <div className="flex-1">
-          <p className="mb-1 text-[8px] font-black uppercase tracking-[0.2em] text-[#A67B5B]">Data Pro · Reporte de Compras</p>
-          <h1 className="text-xl font-black uppercase leading-tight text-slate-900">Requisición de Materiales · {section.toUpperCase()}</h1>
-          <p className="mt-1 text-[9px] font-bold uppercase tracking-wider text-slate-500">Requerimientos del plan, existencias y necesidad de compra (+10%)</p>
-          {periodLabel && <p className="mt-1 text-[9px] font-black uppercase tracking-wide text-[#5C4033]">Período: {periodLabel}</p>}
+          <p className="mb-1 text-[8px] font-black uppercase tracking-[0.2em] text-[#A67B5B]"><LocalizedText text={"Data Pro · Reporte de Compras"} /></p>
+          <h1 className="text-xl font-black uppercase leading-tight text-slate-900"><LocalizedText text={"Requisición de Materiales ·"} /> {section.toUpperCase()}</h1>
+          <p className="mt-1 text-[9px] font-bold uppercase tracking-wider text-slate-500"><LocalizedText text={"Requerimientos del plan, existencias y necesidad de compra (+10%)"} /></p>
+          {periodLabel && <p className="mt-1 text-[9px] font-black uppercase tracking-wide text-[#5C4033]"><LocalizedText text={"Período:"} /> {periodLabel}</p>}
         </div>
         <div className="shrink-0 text-right">
-          <p className="mb-1 text-[8px] font-black uppercase tracking-widest text-[#A67B5B]">Confidencial · Planta</p>
-          <p className="text-[9px] font-bold uppercase text-slate-600">{format(new Date(), "dd 'de' MMMM yyyy", { locale: es })}</p>
-          <p className="mt-1 text-[8px] font-medium text-slate-400">Emitido {format(new Date(), 'HH:mm')}</p>
+          <p className="mb-1 text-[8px] font-black uppercase tracking-widest text-[#A67B5B]"><LocalizedText text={"Confidencial · Planta"} /></p>
+          <p className="text-[9px] font-bold uppercase text-slate-600">{format(new Date(), "dd 'de' MMMM yyyy", { locale: dateLocale })}</p>
+          <p className="mt-1 text-[8px] font-medium text-slate-400"><LocalizedText text={"Emitido"} /> {format(new Date(), 'HH:mm')}</p>
         </div>
       </div>
 
@@ -49,11 +51,11 @@ export function RequisicionReport({
         <table className="purchasing-report-table w-full border-collapse text-[9px]">
           <thead>
             <tr className="h-9 text-center font-black uppercase text-white" style={{ backgroundColor: '#A67B5B' }}>
-              <th className="px-3 py-2 text-left">Material / Insumo</th>
-              <th className="px-3 py-2 text-right" style={{ backgroundColor: '#D97706' }}>Stock disponible</th>
-              <th className="px-3 py-2 text-right">Req. s/ plan</th>
-              <th className="px-3 py-2 text-right" style={{ backgroundColor: '#5C4033' }}>Necesidad compra</th>
-              <th className="px-3 py-2 text-center">Unidad</th>
+              <th className="px-3 py-2 text-left"><LocalizedText text={"Material / Insumo"} /></th>
+              <th className="px-3 py-2 text-right" style={{ backgroundColor: '#D97706' }}><LocalizedText text={"Stock disponible"} /></th>
+              <th className="px-3 py-2 text-right"><LocalizedText text={"Req. s/ plan"} /></th>
+              <th className="px-3 py-2 text-right" style={{ backgroundColor: '#5C4033' }}><LocalizedText text={"Necesidad compra"} /></th>
+              <th className="px-3 py-2 text-center"><LocalizedText text={"Unidad"} /></th>
             </tr>
           </thead>
           <tbody>
@@ -92,8 +94,8 @@ export function RequisicionReport({
       </div>
 
       <div className="mt-4 flex items-center justify-between border-t border-slate-200 pt-2 text-[8px] font-black uppercase tracking-widest text-slate-400">
-        <span>Data Pro · Sistema de Gestión de Compras</span>
-        <span>Uso interno · {section.toUpperCase()}</span>
+        <span><LocalizedText text={"Data Pro · Sistema de Gestión de Compras"} /></span>
+        <span><LocalizedText text={"Uso interno ·"} /> {section.toUpperCase()}</span>
       </div>
     </div>
   );

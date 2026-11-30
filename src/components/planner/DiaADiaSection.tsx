@@ -1,6 +1,7 @@
 "use client";
 
-import { CalendarIcon, FileDown, FileSpreadsheet } from 'lucide-react';
+
+import { LocalizedText , useLanguage } from '@/components/LanguageProvider';import { CalendarIcon, FileDown, FileSpreadsheet } from 'lucide-react';
 import { useState, useMemo, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
@@ -14,6 +15,7 @@ import { useOrdenesSap } from '@/hooks/use-ordenes-sap';
 import type { OrdenSap } from '@/lib/json-db';
 
 export default function DiaADiaSection() {
+  const { dateLocale } = useLanguage();
   const [activeSubsection, setActiveSubsection] = useState<'dia' | 'diurno' | 'nocturno' | null>(null);
 
   const [fechaDiaADia, setFechaDiaADia] = useState<Date | undefined>(undefined);
@@ -112,9 +114,9 @@ export default function DiaADiaSection() {
 
   const exportarPDFdia = async () => {
     const fecha = fechaDiaADia || new Date();
-    const diaNombre = format(fecha, 'eeee', { locale: es }).toUpperCase();
+    const diaNombre = format(fecha, 'eeee', { locale: dateLocale }).toUpperCase();
     const fechaStr = format(fecha, 'd/M/yyyy');
-    const mes = format(fecha, 'MMMM', { locale: es }).toUpperCase();
+    const mes = format(fecha, 'MMMM', { locale: dateLocale }).toUpperCase();
     const fechaComparacion = format(fecha, 'yyyy-MM-dd');
 
     const lineas = [1, 2, 3, 4, 5, 6, 7];
@@ -264,7 +266,7 @@ export default function DiaADiaSection() {
 
   const exportarExcelDia = () => {
     const fecha = fechaDiaADia || new Date();
-    const diaNombre = format(fecha, 'eeee', { locale: es }).toUpperCase();
+    const diaNombre = format(fecha, 'eeee', { locale: dateLocale }).toUpperCase();
     const fechaStr = format(fecha, 'd/M/yyyy');
     const fechaComparacion = format(fecha, 'yyyy-MM-dd');
 
@@ -311,13 +313,13 @@ export default function DiaADiaSection() {
             onClick={() => setActiveSubsection('dia')}
             className={`pointer-events-auto inline-flex items-center justify-center gap-2 h-9 px-6 rounded-full font-bold text-[10px] uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:text-slate-900 data-[state=active]:shadow-sm transition-none flex-shrink-0 outline-none focus:ring-0 active:scale-95 transform-none border-0 select-none ${activeSubsection === 'dia' || activeSubsection === null ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
           >
-            Día
+            <LocalizedText text={"Día"} />
           </button>
           <button
             onClick={() => setActiveSubsection('diurno')}
             className={`pointer-events-auto inline-flex items-center justify-center gap-2 h-9 px-6 rounded-full font-bold text-[10px] uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:text-slate-900 data-[state=active]:shadow-sm transition-none flex-shrink-0 outline-none focus:ring-0 active:scale-95 transform-none border-0 select-none ${activeSubsection === 'diurno' || activeSubsection === 'nocturno' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
           >
-            Por Turno
+            <LocalizedText text={"Por Turno"} />
           </button>
         </div>
         <Popover>
@@ -327,7 +329,7 @@ export default function DiaADiaSection() {
               className="pointer-events-auto h-9 w-[240px] justify-start rounded-full border-slate-200 bg-white font-bold text-[10px] uppercase tracking-widest px-3 text-left"
             >
               <CalendarIcon className="h-3.5 w-3.5 mr-2" />
-              {fechaDiaADia ? format(fechaDiaADia, "d 'de' MMM, yyyy", { locale: es }) : "Seleccionar día"}
+              {fechaDiaADia ? format(fechaDiaADia, "d 'de' MMM, yyyy", { locale: dateLocale }) : "Seleccionar día"}
             </Button>
           </PopoverTrigger>
           <PopoverContent className="w-auto p-0 rounded-md" align="start">
@@ -335,7 +337,7 @@ export default function DiaADiaSection() {
               mode="single"
               selected={fechaDiaADia}
               onSelect={setFechaDiaADia}
-              locale={es}
+              locale={dateLocale}
             />
           </PopoverContent>
         </Popover>
@@ -347,13 +349,13 @@ export default function DiaADiaSection() {
             onClick={() => setActiveSubsection('diurno')}
             className={`pointer-events-auto inline-flex items-center justify-center gap-2 h-9 px-6 rounded-full font-bold text-[10px] uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:text-slate-900 data-[state=active]:shadow-sm transition-none flex-shrink-0 outline-none focus:ring-0 active:scale-95 transform-none border-0 select-none ${activeSubsection === 'diurno' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
           >
-            Diurno
+            <LocalizedText text={"Diurno"} />
           </button>
           <button
             onClick={() => setActiveSubsection('nocturno')}
             className={`pointer-events-auto inline-flex items-center justify-center gap-2 h-9 px-6 rounded-full font-bold text-[10px] uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:text-slate-900 data-[state=active]:shadow-sm transition-none flex-shrink-0 outline-none focus:ring-0 active:scale-95 transform-none border-0 select-none ${activeSubsection === 'nocturno' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
           >
-            Nocturno
+            <LocalizedText text={"Nocturno"} />
           </button>
         </div>
       )}
@@ -364,7 +366,7 @@ export default function DiaADiaSection() {
             <div className="flex items-center gap-2">
               <div className="w-2 h-2 rounded-full bg-sky-500" />
               <h4 className="font-black text-[10px] uppercase tracking-widest text-slate-700">
-                {fechaDiaADia ? format(fechaDiaADia, "eeee d/M/yyyy", { locale: es }) : "Producción Diaria"}
+                {fechaDiaADia ? format(fechaDiaADia, "eeee d/M/yyyy", { locale: dateLocale }) : "Producción Diaria"}
               </h4>
             </div>
             <div className="flex items-center gap-2">
@@ -374,7 +376,7 @@ export default function DiaADiaSection() {
                 className="pointer-events-auto h-8 pl-3 pr-4 rounded-full bg-blue-600 text-white font-black uppercase text-[9px] tracking-widest hover:bg-blue-700 transition-none shadow-sm active:scale-95 flex items-center gap-1.5 whitespace-nowrap flex-shrink-0"
               >
                 <FileSpreadsheet className="h-3 w-3" />
-                Exportar archivo
+                <LocalizedText text={"Exportar archivo"} />
               </Button>
               <Button
                 size="sm"
@@ -382,7 +384,7 @@ export default function DiaADiaSection() {
                 className="pointer-events-auto h-8 pl-3 pr-4 rounded-full bg-blue-600 text-white font-black uppercase text-[9px] tracking-widest hover:bg-blue-700 transition-none shadow-sm active:scale-95 flex items-center gap-1.5 whitespace-nowrap flex-shrink-0"
               >
                 <FileDown className="h-3 w-3" />
-                Exportar PDF
+                <LocalizedText text={"Exportar PDF"} />
               </Button>
             </div>
           </div>
@@ -391,11 +393,11 @@ export default function DiaADiaSection() {
               <table className="w-full border-collapse text-center">
                 <thead>
                   <tr className="bg-slate-100">
-                    <th className="sticky left-0 z-20 bg-slate-100 px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 w-36">Sabor</th>
+                    <th className="sticky left-0 z-20 bg-slate-100 px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 w-36"><LocalizedText text={"Sabor"} /></th>
                     {[1,2,3,4,5,6,7].map(n => (
-                      <th key={n} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[60px]">Línea {n}</th>
+                      <th key={n} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[60px]"><LocalizedText text={"Línea"} /> {n}</th>
                     ))}
-                    <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200 min-w-[50px]">Totales</th>
+                    <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200 min-w-[50px]"><LocalizedText text={"Totales"} /></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -414,7 +416,7 @@ export default function DiaADiaSection() {
                     );
                   })}
                   <tr className="bg-slate-100 font-black">
-                    <td className="sticky left-0 z-20 bg-slate-100 px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-r border-b border-slate-200">Totales</td>
+                    <td className="sticky left-0 z-20 bg-slate-100 px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-r border-b border-slate-200"><LocalizedText text={"Totales"} /></td>
                     {[1,2,3,4,5,6,7].map(linea => {
                       const totalColumna = PRODUCT_LIST.reduce((sum, sabor) => sum + (tablaDiaADIAAuto[sabor]?.[linea] || 0), 0);
                       return (
@@ -433,7 +435,7 @@ export default function DiaADiaSection() {
           <div className="flex items-center gap-2 px-6 py-4 border-b border-slate-100">
             <div className="w-2 h-2 rounded-full bg-sky-500" />
             <h4 className="font-black text-[10px] uppercase tracking-widest text-slate-700">
-              Diurno - {fechaDiaADia ? format(fechaDiaADia, "eeee d/M/yyyy", { locale: es }) : 'Seleccione fecha'}
+              <LocalizedText text={"Diurno -"} /> {fechaDiaADia ? format(fechaDiaADia, "eeee d/M/yyyy", { locale: dateLocale }) : 'Seleccione fecha'}
             </h4>
           </div>
           <div className="p-4">
@@ -441,11 +443,11 @@ export default function DiaADiaSection() {
               <table className="w-full border-collapse text-center">
                 <thead>
                   <tr className="bg-slate-100">
-                    <th className="sticky left-0 z-20 bg-slate-100 px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 w-36">Sabor</th>
+                    <th className="sticky left-0 z-20 bg-slate-100 px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 w-36"><LocalizedText text={"Sabor"} /></th>
                     {[1,2,3,4,5,6,7].map(n => (
-                      <th key={n} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[60px]">Línea {n}</th>
+                      <th key={n} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[60px]"><LocalizedText text={"Línea"} /> {n}</th>
                     ))}
-                    <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200 min-w-[50px]">Totales</th>
+                    <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200 min-w-[50px]"><LocalizedText text={"Totales"} /></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -464,7 +466,7 @@ export default function DiaADiaSection() {
                     );
                   })}
                   <tr className="bg-slate-100 font-black">
-                    <td className="sticky left-0 z-20 bg-slate-100 px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-r border-b border-slate-200">Totales</td>
+                    <td className="sticky left-0 z-20 bg-slate-100 px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-r border-b border-slate-200"><LocalizedText text={"Totales"} /></td>
                     {[1,2,3,4,5,6,7].map(linea => {
                       const totalColumna = PRODUCT_LIST.reduce((sum, sabor) => sum + (tablaTurnoDiurnoAuto[sabor]?.[linea] || 0), 0);
                       return (
@@ -483,7 +485,7 @@ export default function DiaADiaSection() {
           <div className="flex items-center gap-2 px-6 py-4 border-b border-slate-100">
             <div className="w-2 h-2 rounded-full bg-sky-500" />
             <h4 className="font-black text-[10px] uppercase tracking-widest text-slate-700">
-              Nocturno - {fechaDiaADia ? format(fechaDiaADia, "eeee d/M/yyyy", { locale: es }) : 'Seleccione fecha'}
+              <LocalizedText text={"Nocturno -"} /> {fechaDiaADia ? format(fechaDiaADia, "eeee d/M/yyyy", { locale: dateLocale }) : 'Seleccione fecha'}
             </h4>
           </div>
           <div className="p-4">
@@ -491,11 +493,11 @@ export default function DiaADiaSection() {
               <table className="w-full border-collapse text-center">
                 <thead>
                   <tr className="bg-slate-100">
-                    <th className="sticky left-0 z-20 bg-slate-100 px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 w-36">Sabor</th>
+                    <th className="sticky left-0 z-20 bg-slate-100 px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 w-36"><LocalizedText text={"Sabor"} /></th>
                     {[1,2,3,4,5,6,7].map(n => (
-                      <th key={n} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[60px]">Línea {n}</th>
+                      <th key={n} className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-r border-slate-200 min-w-[60px]"><LocalizedText text={"Línea"} /> {n}</th>
                     ))}
-                    <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200 min-w-[50px]">Totales</th>
+                    <th className="px-1 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200 min-w-[50px]"><LocalizedText text={"Totales"} /></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -514,7 +516,7 @@ export default function DiaADiaSection() {
                     );
                   })}
                   <tr className="bg-slate-100 font-black">
-                    <td className="sticky left-0 z-20 bg-slate-100 px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-r border-b border-slate-200">Totales</td>
+                    <td className="sticky left-0 z-20 bg-slate-100 px-2 py-1.5 text-[9px] font-black text-slate-500 uppercase tracking-widest border-r border-b border-slate-200"><LocalizedText text={"Totales"} /></td>
                     {[1,2,3,4,5,6,7].map(linea => {
                       const totalColumna = PRODUCT_LIST.reduce((sum, sabor) => sum + (tablaTurnoNocturnoAuto[sabor]?.[linea] || 0), 0);
                       return (

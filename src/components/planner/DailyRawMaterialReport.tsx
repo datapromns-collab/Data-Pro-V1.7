@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo } from 'react';
+
+import { LocalizedText , useLanguage } from '@/components/LanguageProvider';import { useMemo } from 'react';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { format } from 'date-fns';
@@ -39,6 +40,7 @@ export function DailyRawMaterialReport({
   finalUBBTanksDaily,
   recipes
 }: DailyRawMaterialReportProps) {
+  const { dateLocale , translate} = useLanguage();
   const glupLogo = PlaceHolderImages.find(img => img.id === 'glup-logo');
   const dateKey = format(workingDate, 'yyyy-MM-dd');
 
@@ -101,12 +103,12 @@ export function DailyRawMaterialReport({
         <p className="text-primary font-black text-[9px] uppercase tracking-widest mt-0.5">{subtitle}</p>
       </div>
       <div className="flex-1 flex justify-center">
-        {glupLogo && <Image src={glupLogo.imageUrl} alt="Logo" width={100} height={35} className="object-contain" />}
+        {glupLogo && <Image src={glupLogo.imageUrl} alt={translate("Logo")} width={100} height={35} className="object-contain" />}
       </div>
       <div className="flex-1 text-right">
-        <p className="text-[6px] font-black text-slate-400 uppercase tracking-[0.2em] mb-0.5">Confidencial - Planta</p>
-        <p className="text-lg font-black text-slate-900 uppercase leading-none">{format(workingDate, "EEEE dd/MM", { locale: es })}</p>
-        <p className="text-[7px] text-slate-500 font-bold uppercase mt-0.5">{format(workingDate, "dd 'de' MMMM yyyy", { locale: es })}</p>
+        <p className="text-[6px] font-black text-slate-400 uppercase tracking-[0.2em] mb-0.5"><LocalizedText text={"Confidencial - Planta"} /></p>
+        <p className="text-lg font-black text-slate-900 uppercase leading-none">{format(workingDate, "EEEE dd/MM", { locale: dateLocale })}</p>
+        <p className="text-[7px] text-slate-500 font-bold uppercase mt-0.5">{format(workingDate, "dd 'de' MMMM yyyy", { locale: dateLocale })}</p>
       </div>
     </div>
   );
@@ -115,10 +117,10 @@ export function DailyRawMaterialReport({
     <div className="mt-2 flex justify-between items-end border-t border-slate-200 pt-1 text-[6.5px] font-black text-slate-400 uppercase tracking-widest shrink-0">
       <div className="space-y-0.5">
         <p>{info}</p>
-        <p>EMITIDO: {format(new Date(), 'dd/MM/yyyy HH:mm', { locale: es })}</p>
+        <p><LocalizedText text={"EMITIDO:"} /> {format(new Date(), 'dd/MM/yyyy HH:mm', { locale: dateLocale })}</p>
       </div>
       <div className="text-right">
-        <p>MULTINACIONAL DE SABORES</p>
+        <p><LocalizedText text={"MULTINACIONAL DE SABORES"} /></p>
       </div>
     </div>
   );
@@ -133,16 +135,16 @@ export function DailyRawMaterialReport({
           <table className="w-full border-collapse text-[7pt]">
             <thead>
               <tr className="bg-[#4a7ebb] text-white font-black uppercase h-7">
-                <th style={{ width: '5cm' }} className="px-1.5 py-0 border border-slate-900 text-left">MATERIAL</th>
-                <th className="px-1 py-0 border border-slate-900 text-right">INICIAL</th>
-                <th className="px-1 py-0 border border-slate-900 text-right bg-[#2f5597]">I. TANQUES</th>
-                <th className="px-1 py-0 border border-slate-900 text-right">RECEPCIÓN</th>
-                <th className="px-1 py-0 border border-slate-900 text-right">FINAL</th>
-                <th className="px-1 py-0 border border-slate-900 text-right bg-[#2f5597]">F. TANQUES</th>
-                <th className="px-1 py-0 border border-slate-900 text-right text-yellow-300">C. FÍSICO</th>
-                <th className="px-1 py-0 border border-slate-900 text-right text-emerald-300">C. TEÓRICO</th>
-                <th className="px-1 py-0 border border-slate-900 text-right">DIF</th>
-                <th className="px-1 py-0 border border-slate-900 text-right">VAR %</th>
+                <th style={{ width: '5cm' }} className="px-1.5 py-0 border border-slate-900 text-left"><LocalizedText text={"MATERIAL"} /></th>
+                <th className="px-1 py-0 border border-slate-900 text-right"><LocalizedText text={"INICIAL"} /></th>
+                <th className="px-1 py-0 border border-slate-900 text-right bg-[#2f5597]"><LocalizedText text={"I. TANQUES"} /></th>
+                <th className="px-1 py-0 border border-slate-900 text-right"><LocalizedText text={"RECEPCIÓN"} /></th>
+                <th className="px-1 py-0 border border-slate-900 text-right"><LocalizedText text={"FINAL"} /></th>
+                <th className="px-1 py-0 border border-slate-900 text-right bg-[#2f5597]"><LocalizedText text={"F. TANQUES"} /></th>
+                <th className="px-1 py-0 border border-slate-900 text-right text-yellow-300"><LocalizedText text={"C. FÍSICO"} /></th>
+                <th className="px-1 py-0 border border-slate-900 text-right text-emerald-300"><LocalizedText text={"C. TEÓRICO"} /></th>
+                <th className="px-1 py-0 border border-slate-900 text-right"><LocalizedText text={"DIF"} /></th>
+                <th className="px-1 py-0 border border-slate-900 text-right"><LocalizedText text={"VAR %"} /></th>
               </tr>
             </thead>
             <tbody>
@@ -193,12 +195,12 @@ export function DailyRawMaterialReport({
           <table className="w-full border-collapse text-[7.5pt] h-full">
             <thead>
               <tr className="bg-[#10b981] text-white font-black uppercase h-7">
-                <th style={{ width: '6cm' }} className="px-4 py-0 border border-slate-900 text-left">PRODUCTO (SABOR)</th>
-                <th className="px-4 py-0 border border-slate-900 text-right">UBB INICIAL</th>
-                <th className="px-4 py-0 border border-slate-900 text-right">UBB PREPARADO</th>
-                <th className="px-4 py-0 border border-slate-900 text-right bg-[#065f46]">DISPONIBLE</th>
-                <th className="px-4 py-0 border border-slate-900 text-right">UBB FINAL</th>
-                <th className="px-4 py-0 border border-slate-900 text-right bg-[#064e3b] text-yellow-300">CONSUMO</th>
+                <th style={{ width: '6cm' }} className="px-4 py-0 border border-slate-900 text-left"><LocalizedText text={"PRODUCTO (SABOR)"} /></th>
+                <th className="px-4 py-0 border border-slate-900 text-right"><LocalizedText text={"UBB INICIAL"} /></th>
+                <th className="px-4 py-0 border border-slate-900 text-right"><LocalizedText text={"UBB PREPARADO"} /></th>
+                <th className="px-4 py-0 border border-slate-900 text-right bg-[#065f46]"><LocalizedText text={"DISPONIBLE"} /></th>
+                <th className="px-4 py-0 border border-slate-900 text-right"><LocalizedText text={"UBB FINAL"} /></th>
+                <th className="px-4 py-0 border border-slate-900 text-right bg-[#064e3b] text-yellow-300"><LocalizedText text={"CONSUMO"} /></th>
               </tr>
             </thead>
             <tbody>
@@ -226,7 +228,7 @@ export function DailyRawMaterialReport({
             </tbody>
             <tfoot className="bg-emerald-100 text-slate-900 font-black">
               <tr className="h-8">
-                <td style={{ width: '6cm' }} className="px-4 py-0 border border-slate-900 uppercase">TOTALES DIARIOS</td>
+                <td style={{ width: '6cm' }} className="px-4 py-0 border border-slate-900 uppercase"><LocalizedText text={"TOTALES DIARIOS"} /></td>
                 <td className="px-4 py-0 border border-slate-900 text-right tabular-nums">
                   {PRODUCT_LIST.reduce((a, f) => a + (initialUBBTanksDaily[f]?.[dateKey] || 0), 0).toLocaleString('es-ES', { minimumFractionDigits: 1 })}
                 </td>

@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo } from 'react';
+
+import { LocalizedText , useLanguage } from '@/components/LanguageProvider';import { useMemo } from 'react';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { format } from 'date-fns';
@@ -46,6 +47,7 @@ export function RawMaterialReport({
   finalUBBTanksDaily = {},
   recipes
 }: RawMaterialReportProps) {
+  const { dateLocale, translate } = useLanguage();
   const glupLogo = PlaceHolderImages.find(img => img.id === 'glup-logo');
   const weekDays = useMemo(() => getWeekDays(weekStartDate), [weekStartDate]);
   const dateKeys = useMemo(() => weekDays.map(d => format(d, 'yyyy-MM-dd')), [weekDays]);
@@ -111,16 +113,16 @@ export function RawMaterialReport({
       <div className="page-break-section p-0 flex flex-col h-screen" style={{ pageBreakInside: 'avoid', pageBreakAfter: 'always' }}>
         <div className="mb-2 border-b-2 border-slate-900 pb-1 flex justify-between items-center shrink-0">
           <div className="flex-1">
-            <h1 className="text-xl font-headline font-black text-slate-900 uppercase leading-none">Balance de Materia Prima</h1>
-            <p className="text-primary font-black text-[9px] uppercase tracking-widest mt-0.5">Reporte Semanal: Físico vs Teórico</p>
+            <h1 className="text-xl font-headline font-black text-slate-900 uppercase leading-none"><LocalizedText text={"Balance de Materia Prima"} /></h1>
+            <p className="text-primary font-black text-[9px] uppercase tracking-widest mt-0.5"><LocalizedText text={"Reporte Semanal: Físico vs Teórico"} /></p>
           </div>
           <div className="flex-1 flex justify-center">
-            {glupLogo && <Image src={glupLogo.imageUrl} alt="Logo" width={100} height={35} className="object-contain" />}
+            {glupLogo && <Image src={glupLogo.imageUrl} alt={translate("Logo")} width={100} height={35} className="object-contain" />}
           </div>
           <div className="flex-1 text-right">
-            <p className="text-[6px] font-black text-slate-400 uppercase tracking-[0.2em] mb-0.5">Confidencial - Planta</p>
-            <p className="text-lg font-black text-slate-900 uppercase leading-none">SEMANA {format(weekStartDate, 'I')}</p>
-            <p className="text-[7px] text-slate-500 font-bold uppercase mt-0.5">{format(weekStartDate, "dd 'de' MMMM yyyy", { locale: es })}</p>
+            <p className="text-[6px] font-black text-slate-400 uppercase tracking-[0.2em] mb-0.5"><LocalizedText text={"Confidencial - Planta"} /></p>
+            <p className="text-lg font-black text-slate-900 uppercase leading-none"><LocalizedText text={"SEMANA"} /> {format(weekStartDate, 'I')}</p>
+            <p className="text-[7px] text-slate-500 font-bold uppercase mt-0.5">{format(weekStartDate, "dd 'de' MMMM yyyy", { locale: dateLocale })}</p>
           </div>
         </div>
 
@@ -128,16 +130,16 @@ export function RawMaterialReport({
           <table className="w-full border-collapse text-[7pt]">
             <thead>
               <tr className="bg-[#4a7ebb] text-white font-black uppercase h-7">
-                <th style={{ width: '1cm' }} className="px-1 py-0 border border-slate-900 text-left">MATERIAL</th>
-                <th className="px-1 py-0 border border-slate-900 text-right">INICIAL</th>
-                <th className="px-1 py-0 border border-slate-900 text-right bg-[#2f5597]">I. TANQUES</th>
-                <th className="px-1 py-0 border border-slate-900 text-right">RECEPCIÓN</th>
-                <th className="px-1 py-0 border border-slate-900 text-right">FINAL</th>
-                <th className="px-1 py-0 border border-slate-900 text-right bg-[#2f5597]">F. TANQUES</th>
-                <th className="px-1 py-0 border border-slate-900 text-right text-yellow-300">C. FÍSICO</th>
-                <th className="px-1 py-0 border border-slate-900 text-right text-emerald-300">C. TEÓRICO</th>
-                <th className="px-1 py-0 border border-slate-900 text-right">DIF</th>
-                <th className="px-1 py-0 border border-slate-900 text-right">VAR %</th>
+                <th style={{ width: '1cm' }} className="px-1 py-0 border border-slate-900 text-left"><LocalizedText text={"MATERIAL"} /></th>
+                <th className="px-1 py-0 border border-slate-900 text-right"><LocalizedText text={"INICIAL"} /></th>
+                <th className="px-1 py-0 border border-slate-900 text-right bg-[#2f5597]"><LocalizedText text={"I. TANQUES"} /></th>
+                <th className="px-1 py-0 border border-slate-900 text-right"><LocalizedText text={"RECEPCIÓN"} /></th>
+                <th className="px-1 py-0 border border-slate-900 text-right"><LocalizedText text={"FINAL"} /></th>
+                <th className="px-1 py-0 border border-slate-900 text-right bg-[#2f5597]"><LocalizedText text={"F. TANQUES"} /></th>
+                <th className="px-1 py-0 border border-slate-900 text-right text-yellow-300"><LocalizedText text={"C. FÍSICO"} /></th>
+                <th className="px-1 py-0 border border-slate-900 text-right text-emerald-300"><LocalizedText text={"C. TEÓRICO"} /></th>
+                <th className="px-1 py-0 border border-slate-900 text-right"><LocalizedText text={"DIF"} /></th>
+                <th className="px-1 py-0 border border-slate-900 text-right"><LocalizedText text={"VAR %"} /></th>
               </tr>
             </thead>
             <tbody>
@@ -188,11 +190,11 @@ export function RawMaterialReport({
 
         <div className="mt-2 flex justify-between items-end border-t border-slate-200 pt-1 text-[6.5px] font-black text-slate-400 uppercase tracking-widest shrink-0">
           <div className="space-y-0.5">
-            <p>SISTEMA DE GESTIÓN DE MATERIA PRIMA - MULTINACIONAL DE SABORES</p>
-            <p>EMITIDO: {format(new Date(), 'dd/MM/yyyy HH:mm', { locale: es })}</p>
+            <p><LocalizedText text={"SISTEMA DE GESTIÓN DE MATERIA PRIMA - MULTINACIONAL DE SABORES"} /></p>
+            <p><LocalizedText text={"EMITIDO:"} /> {format(new Date(), 'dd/MM/yyyy HH:mm', { locale: dateLocale })}</p>
           </div>
           <div className="text-right">
-            <p>PÁGINA 1 DE 2</p>
+            <p><LocalizedText text={"PÁGINA 1 DE 2"} /></p>
           </div>
         </div>
       </div>
@@ -201,16 +203,16 @@ export function RawMaterialReport({
       <div className="page-break-section p-0 flex flex-col h-screen" style={{ pageBreakInside: 'avoid' }}>
         <div className="mb-2 border-b-2 border-slate-900 pb-1 flex justify-between items-center shrink-0">
           <div className="flex-1">
-            <h1 className="text-xl font-headline font-black text-slate-900 uppercase leading-none">Registro de Producción (UBB)</h1>
-            <p className="text-emerald-600 font-black text-[9px] uppercase tracking-widest mt-0.5">Desglose Diario de UBB calculadas (Consumo Real)</p>
+            <h1 className="text-xl font-headline font-black text-slate-900 uppercase leading-none"><LocalizedText text={"Registro de Producción (UBB)"} /></h1>
+            <p className="text-emerald-600 font-black text-[9px] uppercase tracking-widest mt-0.5"><LocalizedText text={"Desglose Diario de UBB calculadas (Consumo Real)"} /></p>
           </div>
           <div className="flex-1 flex justify-center">
-            {glupLogo && <Image src={glupLogo.imageUrl} alt="Logo" width={100} height={35} className="object-contain" />}
+            {glupLogo && <Image src={glupLogo.imageUrl} alt={translate("Logo")} width={100} height={35} className="object-contain" />}
           </div>
           <div className="flex-1 text-right">
-            <p className="text-[6px] font-black text-slate-400 uppercase tracking-[0.2em] mb-0.5">Confidencial - Planta</p>
-            <p className="text-lg font-black text-slate-900 uppercase leading-none">SEMANA {format(weekStartDate, 'I')}</p>
-            <p className="text-[7px] text-slate-500 font-bold uppercase mt-0.5">{format(weekStartDate, "dd 'de' MMMM yyyy", { locale: es })}</p>
+            <p className="text-[6px] font-black text-slate-400 uppercase tracking-[0.2em] mb-0.5"><LocalizedText text={"Confidencial - Planta"} /></p>
+            <p className="text-lg font-black text-slate-900 uppercase leading-none"><LocalizedText text={"SEMANA"} /> {format(weekStartDate, 'I')}</p>
+            <p className="text-[7px] text-slate-500 font-bold uppercase mt-0.5">{format(weekStartDate, "dd 'de' MMMM yyyy", { locale: dateLocale })}</p>
           </div>
         </div>
 
@@ -218,14 +220,14 @@ export function RawMaterialReport({
           <table className="w-full border-collapse text-[7.5pt] h-full">
             <thead>
               <tr className="bg-[#10b981] text-white font-black uppercase h-7">
-                <th style={{ width: '1cm' }} className="px-2 py-0 border border-slate-900 text-left">PRODUCTO (SABOR)</th>
+                <th style={{ width: '1cm' }} className="px-2 py-0 border border-slate-900 text-left"><LocalizedText text={"PRODUCTO (SABOR)"} /></th>
                 {DAYS_NAMES.map((day, i) => (
                   <th key={i} className="px-1 py-0 border border-slate-900 text-center w-[85px]">
                     <div className="text-[6px] opacity-80 leading-none">{format(weekDays[i], 'dd/MM')}</div>
                     {day}
                   </th>
                 ))}
-                <th className="px-1 py-0 border border-slate-900 text-center w-20">TOTAL UBB</th>
+                <th className="px-1 py-0 border border-slate-900 text-center w-20"><LocalizedText text={"TOTAL UBB"} /></th>
               </tr>
             </thead>
             <tbody>
@@ -255,7 +257,7 @@ export function RawMaterialReport({
             </tbody>
             <tfoot className="bg-emerald-100 text-slate-900 font-black">
               <tr className="h-7">
-                <td style={{ width: '1cm' }} className="px-2 py-0 border border-slate-900 uppercase">TOTALES DIARIOS</td>
+                <td style={{ width: '1cm' }} className="px-2 py-0 border border-slate-900 uppercase"><LocalizedText text={"TOTALES DIARIOS"} /></td>
                 {dateKeys.map((key, i) => {
                   const dayTotal = PRODUCT_LIST.reduce((acc, flavor) => {
                     const init = initialUBBTanksDaily[flavor]?.[key] || 0;
@@ -287,11 +289,11 @@ export function RawMaterialReport({
 
         <div className="mt-2 flex justify-between items-end border-t border-slate-200 pt-1 text-[6.5px] font-black text-slate-400 uppercase tracking-widest shrink-0">
           <div className="space-y-0.5">
-            <p>SISTEMA DE GESTIÓN DE MATERIA PRIMA - REGISTRO DE UBB (DIARIO)</p>
-            <p>EMITIDO: {format(new Date(), 'dd/MM/yyyy HH:mm', { locale: es })}</p>
+            <p><LocalizedText text={"SISTEMA DE GESTIÓN DE MATERIA PRIMA - REGISTRO DE UBB (DIARIO)"} /></p>
+            <p><LocalizedText text={"EMITIDO:"} /> {format(new Date(), 'dd/MM/yyyy HH:mm', { locale: dateLocale })}</p>
           </div>
           <div className="text-right">
-            <p>PÁGINA 2 DE 2</p>
+            <p><LocalizedText text={"PÁGINA 2 DE 2"} /></p>
           </div>
         </div>
       </div>

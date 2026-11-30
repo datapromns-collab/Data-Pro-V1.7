@@ -1,6 +1,7 @@
 'use client';
 
-import { useMemo, useCallback, useState } from 'react';
+
+import { LocalizedText } from '@/components/LanguageProvider';import { useMemo, useCallback, useState } from 'react';
 import ExcelJS from 'exceljs';
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
@@ -349,11 +350,11 @@ export function SeguimientoResumenSemanaTable({
       <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 gap-3 flex-wrap">
         <div className="flex items-center gap-2">
           <div className="w-2 h-2 rounded-full bg-sky-500" />
-          <h4 className="font-black text-[10px] uppercase tracking-widest text-slate-700">Resumen Semana</h4>
+          <h4 className="font-black text-[10px] uppercase tracking-widest text-slate-700"><LocalizedText text={"Resumen Semana"} /></h4>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <div className="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-2 py-1.5">
-            <label className="text-[9px] font-black uppercase tracking-widest text-slate-500">Línea</label>
+            <label className="text-[9px] font-black uppercase tracking-widest text-slate-500"><LocalizedText text={"Línea"} /></label>
             <select
               value={lineaFilter}
               onChange={(e) => setLineaFilter(e.target.value)}
@@ -367,7 +368,7 @@ export function SeguimientoResumenSemanaTable({
             </select>
           </div>
           <div className="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-2 py-1.5">
-            <label className="text-[9px] font-black uppercase tracking-widest text-slate-500">Sabor</label>
+            <label className="text-[9px] font-black uppercase tracking-widest text-slate-500"><LocalizedText text={"Sabor"} /></label>
             <select
               value={saborFilter}
               onChange={(e) => setSaborFilter(e.target.value)}
@@ -387,7 +388,7 @@ export function SeguimientoResumenSemanaTable({
             className="h-8 px-3 text-[10px] font-black uppercase tracking-widest border-slate-200 text-slate-700 hover:bg-slate-50"
           >
             <Download className="h-3.5 w-3.5 mr-2" />
-            Excel
+            <LocalizedText text={"Excel"} />
           </Button>
         </div>
       </div>
@@ -417,7 +418,7 @@ export function SeguimientoResumenSemanaTable({
                     <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center">
                       <Trash2 className="h-4 w-4" />
                     </div>
-                    <p className="text-[10px] font-bold uppercase tracking-widest">Sin registros</p>
+                    <p className="text-[10px] font-bold uppercase tracking-widest"><LocalizedText text={"Sin registros"} /></p>
                   </div>
                 </TableCell>
               </TableRow>
@@ -449,7 +450,7 @@ export function SeguimientoResumenSemanaTable({
               <TableRow className="hover:bg-transparent bg-transparent">
                 <TableCell className="sticky left-0 z-20 bg-slate-50 border-t-2 border-slate-200" />
                 <TableCell className="sticky left-[70px] z-20 bg-slate-50 border-t-2 border-slate-200" />
-                <TableCell colSpan={4} className="text-right font-black text-[10px] uppercase tracking-widest text-slate-700 py-4 border-t-2 border-slate-200">TOTALES</TableCell>
+                <TableCell colSpan={4} className="text-right font-black text-[10px] uppercase tracking-widest text-slate-700 py-4 border-t-2 border-slate-200"><LocalizedText text={"TOTALES"} /></TableCell>
                 <TableCell className="text-center font-black text-[11px] text-sky-700 py-4 border-t-2 border-slate-200">{filteredTotales.cajasPlanificadas}</TableCell>
                 <TableCell className="text-center font-black text-[11px] text-sky-700 py-4 border-t-2 border-slate-200">{filteredTotales.cajasCompletadas}</TableCell>
                 <TableCell className="text-center font-black text-[11px] text-sky-700 py-4 border-t-2 border-slate-200">{filteredTotales.diferencia}</TableCell>

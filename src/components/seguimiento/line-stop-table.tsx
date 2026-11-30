@@ -1,7 +1,8 @@
  
 "use client";
 
-import { useMemo } from "react";
+
+import { LocalizedText } from '@/components/LanguageProvider';import { useMemo } from "react";
 import {
   Table,
   TableBody,
@@ -51,21 +52,21 @@ export function LineStopTable({ lineName, stops, onEdit, onDelete, readOnly = fa
         <Table>
           <TableHeader>
             <TableRow className="bg-[#A7F3D0] hover:bg-[#A7F3D0] border-b-[#D1FAE5]">
-              <TableHead className="text-[#065F46] font-bold h-10">Inicio</TableHead>
-              <TableHead className="text-[#065F46] font-bold h-10">Fin</TableHead>
-              <TableHead className="text-[#065F46] font-bold h-10">Tiempo (Hrs)</TableHead>
-              <TableHead className="text-[#065F46] font-bold h-10">Observacion</TableHead>
-              <TableHead className="text-[#065F46] font-bold h-10">Turno</TableHead>
-              <TableHead className="text-[#065F46] font-bold h-10">Equipo</TableHead>
-              <TableHead className="text-[#065F46] font-bold h-10">Tipo</TableHead>
-              <TableHead className="text-[#065F46] font-bold h-10 w-[160px]">Acciones</TableHead>
+              <TableHead className="text-[#065F46] font-bold h-10"><LocalizedText text={"Inicio"} /></TableHead>
+              <TableHead className="text-[#065F46] font-bold h-10"><LocalizedText text={"Fin"} /></TableHead>
+              <TableHead className="text-[#065F46] font-bold h-10"><LocalizedText text={"Tiempo (Hrs)"} /></TableHead>
+              <TableHead className="text-[#065F46] font-bold h-10"><LocalizedText text={"Observacion"} /></TableHead>
+              <TableHead className="text-[#065F46] font-bold h-10"><LocalizedText text={"Turno"} /></TableHead>
+              <TableHead className="text-[#065F46] font-bold h-10"><LocalizedText text={"Equipo"} /></TableHead>
+              <TableHead className="text-[#065F46] font-bold h-10"><LocalizedText text={"Tipo"} /></TableHead>
+              <TableHead className="text-[#065F46] font-bold h-10 w-[160px]"><LocalizedText text={"Acciones"} /></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {sortedStops.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={readOnly ? 7 : 8} className="text-center py-4 text-[#A5ADB5] italic text-xs">
-                  Sin registros para este día
+                  <LocalizedText text={"Sin registros para este día"} />
                 </TableCell>
               </TableRow>
             ) : (
@@ -84,7 +85,7 @@ export function LineStopTable({ lineName, stops, onEdit, onDelete, readOnly = fa
                       {format(end, "HH:mm")}
                     </TableCell>
                     <TableCell className="py-2 text-xs font-bold text-primary">
-                      {durationHours.toFixed(2)} h
+                      {durationHours.toFixed(2)} <LocalizedText text={"h"} />
                     </TableCell>
                     <TableCell className="py-2 text-xs text-[#00263E]">
                       {stop.reason}
@@ -102,7 +103,7 @@ export function LineStopTable({ lineName, stops, onEdit, onDelete, readOnly = fa
                     </TableCell>
                     <TableCell className="py-2">
                       {readOnly ? (
-                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Solo lectura</span>
+                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest"><LocalizedText text={"Solo lectura"} /></span>
                       ) : (
                       <div className="flex items-center gap-1">
                         <Button
@@ -112,7 +113,7 @@ export function LineStopTable({ lineName, stops, onEdit, onDelete, readOnly = fa
                           onClick={() => onEdit?.(stop)}
                         >
                           <Edit className="h-3.5 w-3.5" />
-                          EDITAR
+                          <LocalizedText text={"EDITAR"} />
                         </Button>
                         <Button
                           variant="ghost"
@@ -121,7 +122,7 @@ export function LineStopTable({ lineName, stops, onEdit, onDelete, readOnly = fa
                           onClick={() => onDelete?.(stop.id)}
                         >
                           <Trash2 className="h-3.5 w-3.5" />
-                          ELIMINAR
+                          <LocalizedText text={"ELIMINAR"} />
                         </Button>
                       </div>
                       )}
@@ -135,10 +136,10 @@ export function LineStopTable({ lineName, stops, onEdit, onDelete, readOnly = fa
             <TableFooter>
               <TableRow className="bg-[#F0FDF4] border-t-2 border-[#D1FAE5]">
                 <TableCell colSpan={2} className="text-right font-bold text-[#065F46] py-3 uppercase text-[10px] tracking-wider">
-                  Total Tiempo de Parada:
+                  <LocalizedText text={"Total Tiempo de Parada:"} />
                 </TableCell>
                 <TableCell className="py-3 text-xs font-black text-primary">
-                  {totalHours.toFixed(2)} h
+                  {totalHours.toFixed(2)} <LocalizedText text={"h"} />
                 </TableCell>
                 <TableCell colSpan={5} className="bg-white" />
               </TableRow>

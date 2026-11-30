@@ -1,3 +1,4 @@
+import { LocalizedText , useLanguage } from '@/components/LanguageProvider';
 import {
   Table,
   TableBody,
@@ -16,6 +17,7 @@ interface HistoryTableProps {
 }
 
 export function HistoryTable({ stops }: HistoryTableProps) {
+  const { dateLocale } = useLanguage();
   const sortedStops = [...stops].sort((a, b) => 
     new Date(b.startTime).getTime() - new Date(a.startTime).getTime()
   );
@@ -25,17 +27,17 @@ export function HistoryTable({ stops }: HistoryTableProps) {
       <Table>
         <TableHeader className="bg-muted/50">
           <TableRow>
-            <TableHead className="font-bold">Inicio</TableHead>
-            <TableHead className="font-bold">Fin</TableHead>
-            <TableHead className="font-bold">Duración</TableHead>
-            <TableHead className="font-bold">Motivo</TableHead>
+            <TableHead className="font-bold"><LocalizedText text={"Inicio"} /></TableHead>
+            <TableHead className="font-bold"><LocalizedText text={"Fin"} /></TableHead>
+            <TableHead className="font-bold"><LocalizedText text={"Duración"} /></TableHead>
+            <TableHead className="font-bold"><LocalizedText text={"Motivo"} /></TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {sortedStops.length === 0 ? (
             <TableRow>
               <TableCell colSpan={4} className="text-center py-8 text-muted-foreground italic">
-                No se han registrado paradas para esta línea.
+                <LocalizedText text={"No se han registrado paradas para esta línea."} />
               </TableCell>
             </TableRow>
           ) : (
@@ -47,14 +49,14 @@ export function HistoryTable({ stops }: HistoryTableProps) {
               return (
                 <TableRow key={stop.id} className="hover:bg-muted/30">
                   <TableCell className="text-sm">
-                    {format(start, "Pp", { locale: es })}
+                    {format(start, "Pp", { locale: dateLocale })}
                   </TableCell>
                   <TableCell className="text-sm">
-                    {format(end, "Pp", { locale: es })}
+                    {format(end, "Pp", { locale: dateLocale })}
                   </TableCell>
                   <TableCell>
                     <Badge variant="outline" className="font-mono bg-background">
-                      {duration} min
+                      {duration} <LocalizedText text={"min"} />
                     </Badge>
                   </TableCell>
                   <TableCell className="max-w-xs truncate text-sm font-medium">

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from 'react';
+
+import { LocalizedText } from '@/components/LanguageProvider';import { useState } from 'react';
 import { CalidadSeguimientoTanques } from '@/components/planner/CalidadSeguimientoTanques';
 import { CalidadSeguimientoLineas } from '@/components/planner/CalidadSeguimientoLineas';
 
@@ -42,7 +43,7 @@ export default function CalidadModule({ canViewTanques, canViewLineas, canEditTa
       {displayedSection === 'lineas' && <CalidadSeguimientoLineas />}
       {!displayedSection && (
         <p className="rounded-xl border border-slate-200 bg-white p-4 text-sm font-semibold text-slate-500">
-          No tienes acceso a las secciones de Calidad.
+          <LocalizedText text={"No tienes acceso a las secciones de Calidad."} />
         </p>
       )}
     </div>

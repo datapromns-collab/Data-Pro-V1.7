@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo } from 'react';
+
+import { LocalizedText } from '@/components/LanguageProvider';import { useMemo } from 'react';
 import { ScheduledTask, DayOfWeek } from '@/lib/types';
 import { getWeekDays, getTimeSlots, getTaskAtSlot, formatTime } from '@/lib/planner-utils';
 import { cn } from '@/lib/utils';
@@ -24,7 +25,7 @@ export function WeeklyGrid({ tasks, onTaskClick, weekStartDate }: WeeklyGridProp
         <table className="w-full border-collapse table-fixed min-w-[1600px]">
           <thead>
             <tr className="bg-slate-50 border-b border-slate-200">
-              <th className="w-16 p-4 text-[10px] font-bold uppercase tracking-widest text-slate-400 border-r border-slate-200">Horario</th>
+              <th className="w-16 p-4 text-[10px] font-bold uppercase tracking-widest text-slate-400 border-r border-slate-200"><LocalizedText text={"Horario"} /></th>
               {weekDays.map((day, idx) => (
                 <th key={idx} className="p-4 border-r border-slate-200 last:border-r-0">
                   <div className="font-headline text-sm font-bold text-slate-900">{DAYS[idx]}</div>
@@ -91,7 +92,7 @@ export function WeeklyGrid({ tasks, onTaskClick, weekStartDate }: WeeklyGridProp
                                 {task.quantity > 0 ? `${Math.round(task.quantity).toLocaleString()} cajas` : ''}
                               </span>
                               <span className="text-[10px] font-medium text-slate-400">
-                                {task.durationHours.toFixed(1)}h
+                                {task.durationHours.toFixed(1)}<LocalizedText text={"h"} />
                               </span>
                             </div>
                           </div>

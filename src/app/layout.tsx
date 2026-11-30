@@ -4,6 +4,7 @@ import './globals.css';
 import { PlannerProvider } from '@/hooks/use-planner-store';
 import { UpdateBanner } from '@/components/UpdateBanner';
 import { Polyfills } from './polyfills';
+import { LanguageProvider } from '@/components/LanguageProvider';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -43,12 +44,14 @@ export default function RootLayout({
   return (
     <html lang="es" className={`${inter.variable} ${spaceGrotesk.variable}`}>
       <body className="font-body antialiased">
-        <PlannerProvider>
-          {children}
-        </PlannerProvider>
+        <LanguageProvider>
+          <PlannerProvider>
+            {children}
+          </PlannerProvider>
+          <UpdateBanner />
+        </LanguageProvider>
         <Polyfills />
         <div id="notifications-portal" />
-        <UpdateBanner />
       </body>
     </html>
   );

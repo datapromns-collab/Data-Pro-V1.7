@@ -1,6 +1,7 @@
 'use client';
 
-import { useMemo } from 'react';
+
+import { LocalizedText , useLanguage } from '@/components/LanguageProvider';import { useMemo } from 'react';
 import { format, startOfDay, setHours, setMinutes, differenceInMinutes, addDays, isBefore, isAfter } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { ScheduledTask } from '@/lib/types';
@@ -25,6 +26,7 @@ const MATERIAL_TEST_COLOR = '#BBF7D0';
 const OTHER_TASK_COLOR = '#D1FAE5';
 
 export function DailyPlanSection({ tasks, weekStartDate, onPrint }: DailyPlanSectionProps) {
+  const { dateLocale } = useLanguage();
   const weekDays = useMemo(() => getWeekDays(weekStartDate), [weekStartDate]);
 
   const isSpecialTask = (name: string) => {
@@ -131,7 +133,7 @@ export function DailyPlanSection({ tasks, weekStartDate, onPrint }: DailyPlanSec
             className="pointer-events-auto gap-2 font-black text-xs uppercase tracking-widest text-primary border-primary/20 hover:bg-primary/5 shadow-md rounded-2xl"
           >
             <Printer className="h-4 w-4" />
-            Imprimir
+            <LocalizedText text={"Imprimir"} />
           </Button>
         )}
       </div>
@@ -149,14 +151,14 @@ export function DailyPlanSection({ tasks, weekStartDate, onPrint }: DailyPlanSec
               <div className="flex items-center gap-4">
                 <div className="bg-primary/5 px-4 py-2 rounded-xl border border-primary/10 flex items-center gap-3 print:bg-slate-50">
                   <h3 className="text-xl font-headline font-bold text-slate-900 uppercase tracking-tight">
-                    {format(day, 'EEEE dd MMMM', { locale: es })}
+                    {format(day, 'EEEE dd MMMM', { locale: dateLocale })}
                   </h3>
                 </div>
               </div>
               <div className="text-right flex flex-col items-end">
-                <p className="text-[9px] font-black text-primary uppercase tracking-[0.2em] mb-0.5">PLAN DIARIO OPERATIVO</p>
+                <p className="text-[9px] font-black text-primary uppercase tracking-[0.2em] mb-0.5"><LocalizedText text={"PLAN DIARIO OPERATIVO"} /></p>
                 <Badge variant="outline" className="text-[9px] font-black uppercase text-slate-400 border-slate-200 px-2 py-0.5">
-                  Semana {format(weekStartDate, 'I')} - {dayTasks.length} Tareas
+                  <LocalizedText text={"Semana"} /> {format(weekStartDate, 'I')} - {dayTasks.length} <LocalizedText text={"Tareas"} />
                 </Badge>
               </div>
             </div>
@@ -191,7 +193,7 @@ export function DailyPlanSection({ tasks, weekStartDate, onPrint }: DailyPlanSec
                       <div key={lineId} className="flex items-stretch h-14 group print:h-12">
                         <div className="w-20 shrink-0 flex items-center pr-3">
                           <div className="bg-emerald-50 w-full py-1.5 rounded-xl border border-emerald-100 flex flex-col items-center justify-center shadow-sm print:bg-white print:border-slate-300">
-                            <span className="text-[8px] font-black text-emerald-600 leading-none mb-0.5 print:text-slate-500">LÍNEA</span>
+                            <span className="text-[8px] font-black text-emerald-600 leading-none mb-0.5 print:text-slate-500"><LocalizedText text={"LÍNEA"} /></span>
                             <span className="text-base font-black text-emerald-900 leading-none print:text-slate-900">{lineId}</span>
                           </div>
                         </div>
@@ -259,7 +261,7 @@ export function DailyPlanSection({ tasks, weekStartDate, onPrint }: DailyPlanSec
                         {/* Columna de Total Día */}
                         <div className="w-24 shrink-0 flex items-center pl-3">
                           <div className="bg-slate-50 w-full py-1.5 rounded-xl border border-slate-200 flex flex-col items-center justify-center shadow-sm print:bg-white print:border-slate-300">
-                            <span className="text-[8px] font-black text-slate-400 leading-none mb-0.5 uppercase">Cajas Día</span>
+                            <span className="text-[8px] font-black text-slate-400 leading-none mb-0.5 uppercase"><LocalizedText text={"Cajas Día"} /></span>
                             <span className="text-sm font-black text-emerald-600 leading-none tabular-nums">
                               {Math.round(lineDailyTotal).toLocaleString('es-ES')}
                             </span>
@@ -273,9 +275,9 @@ export function DailyPlanSection({ tasks, weekStartDate, onPrint }: DailyPlanSec
             </div>
             
             <div className="hidden print:flex justify-between items-center mt-4 text-[8px] font-black text-slate-400 uppercase tracking-widest border-t border-slate-100 pt-2">
-              <span>Data Pro - Sistema de Gestión de Planta</span>
-              <span>Página {dIdx + 1} de {weekDays.length}</span>
-              <span>Generado: {format(new Date(), 'dd/MM/yyyy HH:mm')}</span>
+              <span><LocalizedText text={"Data Pro - Sistema de Gestión de Planta"} /></span>
+              <span><LocalizedText text={"Página"} /> {dIdx + 1} <LocalizedText text={"de"} /> {weekDays.length}</span>
+              <span><LocalizedText text={"Generado:"} /> {format(new Date(), 'dd/MM/yyyy HH:mm')}</span>
             </div>
           </section>
         );

@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from 'react';
+
+import { LocalizedText } from '@/components/LanguageProvider';import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { 
@@ -237,9 +238,9 @@ export function RequirementSection({ onPrint, onPrintCalculation, tasks, weekSta
       <Table>
         <TableHeader>
           <TableRow className="bg-slate-50/50">
-            <TableHead className="font-bold text-slate-500 py-4">Código SAP</TableHead>
-            <TableHead className="font-bold text-slate-500 py-4">Descripción</TableHead>
-            <TableHead className="text-right font-bold text-slate-500 py-4">Cantidad Requerida</TableHead>
+            <TableHead className="font-bold text-slate-500 py-4"><LocalizedText text={"Código SAP"} /></TableHead>
+            <TableHead className="font-bold text-slate-500 py-4"><LocalizedText text={"Descripción"} /></TableHead>
+            <TableHead className="text-right font-bold text-slate-500 py-4"><LocalizedText text={"Cantidad Requerida"} /></TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -266,16 +267,16 @@ export function RequirementSection({ onPrint, onPrintCalculation, tasks, weekSta
           <div className="flex items-center bg-slate-100/50 p-1 rounded-full h-11 border border-slate-200 no-print">
             <TabsList className="bg-transparent h-auto p-0">
               <TabsTrigger value="empaque" className={tabsTriggerClass}>
-                <Package className="h-3.5 w-3.5" /> Empaque
+                <Package className="h-3.5 w-3.5" /> <LocalizedText text={"Empaque"} />
               </TabsTrigger>
               <TabsTrigger value="materia" className={tabsTriggerClass}>
-                <Droplet className="h-3.5 w-3.5" /> Materia Prima
+                <Droplet className="h-3.5 w-3.5" /> <LocalizedText text={"Materia Prima"} />
               </TabsTrigger>
               <TabsTrigger value="consumibles" className={tabsTriggerClass}>
-                <Waves className="h-3.5 w-3.5" /> Consumibles
+                <Waves className="h-3.5 w-3.5" /> <LocalizedText text={"Consumibles"} />
               </TabsTrigger>
               <TabsTrigger value="calculo" className={tabsTriggerClass}>
-                <Calculator className="h-3.5 w-3.5" /> Cálculo
+                <Calculator className="h-3.5 w-3.5" /> <LocalizedText text={"Cálculo"} />
               </TabsTrigger>
             </TabsList>
           </div>
@@ -287,7 +288,7 @@ export function RequirementSection({ onPrint, onPrintCalculation, tasks, weekSta
             className="pointer-events-auto gap-2 font-bold text-primary border-primary/20 hover:bg-primary/5 rounded-xl h-11 px-6 shadow-sm active:scale-95"
           >
             <Printer className="h-4 w-4" />
-            Imprimir Reporte
+            <LocalizedText text={"Imprimir Reporte"} />
           </Button>
         </div>
 
@@ -296,19 +297,19 @@ export function RequirementSection({ onPrint, onPrintCalculation, tasks, weekSta
             <div className="flex items-center bg-slate-100/30 p-1 rounded-full h-11 border border-slate-200 w-fit no-print">
               <TabsList className="bg-transparent h-auto p-0">
                 <TabsTrigger value="preformas" className={cn(tabsTriggerClass, "h-9 px-4")}>
-                  <Target className="h-3.5 w-3.5" /> Preformas
+                  <Target className="h-3.5 w-3.5" /> <LocalizedText text={"Preformas"} />
                 </TabsTrigger>
                 <TabsTrigger value="tapas" className={cn(tabsTriggerClass, "h-9 px-4")}>
-                  <CircleDot className="h-3.5 w-3.5" /> Tapas
+                  <CircleDot className="h-3.5 w-3.5" /> <LocalizedText text={"Tapas"} />
                 </TabsTrigger>
                 <TabsTrigger value="etiquetas" className={cn(tabsTriggerClass, "h-9 px-4")}>
-                  <Tag className="h-3.5 w-3.5" /> Etiquetas
+                  <Tag className="h-3.5 w-3.5" /> <LocalizedText text={"Etiquetas"} />
                 </TabsTrigger>
                 <TabsTrigger value="plasticos" className={cn(tabsTriggerClass, "h-9 px-4")}>
-                  <Layers className="h-3.5 w-3.5" /> Plásticos
+                  <Layers className="h-3.5 w-3.5" /> <LocalizedText text={"Plásticos"} />
                 </TabsTrigger>
                 <TabsTrigger value="adhesivos" className={cn(tabsTriggerClass, "h-9 px-4")}>
-                  <StickyNote className="h-3.5 w-3.5" /> Adhesivos
+                  <StickyNote className="h-3.5 w-3.5" /> <LocalizedText text={"Adhesivos"} />
                 </TabsTrigger>
               </TabsList>
             </div>
@@ -318,10 +319,10 @@ export function RequirementSection({ onPrint, onPrintCalculation, tasks, weekSta
               <Tabs defaultValue="2lts" className="space-y-4">
                 <div className="flex items-center bg-slate-100/20 p-1 rounded-full h-10 border border-slate-200 w-fit">
                   <TabsList className="bg-transparent h-auto p-0">
-                    <TabsTrigger value="2lts" className={cn(tabsTriggerClass, "h-8 px-4 text-[9px]")}>2 Lts</TabsTrigger>
-                    <TabsTrigger value="1.5lts" className={cn(tabsTriggerClass, "h-8 px-4 text-[9px]")}>1.5 Lts</TabsTrigger>
-                    <TabsTrigger value="1lt" className={cn(tabsTriggerClass, "h-8 px-4 text-[9px]")}>1 Lt</TabsTrigger>
-                    <TabsTrigger value="0.4lts" className={cn(tabsTriggerClass, "h-8 px-4 text-[9px]")}>0.4 Lts</TabsTrigger>
+                    <TabsTrigger value="2lts" className={cn(tabsTriggerClass, "h-8 px-4 text-[9px]")}><LocalizedText text={"2 Lts"} /></TabsTrigger>
+                    <TabsTrigger value="1.5lts" className={cn(tabsTriggerClass, "h-8 px-4 text-[9px]")}><LocalizedText text={"1.5 Lts"} /></TabsTrigger>
+                    <TabsTrigger value="1lt" className={cn(tabsTriggerClass, "h-8 px-4 text-[9px]")}><LocalizedText text={"1 Lt"} /></TabsTrigger>
+                    <TabsTrigger value="0.4lts" className={cn(tabsTriggerClass, "h-8 px-4 text-[9px]")}><LocalizedText text={"0.4 Lts"} /></TabsTrigger>
                   </TabsList>
                 </div>
                 <TabsContent value="2lts" className="m-0">{renderTable(LABELS_2LTS_DATA, 'KG')}</TabsContent>
@@ -340,27 +341,27 @@ export function RequirementSection({ onPrint, onPrintCalculation, tasks, weekSta
             <div className="flex items-center bg-slate-100/30 p-1 rounded-full h-11 border border-slate-200 w-fit no-print">
               <TabsList className="bg-transparent h-auto p-0">
                 <TabsTrigger value="azucar" className={cn(tabsTriggerClass, "h-9 px-4")}>
-                  <Wheat className="h-3.5 w-3.5" /> Azúcar
+                  <Wheat className="h-3.5 w-3.5" /> <LocalizedText text={"Azúcar"} />
                 </TabsTrigger>
                 <TabsTrigger value="concentrados" className={cn(tabsTriggerClass, "h-9 px-4")}>
-                  <FlaskConical className="h-3.5 w-3.5" /> Concentrados
+                  <FlaskConical className="h-3.5 w-3.5" /> <LocalizedText text={"Concentrados"} />
                 </TabsTrigger>
                 <TabsTrigger value="solidos" className={cn(tabsTriggerClass, "h-9 px-4")}>
-                  <Box className="h-3.5 w-3.5" /> Sólidos
+                  <Box className="h-3.5 w-3.5" /> <LocalizedText text={"Sólidos"} />
                 </TabsTrigger>
                 <TabsTrigger value="aditivos" className={cn(tabsTriggerClass, "h-9 px-4")}>
-                  <Plus className="h-3.5 w-3.5" /> Aditivos
+                  <Plus className="h-3.5 w-3.5" /> <LocalizedText text={"Aditivos"} />
                 </TabsTrigger>
               </TabsList>
             </div>
             <TabsContent value="azucar" className="m-0 animate-in slide-in-from-left-2 duration-300">{renderTable(SUGAR_DATA, 'KG')}</TabsContent>
             <TabsContent value="concentrados" className="m-0 animate-in slide-in-from-left-2 duration-300 space-y-8">
               <div className="space-y-4">
-                <div className="flex items-center gap-2 px-4 py-2 bg-slate-50 border-l-4 border-emerald-600 rounded-lg"><span className="text-xs font-black text-slate-700 uppercase tracking-widest">Refrescos</span></div>
+                <div className="flex items-center gap-2 px-4 py-2 bg-slate-50 border-l-4 border-emerald-600 rounded-lg"><span className="text-xs font-black text-slate-700 uppercase tracking-widest"><LocalizedText text={"Refrescos"} /></span></div>
                 {renderTable(CONCENTRATES_SOFT_DRINKS, 'LTS')}
               </div>
               <div className="space-y-4">
-                <div className="flex items-center gap-2 px-4 py-2 bg-slate-50 border-l-4 border-emerald-600 rounded-lg"><span className="text-xs font-black text-slate-700 uppercase tracking-widest">Jugos</span></div>
+                <div className="flex items-center gap-2 px-4 py-2 bg-slate-50 border-l-4 border-emerald-600 rounded-lg"><span className="text-xs font-black text-slate-700 uppercase tracking-widest"><LocalizedText text={"Jugos"} /></span></div>
                 {renderTable(CONCENTRATES_JUICES, 'KG')}
               </div>
             </TabsContent>
@@ -376,7 +377,7 @@ export function RequirementSection({ onPrint, onPrintCalculation, tasks, weekSta
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-2 bg-white border border-slate-200 rounded-lg px-3 py-2 shadow-sm">
                 <CalendarIcon className="h-4 w-4 text-slate-500" />
-                <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Inicio</span>
+                <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest"><LocalizedText text={"Inicio"} /></span>
                 <input
                   type="date"
                   value={format(calcStartDate, 'yyyy-MM-dd')}
@@ -386,7 +387,7 @@ export function RequirementSection({ onPrint, onPrintCalculation, tasks, weekSta
               </div>
               <div className="flex items-center gap-2 bg-white border border-slate-200 rounded-lg px-3 py-2 shadow-sm">
                 <CalendarIcon className="h-4 w-4 text-slate-500" />
-                <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Fin</span>
+                <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest"><LocalizedText text={"Fin"} /></span>
                 <input
                   type="date"
                   value={format(calcEndDate, 'yyyy-MM-dd')}
@@ -403,7 +404,7 @@ export function RequirementSection({ onPrint, onPrintCalculation, tasks, weekSta
                 className="pointer-events-auto gap-2 font-bold text-primary border-primary/20 hover:bg-primary/5 rounded-xl h-11 px-6 shadow-sm active:scale-95"
               >
                 <Printer className="h-4 w-4" />
-                Imprimir Calculo
+                <LocalizedText text={"Imprimir Calculo"} />
               </Button>
             )}
           </div>
@@ -411,10 +412,10 @@ export function RequirementSection({ onPrint, onPrintCalculation, tasks, weekSta
             <Table>
               <TableHeader>
                 <TableRow className="bg-slate-50/50">
-                  <TableHead className="font-bold text-slate-500 py-4">Descripción</TableHead>
-                  <TableHead className="text-right font-bold text-slate-500 py-4">Cantidad Requerida</TableHead>
-                  <TableHead className="text-right font-bold text-slate-500 py-4">Disponibilidad</TableHead>
-                  <TableHead className="text-right font-bold text-slate-500 py-4">Cantidad para Solicitar</TableHead>
+                  <TableHead className="font-bold text-slate-500 py-4"><LocalizedText text={"Descripción"} /></TableHead>
+                  <TableHead className="text-right font-bold text-slate-500 py-4"><LocalizedText text={"Cantidad Requerida"} /></TableHead>
+                  <TableHead className="text-right font-bold text-slate-500 py-4"><LocalizedText text={"Disponibilidad"} /></TableHead>
+                  <TableHead className="text-right font-bold text-slate-500 py-4"><LocalizedText text={"Cantidad para Solicitar"} /></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

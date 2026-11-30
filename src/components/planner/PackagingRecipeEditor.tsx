@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+
+import { LocalizedText , useLanguage } from '@/components/LanguageProvider';import { useState, useMemo } from 'react';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -43,6 +44,7 @@ export function PackagingRecipeEditor({ recipes, onUpdateRecipe, onRemoveMateria
   onUpdateRecipe: (flavor: string, presentation: string, materialCode: string, value: number) => void;
   onRemoveMaterial: (flavor: string, presentation: string, materialCode: string) => void;
 }) {
+  const { translate } = useLanguage();
   const [selectedProduct, setSelectedProduct] = useState(PRODUCT_LIST[0]);
   const [selectedPresentation, setSelectedPresentation] = useState(PRESENTATIONS[0]);
   const [newMaterialCode, setNewMaterialCode] = useState('');
@@ -104,8 +106,8 @@ export function PackagingRecipeEditor({ recipes, onUpdateRecipe, onRemoveMateria
             <Package className="h-7 w-7 text-white" />
           </div>
           <div>
-            <h1 className="text-2xl font-headline font-black text-[#0c1a3d] uppercase leading-none">Recetas de Empaque</h1>
-            <p className="text-[11px] text-slate-400 font-bold uppercase tracking-widest mt-1.5 leading-none">Control de Materiales por SKU</p>
+            <h1 className="text-2xl font-headline font-black text-[#0c1a3d] uppercase leading-none"><LocalizedText text={"Recetas de Empaque"} /></h1>
+            <p className="text-[11px] text-slate-400 font-bold uppercase tracking-widest mt-1.5 leading-none"><LocalizedText text={"Control de Materiales por SKU"} /></p>
           </div>
         </div>
 
@@ -117,12 +119,12 @@ export function PackagingRecipeEditor({ recipes, onUpdateRecipe, onRemoveMateria
             className="h-12 gap-2 border-slate-200 text-slate-600 hover:bg-slate-50 rounded-2xl font-bold px-6 transition-all shadow-sm"
           >
             <RotateCcw className="h-4 w-4" />
-            Cargar Sugerencia Maestra
+            <LocalizedText text={"Cargar Sugerencia Maestra"} />
           </Button>
           
           <div className="flex gap-4 w-full sm:w-auto">
             <div className="flex-1 sm:w-64">
-              <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1 mb-2 block">Sabor</Label>
+              <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1 mb-2 block"><LocalizedText text={"Sabor"} /></Label>
               <Select value={selectedProduct} onValueChange={setSelectedProduct}>
                 <SelectTrigger className="h-14 bg-white border-2 border-primary/10 rounded-2xl font-black text-xs uppercase shadow-sm">
                   <SelectValue />
@@ -133,7 +135,7 @@ export function PackagingRecipeEditor({ recipes, onUpdateRecipe, onRemoveMateria
               </Select>
             </div>
             <div className="w-32">
-              <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1 mb-2 block">Formato</Label>
+              <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1 mb-2 block"><LocalizedText text={"Formato"} /></Label>
               <Select value={selectedPresentation} onValueChange={setSelectedPresentation}>
                 <SelectTrigger className="h-14 bg-white border-2 border-primary/10 rounded-2xl font-black text-xs uppercase shadow-sm">
                   <SelectValue />
@@ -157,11 +159,11 @@ export function PackagingRecipeEditor({ recipes, onUpdateRecipe, onRemoveMateria
                 </div>
                 <div className="flex flex-col">
                    <h3 className="font-black text-lg uppercase tracking-tight leading-none">{selectedProduct}</h3>
-                   <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">PRESENTACIÓN {selectedPresentation}</span>
+                   <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1"><LocalizedText text={"PRESENTACIÓN"} /> {selectedPresentation}</span>
                 </div>
               </div>
               <Badge className="bg-white/10 text-white border-none uppercase text-[10px] font-black px-5 py-2 rounded-full backdrop-blur-md">
-                FACTOR POR CAJA
+                <LocalizedText text={"FACTOR POR CAJA"} />
               </Badge>
             </div>
             
@@ -169,8 +171,8 @@ export function PackagingRecipeEditor({ recipes, onUpdateRecipe, onRemoveMateria
               <Table>
                 <TableHeader>
                   <TableRow className="hover:bg-transparent border-b border-slate-100 h-16">
-                    <TableHead className="text-[11px] font-black text-slate-400 uppercase pl-10">Insumo de Empaque</TableHead>
-                    <TableHead className="text-right text-[11px] font-black text-slate-400 uppercase pr-10">Consumo</TableHead>
+                    <TableHead className="text-[11px] font-black text-slate-400 uppercase pl-10"><LocalizedText text={"Insumo de Empaque"} /></TableHead>
+                    <TableHead className="text-right text-[11px] font-black text-slate-400 uppercase pr-10"><LocalizedText text={"Consumo"} /></TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -191,7 +193,7 @@ export function PackagingRecipeEditor({ recipes, onUpdateRecipe, onRemoveMateria
                               value={item.value === 0 ? '' : item.value}
                               onChange={(e) => onUpdateRecipe(selectedProduct, selectedPresentation, item.code, parseFloat(e.target.value) || 0)}
                               className="h-14 text-right font-black text-xl bg-transparent border-none focus-visible:ring-0 w-40 pr-4"
-                              placeholder="0,0000"
+                              placeholder={translate("0,0000")}
                             />
                             <div className="h-14 flex items-center px-4 bg-slate-100/30 border-l border-slate-100 min-w-[70px] justify-center">
                               <span className="text-[10px] font-black text-slate-400 uppercase">{item.unit}</span>
@@ -216,7 +218,7 @@ export function PackagingRecipeEditor({ recipes, onUpdateRecipe, onRemoveMateria
                       <TableCell colSpan={2} className="py-12 text-center">
                         <div className="flex flex-col items-center gap-3 opacity-20">
                           <Box className="h-12 w-12" />
-                          <span className="text-sm font-black uppercase tracking-widest text-slate-400">Sin materiales de empaque registrados</span>
+                          <span className="text-sm font-black uppercase tracking-widest text-slate-400"><LocalizedText text={"Sin materiales de empaque registrados"} /></span>
                         </div>
                       </TableCell>
                     </TableRow>
@@ -226,10 +228,10 @@ export function PackagingRecipeEditor({ recipes, onUpdateRecipe, onRemoveMateria
                     <TableCell colSpan={2} className="py-10 px-10">
                       <div className="flex flex-col sm:flex-row items-end justify-between gap-6">
                         <div className="flex-1 w-full max-w-md space-y-2">
-                          <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Nuevo Insumo de Empaque</Label>
+                          <Label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1"><LocalizedText text={"Nuevo Insumo de Empaque"} /></Label>
                           <Select value={newMaterialCode} onValueChange={setNewMaterialCode}>
                             <SelectTrigger className="h-14 bg-white border-2 border-slate-100 rounded-2xl font-bold shadow-sm w-full">
-                              <SelectValue placeholder="Seleccionar insumo..." />
+                              <SelectValue placeholder={translate("Seleccionar insumo...")} />
                             </SelectTrigger>
                             <SelectContent className="rounded-2xl max-h-[300px]">
                               {availableMaterials.map(m => (
@@ -245,7 +247,7 @@ export function PackagingRecipeEditor({ recipes, onUpdateRecipe, onRemoveMateria
                           disabled={!newMaterialCode}
                           className="h-14 gap-3 bg-primary hover:bg-primary/90 text-white rounded-2xl font-black uppercase text-xs tracking-widest px-10 shadow-lg shadow-primary/20 transition-all disabled:opacity-50"
                         >
-                          <Plus className="h-5 w-5" /> AGREGAR
+                          <Plus className="h-5 w-5" /> <LocalizedText text={"AGREGAR"} />
                         </Button>
                       </div>
                     </TableCell>
@@ -259,12 +261,12 @@ export function PackagingRecipeEditor({ recipes, onUpdateRecipe, onRemoveMateria
         <div className="lg:col-span-4 space-y-6">
           <Card className="p-8 border-slate-200 rounded-[2.5rem] bg-white shadow-sm border-dashed border-2">
             <h4 className="text-[11px] font-black text-slate-900 uppercase tracking-widest mb-4 flex items-center gap-2">
-              <Info className="h-4 w-4 text-primary" /> Gestión de Empaque
+              <Info className="h-4 w-4 text-primary" /> <LocalizedText text={"Gestión de Empaque"} />
             </h4>
             <p className="text-sm font-bold text-slate-600 leading-relaxed uppercase">
-              Configure los requerimientos de <span className="text-primary font-black">Preformas, Tapas, Etiquetas, Plásticos y Adhesivos</span> por cada SKU. 
+              <LocalizedText text={"Configure los requerimientos de"} /> <span className="text-primary font-black"><LocalizedText text={"Preformas, Tapas, Etiquetas, Plásticos y Adhesivos"} /></span> <LocalizedText text={"por cada SKU."} /> 
               <br/><br/>
-              Los consumibles químicos (agua, CO2) se gestionan en la pestaña de Materia Prima.
+              <LocalizedText text={"Los consumibles químicos (agua, CO2) se gestionan en la pestaña de Materia Prima."} />
             </p>
           </Card>
 
@@ -272,7 +274,7 @@ export function PackagingRecipeEditor({ recipes, onUpdateRecipe, onRemoveMateria
             <div className="absolute top-0 right-0 p-4 opacity-5">
               <Package className="h-24 w-24" />
             </div>
-            <h4 className="text-[11px] font-black text-slate-900 uppercase tracking-widest mb-8">Componentes de Empaque</h4>
+            <h4 className="text-[11px] font-black text-slate-900 uppercase tracking-widest mb-8"><LocalizedText text={"Componentes de Empaque"} /></h4>
             <div className="space-y-4">
               {[
                 { label: 'Preformas', icon: Target, color: 'bg-red-50 text-red-600' },

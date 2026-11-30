@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState, type Dispatch, type SetStateAction } from 'react';
+
+import { LocalizedText , useLanguage } from '@/components/LanguageProvider';import { useEffect, useMemo, useState, type Dispatch, type SetStateAction } from 'react';
 import { addDays, eachDayOfInterval, endOfMonth, endOfWeek, format, getISOWeek, startOfDay, startOfMonth, startOfWeek } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { BarChart3, Box, Calendar as CalendarIcon, ClipboardList, Droplets, FlaskConical, Package, Recycle, TrendingUp } from 'lucide-react';
@@ -237,6 +238,7 @@ function AdhesiveMonthlyReport({ reportMonthDate }: { reportMonthDate: Date }) {
 }
 
 function MonthlyMaterialReport({ reportMonthDate, material }: { reportMonthDate: Date; material: MaterialReport }) {
+  const { dateLocale } = useLanguage();
   const { ordenes: ordenesSap } = useOrdenesSap();
   const [monthlyData, setMonthlyData] = useState<MaterialMonthlyData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -378,12 +380,12 @@ function MonthlyMaterialReport({ reportMonthDate, material }: { reportMonthDate:
 
   return (
     <div className="flex min-h-0 flex-col gap-3">
-      {isLoading && <p role="status" className="text-[10px] font-bold text-slate-500">Cargando consumo mensual de {material.title.toLowerCase()}...</p>}
+      {isLoading && <p role="status" className="text-[10px] font-bold text-slate-500"><LocalizedText text={"Cargando consumo mensual de"} /> {material.title.toLowerCase()}...</p>}
       {loadError && <div role="alert" className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[10px] font-semibold text-amber-800">{loadError}</div>}
       <AdhesiveConsumptionView
         materialName={material.title}
         firstColumnLabel={material.field === 'adhesive' ? 'Adhesivo' : 'Plástico'}
-        title={format(reportMonthDate, 'MMMM yyyy', { locale: es })}
+        title={format(reportMonthDate, 'MMMM yyyy', { locale: dateLocale })}
         chartTitle={`Consumo de ${material.title.toLowerCase()} - Gráfico mensual`}
         data={monthlyData}
         rows={rows}
@@ -439,7 +441,7 @@ function AdhesiveConsumptionView({
                 {data.map((week, index) => (
                   <th key={`${week.week}-${index}`} className="min-w-[90px] border border-white/10 px-2 py-2 text-center font-black uppercase tracking-wider">{week.week}</th>
                 ))}
-                <th className="min-w-[100px] border border-white/10 px-2 py-2 text-center font-black uppercase tracking-wider">TOTAL</th>
+                <th className="min-w-[100px] border border-white/10 px-2 py-2 text-center font-black uppercase tracking-wider"><LocalizedText text={"TOTAL"} /></th>
               </tr>
             </thead>
             <tbody>
@@ -513,6 +515,7 @@ function ReportesResumenMensual({
   calcularLitrosAguaParaFecha,
   formatAguaDisplay,
 }: ReportesResumenMensualProps) {
+  const { dateLocale, translate } = useLanguage();
   const initialDate = insumosFecha ?? new Date();
   const [section, setSection] = useState<ReportesResumenSection>('r-semanal');
   const [weeklyDate, setWeeklyDate] = useState(() => startOfWeek(initialDate, { weekStartsOn: 1 }));
@@ -568,7 +571,7 @@ function ReportesResumenMensual({
     const theoretical = getTheoretical(day);
     return {
       dateKey,
-      day: format(day, 'EEEE', { locale: es }).toUpperCase(),
+      day: format(day, 'EEEE', { locale: dateLocale }).toUpperCase(),
       physical,
       theoretical,
       yield: tipo === 'co2'
@@ -646,7 +649,7 @@ function ReportesResumenMensual({
           <div className="flex flex-wrap items-center justify-end gap-2 no-print">
             <button
               type="button"
-              aria-label="Semana anterior"
+              aria-label={translate("Semana anterior")}
               disabled={selectedWeekIndex <= 0}
               onClick={() => selectedWeekIndex > 0 && setWeeklyDate(weeksInSelectedMonth[selectedWeekIndex - 1])}
               className="pointer-events-auto inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 disabled:opacity-40"
@@ -654,11 +657,11 @@ function ReportesResumenMensual({
               ‹
             </button>
             <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500">
-              Semana {getISOWeek(weeklyDate)} · {format(weekDays[0] ?? weeklyDate, 'd/M/yyyy')} - {format(weekDays[weekDays.length - 1] ?? addDays(weeklyDate, 6), 'd/M/yyyy')}
+              <LocalizedText text={"Semana"} /> {getISOWeek(weeklyDate)} · {format(weekDays[0] ?? weeklyDate, 'd/M/yyyy')} - {format(weekDays[weekDays.length - 1] ?? addDays(weeklyDate, 6), 'd/M/yyyy')}
             </span>
             <button
               type="button"
-              aria-label="Semana siguiente"
+              aria-label={translate("Semana siguiente")}
               disabled={selectedWeekIndex < 0 || selectedWeekIndex >= weeksInSelectedMonth.length - 1}
               onClick={() => selectedWeekIndex >= 0 && selectedWeekIndex < weeksInSelectedMonth.length - 1 && setWeeklyDate(weeksInSelectedMonth[selectedWeekIndex + 1])}
               className="pointer-events-auto inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 disabled:opacity-40"
@@ -668,7 +671,7 @@ function ReportesResumenMensual({
           </div>
           <div className="rounded-2xl border border-slate-200 bg-white">
             <div className="px-4 py-2 text-center text-[11px] font-black uppercase tracking-widest text-slate-700">
-              {tipo === 'co2' ? 'Consumo CO2' : 'Consumo Agua'} · Semana {getISOWeek(weeklyDate)} · {format(monthStart, 'MMMM yyyy', { locale: es })}
+              {tipo === 'co2' ? 'Consumo CO2' : 'Consumo Agua'} <LocalizedText text={"· Semana"} /> {getISOWeek(weeklyDate)} · {format(monthStart, 'MMMM yyyy', { locale: dateLocale })}
             </div>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[760px] border-collapse text-[11px]">
@@ -677,7 +680,7 @@ function ReportesResumenMensual({
                     <th className="border border-white/10 px-2 py-2 text-left font-black uppercase tracking-wider">{tipo === 'co2' ? 'Consumo CO2' : 'Consumo Agua'}</th>
                     {weeklyData.map((day) => (
                       <th key={day.dateKey} className="border border-white/10 px-2 py-2 text-center font-black uppercase tracking-wider">
-                        {format(new Date(`${day.dateKey}T00:00:00`), 'EEEE d/M/yy', { locale: es })}
+                        {format(new Date(`${day.dateKey}T00:00:00`), 'EEEE d/M/yy', { locale: dateLocale })}
                       </th>
                     ))}
                   </tr>
@@ -701,7 +704,7 @@ function ReportesResumenMensual({
           </div>
           <div className="rounded-2xl border border-slate-100 bg-white">
             <div className="px-4 pt-4 text-xs font-black uppercase tracking-widest text-slate-700">
-              Consumo de {tipo === 'co2' ? 'CO2' : 'agua'} - Gráfico semanal
+              <LocalizedText text={"Consumo de"} /> {tipo === 'co2' ? 'CO2' : 'agua'} <LocalizedText text={"- Gráfico semanal"} />
             </div>
             <div className="h-[420px] px-4 pb-4 pt-2">
               {weeklyData.length > 0 ? (
@@ -730,7 +733,7 @@ function ReportesResumenMensual({
                 </ResponsiveContainer>
               ) : (
                 <div className="flex h-full items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-white/50 text-xs font-black uppercase tracking-widest text-slate-400">
-                  Sin datos para graficar
+                  <LocalizedText text={"Sin datos para graficar"} />
                 </div>
               )}
             </div>
@@ -742,7 +745,7 @@ function ReportesResumenMensual({
         <div className="flex min-h-0 flex-col gap-3">
           <div className="rounded-2xl border border-slate-200 bg-white">
             <div className="px-4 py-2 text-[11px] font-black uppercase tracking-widest text-slate-700">
-              {format(reportMonthDate, 'MMMM yyyy', { locale: es })}
+              {format(reportMonthDate, 'MMMM yyyy', { locale: dateLocale })}
             </div>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[520px] border-collapse text-[11px]">
@@ -755,7 +758,7 @@ function ReportesResumenMensual({
                       </th>
                     ))}
                     <th className="min-w-[90px] border border-white/10 px-2 py-2 text-center font-black uppercase tracking-wider">
-                      TOTAL
+                      <LocalizedText text={"TOTAL"} />
                     </th>
                   </tr>
                 </thead>
@@ -785,7 +788,7 @@ function ReportesResumenMensual({
           </div>
           <div className="rounded-2xl border border-slate-100 bg-white p-4">
             <div className="mb-2 text-xs font-black uppercase tracking-widest text-slate-700">
-              Consumo de {tipo === 'co2' ? 'CO2' : 'agua'} - Gráfico mensual
+              <LocalizedText text={"Consumo de"} /> {tipo === 'co2' ? 'CO2' : 'agua'} <LocalizedText text={"- Gráfico mensual"} />
             </div>
             <div className="min-h-[320px]">
               {monthlyData.length > 0 ? (
@@ -814,7 +817,7 @@ function ReportesResumenMensual({
                 </ResponsiveContainer>
               ) : (
                 <div className="flex h-[320px] items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-white/50 text-xs font-black uppercase tracking-widest text-slate-400">
-                  Sin datos para graficar
+                  <LocalizedText text={"Sin datos para graficar"} />
                 </div>
               )}
             </div>
@@ -836,6 +839,7 @@ interface Co2TheoreticalConsumptionProps {
 }
 
 function Co2TheoreticalConsumption({ orders, factors, selectedDate, selectedMonth }: Co2TheoreticalConsumptionProps) {
+  const { dateLocale, translate } = useLanguage();
   const [period, setPeriod] = useState<Co2TheoreticalPeriod>('diario');
   const [breakdown, setBreakdown] = useState<Co2TheoreticalBreakdown>('linea');
   const anchorDate = selectedDate ?? selectedMonth;
@@ -892,7 +896,7 @@ function Co2TheoreticalConsumption({ orders, factors, selectedDate, selectedMont
 
   return (
     <section className="flex min-h-0 flex-col gap-3">
-      <nav aria-label="Periodo de consumo teórico de CO₂" className="pointer-events-auto flex w-fit items-center rounded-full border border-slate-200 bg-slate-100/50 p-1">
+      <nav aria-label={translate("Periodo de consumo teórico de CO₂")} className="pointer-events-auto flex w-fit items-center rounded-full border border-slate-200 bg-slate-100/50 p-1">
         {([
           { id: 'diario', label: 'Diario' },
           { id: 'semanal', label: 'Semana' },
@@ -913,7 +917,7 @@ function Co2TheoreticalConsumption({ orders, factors, selectedDate, selectedMont
         ))}
       </nav>
 
-      <nav aria-label="Desglose del consumo teórico de CO₂" className="pointer-events-auto flex w-fit items-center rounded-full border border-slate-200 bg-slate-100/50 p-1">
+      <nav aria-label={translate("Desglose del consumo teórico de CO₂")} className="pointer-events-auto flex w-fit items-center rounded-full border border-slate-200 bg-slate-100/50 p-1">
         {([
           { id: 'linea', label: 'Por línea' },
           { id: 'sku', label: 'Por SKU' },
@@ -937,13 +941,13 @@ function Co2TheoreticalConsumption({ orders, factors, selectedDate, selectedMont
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-sm font-black uppercase tracking-wide text-slate-800">
-              Consumo teórico de CO₂ {breakdown === 'linea' ? 'por línea' : 'por SKU'}
+              <LocalizedText text={"Consumo teórico de CO₂"} /> {breakdown === 'linea' ? 'por línea' : 'por SKU'}
             </h2>
             <p className="mt-1 text-[10px] font-semibold text-slate-500">
-              {period === 'diario' ? 'Día' : period === 'semanal' ? 'Semana' : 'Mes'}: {dateLabel} · Factor CO₂ × litros producidos
+              {period === 'diario' ? 'Día' : period === 'semanal' ? 'Semana' : 'Mes'}: {dateLabel} <LocalizedText text={"· Factor CO₂ × litros producidos"} />
             </p>
           </div>
-          <span className="rounded-full bg-emerald-50 px-3 py-1 text-[10px] font-black text-emerald-700">KG CO₂</span>
+          <span className="rounded-full bg-emerald-50 px-3 py-1 text-[10px] font-black text-emerald-700"><LocalizedText text={"KG CO₂"} /></span>
         </div>
         {chartRows.length > 0 ? (
           <>
@@ -964,7 +968,7 @@ function Co2TheoreticalConsumption({ orders, factors, selectedDate, selectedMont
               </ResponsiveContainer>
             </div>
             <div className="mt-3 border-t border-slate-100 pt-3">
-              <h3 className="mb-2 text-[10px] font-black uppercase tracking-widest text-slate-500">Leyenda y acumulado</h3>
+              <h3 className="mb-2 text-[10px] font-black uppercase tracking-widest text-slate-500"><LocalizedText text={"Leyenda y acumulado"} /></h3>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {chartRows.map(({ name, consumo }) => (
                   <div key={name} className="flex min-w-0 items-center justify-between gap-3 rounded-lg bg-slate-50 px-3 py-2 text-[10px]">
@@ -972,13 +976,13 @@ function Co2TheoreticalConsumption({ orders, factors, selectedDate, selectedMont
                       <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full bg-teal-700" />
                       <span className="truncate">{name}</span>
                     </span>
-                    <span className="shrink-0 font-black tabular-nums text-slate-800">{formatKg(consumo)} kg</span>
+                    <span className="shrink-0 font-black tabular-nums text-slate-800">{formatKg(consumo)} <LocalizedText text={"kg"} /></span>
                   </div>
                 ))}
                 <div className="flex items-center justify-between gap-3 rounded-lg bg-teal-50 px-3 py-2 text-[10px]">
-                  <span className="font-black uppercase tracking-wide text-teal-800">Acumulado</span>
+                  <span className="font-black uppercase tracking-wide text-teal-800"><LocalizedText text={"Acumulado"} /></span>
                   <span className="font-black tabular-nums text-teal-900">
-                    {formatKg(chartRows.reduce((total, row) => total + row.consumo, 0))} kg
+                    {formatKg(chartRows.reduce((total, row) => total + row.consumo, 0))} <LocalizedText text={"kg"} />
                   </span>
                 </div>
               </div>
@@ -986,7 +990,7 @@ function Co2TheoreticalConsumption({ orders, factors, selectedDate, selectedMont
           </>
         ) : (
           <div className="flex h-[320px] items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 px-4 text-center text-xs font-black uppercase tracking-widest text-slate-400">
-            Sin producción con factor CO₂ para este periodo
+            <LocalizedText text={"Sin producción con factor CO₂ para este periodo"} />
           </div>
         )}
       </div>
@@ -1061,6 +1065,7 @@ export function ReportesModule({
   onPrintJarabesMensualEst,
   onPrintJarabesMensualProm,
 }: ReportesModuleProps) {
+  const { dateLocale, translate } = useLanguage();
   const [co2ResumenSubTab, setCo2ResumenSubTab] = useState<'semanal' | 'mensual'>('semanal');
   const [aguaResumenSubTab, setAguaResumenSubTab] = useState<'semanal' | 'mensual'>('semanal');
   const [consumoMaterialSubTab, setConsumoMaterialSubTab] = useState<'adhesivo' | 'plasticos'>('adhesivo');
@@ -1133,7 +1138,7 @@ export function ReportesModule({
 <div className="flex flex-col h-full">
                          {insumosSubTab === 'co2' && !mttoCo2IsLoaded && (
                            <p role="status" className="mb-2 text-[10px] font-bold text-slate-500">
-                             Cargando consumo de CO₂ desde Mantenimiento...
+                             <LocalizedText text={"Cargando consumo de CO₂ desde Mantenimiento..."} />
                            </p>
                          )}
                          {insumosSubTab === 'co2' && (mttoCo2LoadError || mttoCo2SyncError) && (
@@ -1143,7 +1148,7 @@ export function ReportesModule({
                            </div>
                          )}
                          <div className="mb-2 flex flex-col gap-2 no-print">
-                            <nav aria-label="Secciones principales de reportes" className="pointer-events-auto w-full min-w-0">
+                            <nav aria-label={translate("Secciones principales de reportes")} className="pointer-events-auto w-full min-w-0">
                               <div className="grid w-full grid-cols-2 gap-1 rounded-2xl border border-slate-200 bg-slate-100/50 p-1 sm:grid-cols-3 lg:grid-cols-4">
                               {(['co2', 'agua', 'ordenes', 'rendimiento-azucar', 'producto-no-conforme', 'mermas-botella-envasada', 'mermas-materiales-lineas', 'analisis-ventas', 'consumo-materiales'] as const).map((tab) => (
                                 <button
@@ -1178,7 +1183,7 @@ export function ReportesModule({
                              {insumosSubTab !== 'mermas-botella-envasada' && insumosSubTab !== 'mermas-materiales-lineas' && (
                                <input
                                  type="month"
-                                 aria-label="Mes principal de reportes"
+                                 aria-label={translate("Mes principal de reportes")}
                                  value={format(reportMonthDate, 'yyyy-MM')}
                                  onChange={(event) => selectReportMonth(event.target.value)}
                                  className="pointer-events-auto h-9 min-w-0 flex-1 rounded-full border-0 bg-white px-3 text-[10px] font-bold text-slate-700 shadow-sm outline-none sm:flex-none"
@@ -1190,11 +1195,11 @@ export function ReportesModule({
                                    <PopoverTrigger asChild>
                                      <button className="pointer-events-auto inline-flex h-9 w-full flex-shrink-0 items-center justify-center gap-2 rounded-full border-0 bg-white pl-3 pr-4 text-[10px] font-bold whitespace-nowrap text-slate-700 shadow-sm outline-none transition-none select-none sm:w-auto">
                                        <CalendarIcon className="h-3.5 w-3.5 text-primary" />
-                                       {format(insumosFecha || new Date(), "dd 'de' MMM, yyyy", { locale: es })}
+                                       {format(insumosFecha || new Date(), "dd 'de' MMM, yyyy", { locale: dateLocale })}
                                      </button>
                                    </PopoverTrigger>
                                    <PopoverContent className="w-auto p-0" align="end">
-                                      <Calendar mode="single" selected={insumosFecha} onSelect={selectReportDate} locale={es} />
+                                      <Calendar mode="single" selected={insumosFecha} onSelect={selectReportDate} locale={dateLocale} />
                                    </PopoverContent>
                                  </Popover>
                                </div>
@@ -1202,7 +1207,7 @@ export function ReportesModule({
                            </div>
                          </div>
                          {insumosSubTab === 'consumo-materiales' && (
-                           <nav aria-label="Subsecciones de consumo de materiales" className="pointer-events-auto mb-2 flex w-fit items-center rounded-full border border-slate-200 bg-slate-100/50 p-1">
+                           <nav aria-label={translate("Subsecciones de consumo de materiales")} className="pointer-events-auto mb-2 flex w-fit items-center rounded-full border border-slate-200 bg-slate-100/50 p-1">
                              {([
                                { id: 'adhesivo', label: 'Adhesivo' },
                                { id: 'plasticos', label: 'Plásticos' },
@@ -1228,7 +1233,7 @@ export function ReportesModule({
                          )}
                          {insumosSubTab === 'consumo-materiales' && consumoMaterialSubTab === 'plasticos' && (
                            <>
-                             <nav aria-label="Tipos de plásticos" className="pointer-events-auto mb-2 flex w-fit items-center rounded-full border border-slate-200 bg-slate-100/50 p-1">
+                             <nav aria-label={translate("Tipos de plásticos")} className="pointer-events-auto mb-2 flex w-fit items-center rounded-full border border-slate-200 bg-slate-100/50 p-1">
                                {([
                                  { id: '43', label: '43' },
                                  { id: '48', label: '48' },
@@ -1365,16 +1370,16 @@ export function ReportesModule({
                                    <table className="w-full border-collapse text-[11px]">
                                        <thead>
                                          <tr className="bg-slate-800 text-white">
-                                           <th className="px-3 py-2 text-left font-black uppercase tracking-wider border border-white/10">SABOR</th>
-                                           <th colSpan={4} className="px-3 py-2 text-center font-black uppercase tracking-wider border border-white/10">CAJAS PRODUCIDAS</th>
-                                           <th className="px-3 py-2 text-center font-black uppercase tracking-wider border border-white/10">LITROS PRODUCIDOS<br/>TOTAL</th>
+                                           <th className="px-3 py-2 text-left font-black uppercase tracking-wider border border-white/10"><LocalizedText text={"SABOR"} /></th>
+                                           <th colSpan={4} className="px-3 py-2 text-center font-black uppercase tracking-wider border border-white/10"><LocalizedText text={"CAJAS PRODUCIDAS"} /></th>
+                                           <th className="px-3 py-2 text-center font-black uppercase tracking-wider border border-white/10"><LocalizedText text={"LITROS PRODUCIDOS"} /><br/><LocalizedText text={"TOTAL"} /></th>
                                          </tr>
                                          <tr className="bg-slate-700 text-white">
                                            <th className="px-3 py-1 border border-white/10"></th>
-                                           <th className="px-3 py-1 text-center font-black border border-white/10">2L</th>
-                                           <th className="px-3 py-1 text-center font-black border border-white/10">1L</th>
-                                           <th className="px-3 py-1 text-center font-black border border-white/10">1,5L</th>
-                                           <th className="px-3 py-1 text-center font-black border border-white/10">0,4L</th>
+                                           <th className="px-3 py-1 text-center font-black border border-white/10"><LocalizedText text={"2L"} /></th>
+                                           <th className="px-3 py-1 text-center font-black border border-white/10"><LocalizedText text={"1L"} /></th>
+                                           <th className="px-3 py-1 text-center font-black border border-white/10"><LocalizedText text={"1,5L"} /></th>
+                                           <th className="px-3 py-1 text-center font-black border border-white/10"><LocalizedText text={"0,4L"} /></th>
                                            <th className="px-3 py-1 text-center font-black border border-white/10"></th>
                                          </tr>
                                        </thead>
@@ -1400,7 +1405,7 @@ export function ReportesModule({
                                           );
                                         })}
                                         <tr className="bg-slate-100 font-black text-slate-700">
-                                          <td className="px-3 py-2 border border-slate-200">TOTAL PRODUCCIÓN</td>
+                                          <td className="px-3 py-2 border border-slate-200"><LocalizedText text={"TOTAL PRODUCCIÓN"} /></td>
                                           <td className="px-3 py-2 text-center border border-slate-200">
                                             {Object.values(aguaDiarioData).reduce((acc, row) => acc + (Number(row.cajas2L) || 0), 0).toLocaleString('es-VE')}
                                           </td>
@@ -1428,7 +1433,7 @@ export function ReportesModule({
                                    <div className="mt-4 rounded-2xl border border-slate-200 bg-white overflow-hidden">
                                      <div className="grid grid-cols-3">
                                        <div className="flex items-center px-3 py-1 bg-slate-800 text-white">
-                                         <div className="font-black text-[11px] uppercase tracking-widest">CONSUMO DE AGUA</div>
+                                         <div className="font-black text-[11px] uppercase tracking-widest"><LocalizedText text={"CONSUMO DE AGUA"} /></div>
                                        </div>
                                         <div className="flex items-center px-3 py-1 bg-slate-800 justify-center">
                                              <input
@@ -1446,11 +1451,11 @@ export function ReportesModule({
                                                   setAguaConsumoPorDia(prev => ({ ...prev, [fechaStr]: parseAguaInput(e.target.value) }));
                                                 }}
                                             className="w-full h-7 text-[11px] font-bold text-center bg-white text-slate-900 border border-white/20 rounded focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
-                                            placeholder="0"
+                                            placeholder={translate("0")}
                                           />
                                         </div>
                                        <div className="flex items-center justify-end px-3 py-1 bg-slate-800 text-white">
-                                         <div className="font-black text-[11px] uppercase tracking-widest">KG</div>
+                                         <div className="font-black text-[11px] uppercase tracking-widest"><LocalizedText text={"KG"} /></div>
                                        </div>
                                      </div>
                                      <div className="grid grid-cols-3">
@@ -1478,16 +1483,16 @@ export function ReportesModule({
                                  <div className="rounded-2xl border border-slate-200 bg-white overflow-x-auto">
                                    <div className="px-4 py-2 bg-slate-800 text-white">
                                      <div className="font-black text-[11px] uppercase tracking-widest text-center">
-                                       SEMANA {getISOWeek(insumosFecha || new Date())} · {format(insumosFecha || new Date(), 'MMMM', { locale: es }).toUpperCase()}
+                                       <LocalizedText text={"SEMANA"} /> {getISOWeek(insumosFecha || new Date())} · {format(insumosFecha || new Date(), 'MMMM', { locale: dateLocale }).toUpperCase()}
                                      </div>
                                    </div>
                                    <table className="w-full border-collapse text-[11px]">
                                      <thead>
                                         <tr className="bg-slate-700 text-white">
-                                          <th className="px-3 py-2 text-left font-black uppercase tracking-wider border border-white/10">DIAS/FEB</th>
-                                           <th className="px-3 py-2 text-center font-black uppercase tracking-wider border border-white/10">LITROS.AGUA<br/>CONSUMIDO</th>
-                                           <th className="px-3 py-2 text-center font-black uppercase tracking-wider border border-white/10">LITROS.AGUA.VP</th>
-                                          <th className="px-3 py-2 text-center font-black uppercase tracking-wider border border-white/10">RENDIMIENTO<br/>AGUA</th>
+                                          <th className="px-3 py-2 text-left font-black uppercase tracking-wider border border-white/10"><LocalizedText text={"DIAS/FEB"} /></th>
+                                           <th className="px-3 py-2 text-center font-black uppercase tracking-wider border border-white/10"><LocalizedText text={"LITROS.AGUA"} /><br/><LocalizedText text={"CONSUMIDO"} /></th>
+                                           <th className="px-3 py-2 text-center font-black uppercase tracking-wider border border-white/10"><LocalizedText text={"LITROS.AGUA.VP"} /></th>
+                                          <th className="px-3 py-2 text-center font-black uppercase tracking-wider border border-white/10"><LocalizedText text={"RENDIMIENTO"} /><br/><LocalizedText text={"AGUA"} /></th>
                                         </tr>
                                      </thead>
                                        <tbody>
@@ -1505,7 +1510,7 @@ export function ReportesModule({
                                                  const vp = calcularLitrosAguaParaFecha(fechaStr);
                                                 const litrosTotales = calcularLitrosAguaParaFecha(fechaStr);
                                                  const rendimiento = consumido > 0 ? formatAguaDisplay(consumido / litrosTotales) : '0,00';
-                                                const diaNombre = format(dia, 'EEEE', { locale: es }).toUpperCase();
+                                                const diaNombre = format(dia, 'EEEE', { locale: dateLocale }).toUpperCase();
                                                 return (
                                                   <tr key={fechaStr} className={cn("border-b border-slate-100", idx % 2 === 0 ? "bg-white" : "bg-slate-50/60")}>
                                                     <td className="px-3 py-1.5 font-bold text-slate-700 border border-slate-100">{diaNombre}</td>
@@ -1517,7 +1522,7 @@ export function ReportesModule({
                                             });
                                           })()}
                                           <tr className="bg-slate-100 font-black text-slate-700">
-                                            <td className="px-3 py-2 border border-slate-200">TOTAL</td>
+                                            <td className="px-3 py-2 border border-slate-200"><LocalizedText text={"TOTAL"} /></td>
                                             <td className="px-3 py-2 text-center border border-slate-200">
                                               {(() => {
                                                 const baseDate = insumosFecha || new Date();
@@ -1577,7 +1582,7 @@ export function ReportesModule({
                                   <div className="rounded-2xl border border-slate-200 bg-white overflow-x-hidden">
                                   <div className="px-4 py-2 bg-slate-800 text-white flex items-center justify-between">
                                     <div className="font-black text-[11px] uppercase tracking-widest text-center flex-1">
-                                      {format(insumosFecha || new Date(), 'MMMM', { locale: es }).toUpperCase()}
+                                      {format(insumosFecha || new Date(), 'MMMM', { locale: dateLocale }).toUpperCase()}
                                     </div>
                                     <button
                                       onClick={() => generarExcelAguaMensual()}
@@ -1586,7 +1591,7 @@ export function ReportesModule({
                                       <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                                         <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                                       </svg>
-                                      Excel
+                                      <LocalizedText text={"Excel"} />
                                     </button>
                                     <button
                                       onClick={() => generarPDFAguaMensual()}
@@ -1595,17 +1600,17 @@ export function ReportesModule({
                                       <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                                         <path strokeLinecap="round" strokeLinejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
                                       </svg>
-                                      PDF
+                                      <LocalizedText text={"PDF"} />
                                     </button>
                                   </div>
                                    <table className="w-full border-collapse text-[11px]">
                                      <thead>
                                        <tr className="bg-slate-700 text-white">
-                                         <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10">FECHA</th>
-                                         <th className="px-2 py-2 text-center font-black uppercase tracking-wider border border-white/10">DIAS/FEB</th>
-                                          <th className="px-2 py-2 text-center font-black uppercase tracking-wider border border-white/10">LITROS.AGUA<br/>CONSUMIDO</th>
-                                          <th className="px-2 py-2 text-center font-black uppercase tracking-wider border border-white/10">LITROS.AGUA.VP</th>
-                                         <th className="px-2 py-2 text-center font-black uppercase tracking-wider border border-white/10">RENDIMIENTO<br/>AGUA</th>
+                                         <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10"><LocalizedText text={"FECHA"} /></th>
+                                         <th className="px-2 py-2 text-center font-black uppercase tracking-wider border border-white/10"><LocalizedText text={"DIAS/FEB"} /></th>
+                                          <th className="px-2 py-2 text-center font-black uppercase tracking-wider border border-white/10"><LocalizedText text={"LITROS.AGUA"} /><br/><LocalizedText text={"CONSUMIDO"} /></th>
+                                          <th className="px-2 py-2 text-center font-black uppercase tracking-wider border border-white/10"><LocalizedText text={"LITROS.AGUA.VP"} /></th>
+                                         <th className="px-2 py-2 text-center font-black uppercase tracking-wider border border-white/10"><LocalizedText text={"RENDIMIENTO"} /><br/><LocalizedText text={"AGUA"} /></th>
                                        </tr>
                                      </thead>
                                      <tbody>
@@ -1622,7 +1627,7 @@ export function ReportesModule({
                                              const vp = calcularLitrosAguaParaFecha(fechaStr);
                                             const litrosTotales = calcularLitrosAguaParaFecha(fechaStr);
                                              const rendimiento = consumido > 0 ? formatAguaDisplay(consumido / litrosTotales) : '0,00';
-                                            const diaNombre = format(dia, 'EEEE', { locale: es }).toUpperCase();
+                                            const diaNombre = format(dia, 'EEEE', { locale: dateLocale }).toUpperCase();
                                            return (
                                              <tr key={fechaStr} className={cn("border-b border-slate-100", idx % 2 === 0 ? "bg-white" : "bg-slate-50/60")}>
                                                <td className="px-2 py-1.5 font-bold text-slate-700 border border-slate-100">{format(dia, 'dd/MM/yyyy')}</td>
@@ -1635,7 +1640,7 @@ export function ReportesModule({
                                          });
                                        })()}
                                        <tr className="bg-slate-100 font-black text-slate-700">
-                                         <td className="px-2 py-2 border border-slate-200" colSpan={2}>TOTAL</td>
+                                         <td className="px-2 py-2 border border-slate-200" colSpan={2}><LocalizedText text={"TOTAL"} /></td>
                                          <td className="px-2 py-2 text-center border border-slate-200">
                                            {(() => {
                                              const baseDate = insumosFecha || new Date();
@@ -1733,17 +1738,17 @@ export function ReportesModule({
                                  <table className="w-full border-collapse text-[11px]">
                                     <thead>
                                       <tr className="bg-slate-800 text-white">
-                                        <th className="px-3 py-2 text-left font-black uppercase tracking-wider border border-white/10">SABOR</th>
-                                        <th colSpan={3} className="px-3 py-2 text-center font-black uppercase tracking-wider border border-white/10">CAJAS PRODUCIDAS</th>
-                                        <th className="px-3 py-2 text-center font-black uppercase tracking-wider border border-white/10">LITROS PRODUCIDOS<br/>TOTAL</th>
-                                        <th className="px-3 py-2 text-center font-black uppercase tracking-wider border border-white/10">CO2X1L BEBIDA<br/>FACTOR</th>
-                                        <th className="px-3 py-2 text-center font-black uppercase tracking-wider border border-white/10">TOTAL<br/>KG.CO2</th>
+                                        <th className="px-3 py-2 text-left font-black uppercase tracking-wider border border-white/10"><LocalizedText text={"SABOR"} /></th>
+                                        <th colSpan={3} className="px-3 py-2 text-center font-black uppercase tracking-wider border border-white/10"><LocalizedText text={"CAJAS PRODUCIDAS"} /></th>
+                                        <th className="px-3 py-2 text-center font-black uppercase tracking-wider border border-white/10"><LocalizedText text={"LITROS PRODUCIDOS"} /><br/><LocalizedText text={"TOTAL"} /></th>
+                                        <th className="px-3 py-2 text-center font-black uppercase tracking-wider border border-white/10"><LocalizedText text={"CO2X1L BEBIDA"} /><br/><LocalizedText text={"FACTOR"} /></th>
+                                        <th className="px-3 py-2 text-center font-black uppercase tracking-wider border border-white/10"><LocalizedText text={"TOTAL"} /><br/><LocalizedText text={"KG.CO2"} /></th>
                                       </tr>
                                       <tr className="bg-slate-700 text-white">
                                         <th className="px-3 py-1 border border-white/10"></th>
-                                        <th className="px-3 py-1 text-center font-black border border-white/10">2L</th>
-                                        <th className="px-3 py-1 text-center font-black border border-white/10">1L</th>
-                                        <th className="px-3 py-1 text-center font-black border border-white/10">0,4L</th>
+                                        <th className="px-3 py-1 text-center font-black border border-white/10"><LocalizedText text={"2L"} /></th>
+                                        <th className="px-3 py-1 text-center font-black border border-white/10"><LocalizedText text={"1L"} /></th>
+                                        <th className="px-3 py-1 text-center font-black border border-white/10"><LocalizedText text={"0,4L"} /></th>
                                         <th className="px-3 py-1 text-center font-black border border-white/10"></th>
                                         <th className="px-3 py-1 text-center font-black border border-white/10"></th>
                                         <th className="px-3 py-1 text-center font-black border border-white/10"></th>
@@ -1771,7 +1776,7 @@ export function ReportesModule({
                                          );
                                        })}
                                        <tr className="bg-slate-100 font-black text-slate-700">
-                                         <td className="px-3 py-2 border border-slate-200">TOTAL PRODUCCIÓN</td>
+                                         <td className="px-3 py-2 border border-slate-200"><LocalizedText text={"TOTAL PRODUCCIÓN"} /></td>
                                          <td className="px-3 py-2 text-center border border-slate-200">
                                            {Object.values(co2DiarioData).reduce((acc, row) => acc + (Number(row.cajas2L) || 0), 0).toLocaleString('es-VE')}
                                          </td>
@@ -1807,7 +1812,7 @@ export function ReportesModule({
                                   <div className="mt-4 rounded-2xl border border-slate-200 bg-white overflow-hidden">
                                     <div className="grid grid-cols-3">
                                       <div className="flex items-center px-3 py-1 bg-slate-800 text-white">
-                                        <div className="font-black text-[11px] uppercase tracking-widest">CONSUMO DE CO2</div>
+                                        <div className="font-black text-[11px] uppercase tracking-widest"><LocalizedText text={"CONSUMO DE CO2"} /></div>
                                       </div>
                                       <div className="flex items-center px-3 py-1 bg-slate-800 justify-center">
                                          <input
@@ -1815,11 +1820,11 @@ export function ReportesModule({
                                            value={insumosFecha && !isNaN(insumosFecha.getTime()) ? (getMttoCo2ConsumptionForDate(format(startOfDay(insumosFecha), 'yyyy-MM-dd')) || '') : ''}
                                            readOnly
                                           className="w-full h-7 text-[11px] font-bold text-center bg-white text-slate-900 border border-white/20 rounded focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
-                                          placeholder="0"
+                                          placeholder={translate("0")}
                                         />
                                       </div>
                                       <div className="flex items-center justify-end px-3 py-1 bg-slate-800 text-white">
-                                        <div className="font-black text-[11px] uppercase tracking-widest">KG</div>
+                                        <div className="font-black text-[11px] uppercase tracking-widest"><LocalizedText text={"KG"} /></div>
                                       </div>
                                     </div>
                                     <div className="grid grid-cols-3">
@@ -1850,17 +1855,17 @@ export function ReportesModule({
                                 <div className="rounded-2xl border border-slate-200 bg-white overflow-x-auto">
                                   <div className="px-4 py-2 bg-slate-800 text-white">
                                     <div className="font-black text-[11px] uppercase tracking-widest text-center">
-                                      SEMANA {getISOWeek(insumosFecha || new Date())} · {format(insumosFecha || new Date(), 'MMMM', { locale: es }).toUpperCase()}
+                                      <LocalizedText text={"SEMANA"} /> {getISOWeek(insumosFecha || new Date())} · {format(insumosFecha || new Date(), 'MMMM', { locale: dateLocale }).toUpperCase()}
                                     </div>
                                   </div>
                                   <table className="w-full border-collapse text-[11px]">
                                     <thead>
                                       <tr className="bg-slate-700 text-white">
-                                        <th className="px-3 py-2 text-left font-black uppercase tracking-wider border border-white/10">DIAS/FEB</th>
-                                        <th className="px-3 py-2 text-center font-black uppercase tracking-wider border border-white/10">KG.CO2<br/>CONSUMIDO</th>
-                                        <th className="px-3 py-2 text-center font-black uppercase tracking-wider border border-white/10">KG.CO2.VP</th>
-                                        <th className="px-3 py-2 text-center font-black uppercase tracking-wider border border-white/10">CON.CO2/1LT</th>
-                                        <th className="px-3 py-2 text-center font-black uppercase tracking-wider border border-white/10">RENDIMIENTO<br/>CO2</th>
+                                        <th className="px-3 py-2 text-left font-black uppercase tracking-wider border border-white/10"><LocalizedText text={"DIAS/FEB"} /></th>
+                                        <th className="px-3 py-2 text-center font-black uppercase tracking-wider border border-white/10"><LocalizedText text={"KG.CO2"} /><br/><LocalizedText text={"CONSUMIDO"} /></th>
+                                        <th className="px-3 py-2 text-center font-black uppercase tracking-wider border border-white/10"><LocalizedText text={"KG.CO2.VP"} /></th>
+                                        <th className="px-3 py-2 text-center font-black uppercase tracking-wider border border-white/10"><LocalizedText text={"CON.CO2/1LT"} /></th>
+                                        <th className="px-3 py-2 text-center font-black uppercase tracking-wider border border-white/10"><LocalizedText text={"RENDIMIENTO"} /><br/><LocalizedText text={"CO2"} /></th>
                                       </tr>
                                     </thead>
                                       <tbody>
@@ -1878,7 +1883,7 @@ export function ReportesModule({
                                              const vp = calcularKgCo2ParaFecha(fechaStr);
                                              const conCo2 = consumido > 0 && vp > 0 ? consumido / vp : 0;
                                              const rendimiento = consumido > 0 ? vp / consumido : 0;
-                                             const diaNombre = format(dia, 'EEEE', { locale: es }).toUpperCase();
+                                             const diaNombre = format(dia, 'EEEE', { locale: dateLocale }).toUpperCase();
                                              return (
                                                <tr key={fechaStr} className={cn("border-b border-slate-100", idx % 2 === 0 ? "bg-white" : "bg-slate-50/60")}>
                                                  <td className="px-3 py-1.5 font-bold text-slate-700 border border-slate-100">{diaNombre}</td>
@@ -1891,7 +1896,7 @@ export function ReportesModule({
                                            });
                                          })()}
                                          <tr className="bg-slate-100 font-black text-slate-700">
-                                           <td className="px-3 py-2 border border-slate-200">TOTAL</td>
+                                           <td className="px-3 py-2 border border-slate-200"><LocalizedText text={"TOTAL"} /></td>
                                            <td className="px-3 py-2 text-center border border-slate-200">
                                              {(() => {
                                                const baseDate = insumosFecha || new Date();
@@ -1971,7 +1976,7 @@ export function ReportesModule({
                                 <div className="rounded-2xl border border-slate-200 bg-white overflow-x-auto">
                                   <div className="px-4 py-2 bg-slate-800 text-white flex items-center justify-between">
                                     <div className="font-black text-[11px] uppercase tracking-widest text-center flex-1">
-                                      {format(insumosFecha || new Date(), 'MMMM', { locale: es }).toUpperCase()}
+                                      {format(insumosFecha || new Date(), 'MMMM', { locale: dateLocale }).toUpperCase()}
                                     </div>
                                     <button
                                       onClick={() => generarExcelCo2Mensual()}
@@ -1980,7 +1985,7 @@ export function ReportesModule({
                                       <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                                         <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                                       </svg>
-                                      Excel
+                                      <LocalizedText text={"Excel"} />
                                     </button>
                                     <button
                                       onClick={() => generarPDFCo2Mensual()}
@@ -1989,17 +1994,17 @@ export function ReportesModule({
                                       <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                                         <path strokeLinecap="round" strokeLinejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
                                       </svg>
-                                      PDF
+                                      <LocalizedText text={"PDF"} />
                                     </button>
                                   </div>
                                  <table className="w-full border-collapse text-[11px]">
                                    <thead>
                                      <tr className="bg-slate-700 text-white">
-                                       <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10">FECHA</th>
-                                       <th className="px-2 py-2 text-center font-black uppercase tracking-wider border border-white/10">DIAS/FEB</th>
-                                       <th className="px-2 py-2 text-center font-black uppercase tracking-wider border border-white/10">KG.CO2<br/>CONSUMIDO</th>
-                                       <th className="px-2 py-2 text-center font-black uppercase tracking-wider border border-white/10">KG.CO2.VP</th>
-                                       <th className="px-2 py-2 text-center font-black uppercase tracking-wider border border-white/10">RENDIMIENTO<br/>CO2</th>
+                                       <th className="px-2 py-2 text-left font-black uppercase tracking-wider border border-white/10"><LocalizedText text={"FECHA"} /></th>
+                                       <th className="px-2 py-2 text-center font-black uppercase tracking-wider border border-white/10"><LocalizedText text={"DIAS/FEB"} /></th>
+                                       <th className="px-2 py-2 text-center font-black uppercase tracking-wider border border-white/10"><LocalizedText text={"KG.CO2"} /><br/><LocalizedText text={"CONSUMIDO"} /></th>
+                                       <th className="px-2 py-2 text-center font-black uppercase tracking-wider border border-white/10"><LocalizedText text={"KG.CO2.VP"} /></th>
+                                       <th className="px-2 py-2 text-center font-black uppercase tracking-wider border border-white/10"><LocalizedText text={"RENDIMIENTO"} /><br/><LocalizedText text={"CO2"} /></th>
                                      </tr>
                                    </thead>
                                    <tbody>
@@ -2015,7 +2020,7 @@ export function ReportesModule({
                                          const consumido = getMttoCo2ConsumptionForDate(fechaStr);
                                          const vp = calcularKgCo2ParaFecha(fechaStr);
                                          const rendimiento = consumido > 0 ? vp / consumido : 0;
-                                         const diaNombre = format(dia, 'EEEE', { locale: es }).toUpperCase();
+                                         const diaNombre = format(dia, 'EEEE', { locale: dateLocale }).toUpperCase();
                                          return (
                                            <tr key={fechaStr} className={cn("border-b border-slate-100", idx % 2 === 0 ? "bg-white" : "bg-slate-50/60")}>
                                              <td className="px-2 py-1.5 font-bold text-slate-700 border border-slate-100">{format(dia, 'dd/MM/yyyy')}</td>
@@ -2028,7 +2033,7 @@ export function ReportesModule({
                                        });
                                      })()}
                                      <tr className="bg-slate-100 font-black text-slate-700">
-                                       <td className="px-2 py-2 border border-slate-200" colSpan={2}>TOTAL</td>
+                                       <td className="px-2 py-2 border border-slate-200" colSpan={2}><LocalizedText text={"TOTAL"} /></td>
                                        <td className="px-2 py-2 text-center border border-slate-200">
                                          {(() => {
                                            const baseDate = insumosFecha || new Date();

@@ -1,7 +1,8 @@
 
 "use client";
 
-import { useMemo } from 'react';
+
+import { LocalizedText } from '@/components/LanguageProvider';import { useMemo } from 'react';
 import { format, addDays, startOfDay, endOfDay, isWithinInterval } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { ScheduledTask } from '@/lib/types';
@@ -51,13 +52,13 @@ export function SummaryReport({ tasks, weekStartDate }: SummaryReportProps) {
     <div className="bg-white p-8 max-w-[210mm] mx-auto min-h-screen print:p-8">
       <div className="mb-8 border-b-2 border-slate-900 pb-4 flex justify-between items-end">
         <div>
-          <h1 className="text-2xl font-headline font-bold text-slate-900 uppercase">Resumen de Planificación</h1>
-          <p className="text-slate-500 font-bold uppercase tracking-widest text-[10px] mt-1">Reporte Ejecutivo de Cargas por Línea</p>
+          <h1 className="text-2xl font-headline font-bold text-slate-900 uppercase"><LocalizedText text={"Resumen de Planificación"} /></h1>
+          <p className="text-slate-500 font-bold uppercase tracking-widest text-[10px] mt-1"><LocalizedText text={"Reporte Ejecutivo de Cargas por Línea"} /></p>
         </div>
         <div className="text-right">
-          <p className="text-[9px] font-black text-slate-400 uppercase tracking-[0.2em] mb-1">Confidencial</p>
+          <p className="text-[9px] font-black text-slate-400 uppercase tracking-[0.2em] mb-1"><LocalizedText text={"Confidencial"} /></p>
           <p className="text-[11px] font-bold text-slate-900">
-            Semana del {format(weekStartDate, "dd/MM/yyyy")}
+            <LocalizedText text={"Semana del"} /> {format(weekStartDate, "dd/MM/yyyy")}
           </p>
         </div>
       </div>
@@ -66,8 +67,8 @@ export function SummaryReport({ tasks, weekStartDate }: SummaryReportProps) {
         {LINES.map((lineId) => (
           <div key={lineId} className="break-inside-avoid border rounded-xl overflow-hidden shadow-sm">
             <div className="bg-[#0c1a3d] text-white px-4 py-2.5 flex justify-between items-center">
-              <span className="font-headline font-bold text-[12px] uppercase">LÍNEA {lineId}</span>
-              <span className="text-[10px] font-bold opacity-60 uppercase tracking-widest">CAJAS TOTALES</span>
+              <span className="font-headline font-bold text-[12px] uppercase"><LocalizedText text={"LÍNEA"} /> {lineId}</span>
+              <span className="text-[10px] font-bold opacity-60 uppercase tracking-widest"><LocalizedText text={"CAJAS TOTALES"} /></span>
             </div>
             <Table>
               <TableBody>
@@ -87,7 +88,7 @@ export function SummaryReport({ tasks, weekStartDate }: SummaryReportProps) {
               </TableBody>
               <tfoot className="bg-slate-50/50 border-t-2 border-slate-100">
                 <TableRow className="h-12 hover:bg-transparent">
-                  <TableCell className="px-4 py-2 text-[12px] font-black uppercase text-slate-900">TOTAL SEMANA</TableCell>
+                  <TableCell className="px-4 py-2 text-[12px] font-black uppercase text-slate-900"><LocalizedText text={"TOTAL SEMANA"} /></TableCell>
                   <TableCell className="px-4 py-2 text-right font-black text-primary text-[15px] tabular-nums">
                     {Math.round(
                       weekDays.reduce((acc, day) => acc + calculateDailyTotal(lineId, day), 0)

@@ -1,6 +1,7 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+
+import { LocalizedText } from '@/components/LanguageProvider';import { useMemo, useState } from 'react';
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -193,11 +194,11 @@ export function SeguimientoLineaTable({
         <div className="flex items-center gap-2">
           {filasAuto.length > 0 && (
             <span className="text-[9px] font-black uppercase tracking-widest text-emerald-600 bg-emerald-50 border border-emerald-200 rounded-full px-3 py-1">
-              Auto · Carga Prodt
+              <LocalizedText text={"Auto · Carga Prodt"} />
             </span>
           )}
           <div className="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-2 py-1.5">
-            <label className="text-[9px] font-black uppercase tracking-widest text-slate-500">Sabor</label>
+            <label className="text-[9px] font-black uppercase tracking-widest text-slate-500"><LocalizedText text={"Sabor"} /></label>
             <select
               value={saborFilter}
               onChange={(e) => setSaborFilter(e.target.value)}
@@ -396,7 +397,7 @@ export function SeguimientoLineaTable({
           {(filteredData.length > 0 || filteredFilasAuto.length > 0) && (
             <TableFooter>
               <TableRow className="hover:bg-transparent bg-transparent">
-                <TableCell colSpan={5} className="text-right font-black text-[10px] uppercase tracking-widest text-slate-700 py-4 pl-5 border-t-2 border-slate-200">TOTALES</TableCell>
+                <TableCell colSpan={5} className="text-right font-black text-[10px] uppercase tracking-widest text-slate-700 py-4 pl-5 border-t-2 border-slate-200"><LocalizedText text={"TOTALES"} /></TableCell>
                 <TableCell className="text-center font-black text-[11px] text-sky-700 py-4 border-t-2 border-slate-200">{totales.cajasPlanificadas}</TableCell>
                 <TableCell className="text-center font-black text-[11px] text-sky-700 py-4 border-t-2 border-slate-200">{totales.cajasCompletadas}</TableCell>
                 <TableCell className="text-center font-black text-[11px] text-sky-700 py-4 border-t-2 border-slate-200">{totales.diferencia}</TableCell>

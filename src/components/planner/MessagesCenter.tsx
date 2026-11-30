@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useMemo, useRef } from "react";
+
+import { LocalizedText , useLanguage } from '@/components/LanguageProvider';import { useState, useMemo, useRef } from "react";
 import {
   Bell,
   Send,
@@ -79,6 +80,7 @@ function isMessageRecipientGroup(value: unknown): value is MessageRecipientGroup
 }
 
 export function MessagesCenter({ user, canSendMessages }: MessagesCenterProps) {
+  const { dateLocale, translate } = useLanguage();
   const userId = user?.id;
   const canManageGroups = userId === "demon";
   const { messages, unreadCount, markAsRead, markAllAsRead, reload } = useMessagesStore(userId);
@@ -269,7 +271,7 @@ export function MessagesCenter({ user, canSendMessages }: MessagesCenterProps) {
         <button
           type="button"
           className="relative h-9 w-9 rounded-xl border border-slate-200 bg-white flex items-center justify-center text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-none active:scale-95 no-print"
-          aria-label="Mensajes"
+          aria-label={translate("Mensajes")}
         >
           <Bell className="h-4 w-4" />
           {unreadCount > 0 && (
@@ -283,7 +285,7 @@ export function MessagesCenter({ user, canSendMessages }: MessagesCenterProps) {
         <div className="flex items-center justify-between px-3 h-11 border-b border-slate-100 bg-slate-50">
           <div className="flex items-center gap-2">
             <Bell className="h-4 w-4 text-slate-500" />
-            <span className="font-black text-[11px] uppercase tracking-widest text-slate-700">Mensajes</span>
+            <span className="font-black text-[11px] uppercase tracking-widest text-slate-700"><LocalizedText text={"Mensajes"} /></span>
           </div>
           {unreadCount > 0 && (
             <button
@@ -291,7 +293,7 @@ export function MessagesCenter({ user, canSendMessages }: MessagesCenterProps) {
               onClick={() => void markAllAsRead()}
               className="flex items-center gap-1 text-[10px] font-bold text-primary hover:underline"
             >
-              <CheckCheck className="h-3.5 w-3.5" /> Marcar leídos
+              <CheckCheck className="h-3.5 w-3.5" /> <LocalizedText text={"Marcar leídos"} />
             </button>
           )}
         </div>
@@ -313,12 +315,12 @@ export function MessagesCenter({ user, canSendMessages }: MessagesCenterProps) {
         {canManageGroups && managingGroups && (
           <div className="p-3 space-y-2 border-b border-slate-100">
             <p className="text-[11px] font-black uppercase tracking-wide text-slate-700">
-              Grupo para notificaciones
+              <LocalizedText text={"Grupo para notificaciones"} />
             </p>
             <Input
               value={groupName}
               onChange={(event) => setGroupName(event.target.value)}
-              placeholder="Nombre del grupo"
+              placeholder={translate("Nombre del grupo")}
               maxLength={60}
               className="h-9 text-[12px] font-bold"
             />
@@ -346,11 +348,11 @@ export function MessagesCenter({ user, canSendMessages }: MessagesCenterProps) {
               ))}
             </div>
             <p className="text-[10px] font-bold text-slate-400">
-              {groupMembers.length} usuarios seleccionados
+              {groupMembers.length} <LocalizedText text={"usuarios seleccionados"} />
             </p>
             {recipientGroups.length > 0 && (
               <p className="text-[10px] text-slate-500">
-                Grupos existentes: {recipientGroups.map((group) => group.name).join(", ")}
+                <LocalizedText text={"Grupos existentes:"} /> {recipientGroups.map((group) => group.name).join(", ")}
               </p>
             )}
             <Button
@@ -370,7 +372,7 @@ export function MessagesCenter({ user, canSendMessages }: MessagesCenterProps) {
             onClick={startNewMessage}
             className="w-full flex items-center justify-center gap-2 h-10 text-[11px] font-black uppercase tracking-widest text-primary border-b border-slate-100 hover:bg-primary/5 transition-none"
           >
-            <UserPlus className="h-4 w-4" /> Nuevo mensaje
+            <UserPlus className="h-4 w-4" /> <LocalizedText text={"Nuevo mensaje"} />
           </button>
         )}
 
@@ -378,20 +380,20 @@ export function MessagesCenter({ user, canSendMessages }: MessagesCenterProps) {
           <div className="p-3 space-y-2 border-b border-slate-100">
             {replyingTo && (
               <p className="text-[10px] font-semibold text-slate-500">
-                Respondiendo a {replyingTo.senderName}. La respuesta se enviará solo a esta persona.
+                <LocalizedText text={"Respondiendo a"} /> {replyingTo.senderName}<LocalizedText text={". La respuesta se enviará solo a esta persona."} />
               </p>
             )}
             <Input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="Título del mensaje"
+              placeholder={translate("Título del mensaje")}
               className="h-9 text-[12px] font-bold"
             />
             <Textarea
               ref={messageInputRef}
               value={text}
               onChange={(e) => setText(e.target.value)}
-              placeholder="Escribe el mensaje..."
+              placeholder={translate("Escribe el mensaje...")}
               className="min-h-[70px] text-[12px] resize-none"
             />
             <div>
@@ -402,13 +404,13 @@ export function MessagesCenter({ user, canSendMessages }: MessagesCenterProps) {
                 onClick={() => setEmojiPickerOpen((open) => !open)}
                 className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 px-2 text-[11px] font-bold text-slate-600 hover:bg-slate-50"
               >
-                <span aria-hidden="true">😊</span> Emojis
+                <span aria-hidden="true">😊</span> <LocalizedText text={"Emojis"} />
               </button>
               {emojiPickerOpen && (
                 <div
                   id="message-emoji-picker"
                   role="group"
-                  aria-label="Selecciona un emoji"
+                  aria-label={translate("Selecciona un emoji")}
                   className="mt-2 grid grid-cols-6 gap-1 rounded-lg border border-slate-200 bg-white p-2"
                 >
                   {MESSAGE_EMOJIS.map(({ emoji, label }) => (
@@ -432,10 +434,10 @@ export function MessagesCenter({ user, canSendMessages }: MessagesCenterProps) {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="info" className="text-[11px]">Info</SelectItem>
-                  <SelectItem value="warning" className="text-[11px]">Aviso</SelectItem>
-                  <SelectItem value="success" className="text-[11px]">Éxito</SelectItem>
-                  <SelectItem value="error" className="text-[11px]">Error</SelectItem>
+                  <SelectItem value="info" className="text-[11px]"><LocalizedText text={"Info"} /></SelectItem>
+                  <SelectItem value="warning" className="text-[11px]"><LocalizedText text={"Aviso"} /></SelectItem>
+                  <SelectItem value="success" className="text-[11px]"><LocalizedText text={"Éxito"} /></SelectItem>
+                  <SelectItem value="error" className="text-[11px]"><LocalizedText text={"Error"} /></SelectItem>
                 </SelectContent>
               </Select>
               {!replyingTo && (
@@ -444,13 +446,13 @@ export function MessagesCenter({ user, canSendMessages }: MessagesCenterProps) {
                   onValueChange={(v) => setRecipientMode(v as "all" | "selected" | "group")}
                 >
                   <SelectTrigger className="h-9 flex-1 text-[11px] font-bold">
-                    <SelectValue placeholder="Destinatarios" />
+                    <SelectValue placeholder={translate("Destinatarios")} />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all" className="text-[11px]">Todos</SelectItem>
-                    <SelectItem value="selected" className="text-[11px]">Seleccionar...</SelectItem>
+                    <SelectItem value="all" className="text-[11px]"><LocalizedText text={"Todos"} /></SelectItem>
+                    <SelectItem value="selected" className="text-[11px]"><LocalizedText text={"Seleccionar..."} /></SelectItem>
                     {recipientGroups.length > 0 && (
-                      <SelectItem value="group" className="text-[11px]">Grupo guardado</SelectItem>
+                      <SelectItem value="group" className="text-[11px]"><LocalizedText text={"Grupo guardado"} /></SelectItem>
                     )}
                   </SelectContent>
                 </Select>
@@ -459,7 +461,7 @@ export function MessagesCenter({ user, canSendMessages }: MessagesCenterProps) {
             {!replyingTo && recipientMode === "group" && (
               <Select value={selectedGroupId} onValueChange={setSelectedGroupId}>
                 <SelectTrigger className="h-9 w-full text-[11px] font-bold">
-                  <SelectValue placeholder="Selecciona un grupo" />
+                  <SelectValue placeholder={translate("Selecciona un grupo")} />
                 </SelectTrigger>
                 <SelectContent>
                   {recipientGroups.map((group) => (
@@ -489,7 +491,7 @@ export function MessagesCenter({ user, canSendMessages }: MessagesCenterProps) {
               </div>
             )}
             <p className="text-[10px] font-bold text-slate-400 truncate">
-              Para: {replyingTo ? replyingTo.senderName : recipientsLabel}
+              <LocalizedText text={"Para:"} /> {replyingTo ? replyingTo.senderName : recipientsLabel}
             </p>
             <div className="flex items-center gap-2">
               <Button
@@ -509,7 +511,7 @@ export function MessagesCenter({ user, canSendMessages }: MessagesCenterProps) {
                 }}
                 className="h-9 px-3 text-[11px] font-bold text-slate-500"
               >
-                Cancelar
+                <LocalizedText text={"Cancelar"} />
               </Button>
             </div>
           </div>
@@ -519,7 +521,7 @@ export function MessagesCenter({ user, canSendMessages }: MessagesCenterProps) {
           {messages.length === 0 ? (
             <div className="py-10 px-4 text-center">
               <Users className="h-8 w-8 mx-auto text-slate-300 mb-2" />
-              <p className="text-[11px] font-bold text-slate-400">Sin mensajes</p>
+              <p className="text-[11px] font-bold text-slate-400"><LocalizedText text={"Sin mensajes"} /></p>
             </div>
           ) : (
             messages.map((m) => {
@@ -542,10 +544,10 @@ export function MessagesCenter({ user, canSendMessages }: MessagesCenterProps) {
                   <p className="text-[11px] text-slate-600 mt-1 whitespace-pre-wrap leading-snug">{m.message}</p>
                   <div className="flex items-center justify-between mt-1.5">
                     <span className="text-[9px] font-bold text-slate-400 truncate">
-                      de {m.senderName}
+                      <LocalizedText text={"de"} /> {m.senderName}
                     </span>
                     <span className="text-[9px] font-bold text-slate-400 shrink-0">
-                      {formatDistanceToNow(new Date(m.createdAt), { addSuffix: true, locale: es })}
+                      {formatDistanceToNow(new Date(m.createdAt), { addSuffix: true, locale: dateLocale })}
                     </span>
                   </div>
                   {canSendMessages && m.senderId !== userId && (
@@ -554,7 +556,7 @@ export function MessagesCenter({ user, canSendMessages }: MessagesCenterProps) {
                       onClick={() => handleReply(m)}
                       className="mt-2 inline-flex items-center gap-1 text-[10px] font-black text-primary hover:underline"
                     >
-                      <Reply className="h-3 w-3" /> Responder
+                      <Reply className="h-3 w-3" /> <LocalizedText text={"Responder"} />
                     </button>
                   )}
                 </div>
