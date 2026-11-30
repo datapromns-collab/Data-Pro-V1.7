@@ -1,3 +1,5 @@
+'use client';
+
 import { LocalizedText , useLanguage } from '@/components/LanguageProvider';
 export default function Loading() {
   const { translate } = useLanguage();
