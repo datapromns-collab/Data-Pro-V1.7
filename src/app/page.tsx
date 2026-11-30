@@ -2472,15 +2472,18 @@ export default function PlannerPage() {
   const [resumenMensualTendenciasInicio, setResumenMensualTendenciasInicio] = useState(() => format(new Date(), 'yyyy-MM'));
   const [resumenMensualTendenciasFin, setResumenMensualTendenciasFin] = useState(() => format(new Date(), 'yyyy-MM'));
   const [resumenMensualPtSubTab, setResumenMensualPtSubTab] = useState<'TDiurno' | 'TNocturno'>('TDiurno');
+  const resumenSemanalFechaInicio = useMemo(
+    () => startOfWeek(resumenSemanalWeekStartDate, { weekStartsOn: 1 }),
+    [resumenSemanalWeekStartDate]
+  );
+  const resumenMensualFechaInicio = useMemo(() => startOfMonth(resumenMensualDate), [resumenMensualDate]);
   const resumenSemanalWeekDates = useMemo(() => {
-    const weekStart = startOfWeek(resumenSemanalWeekStartDate, { weekStartsOn: 1 });
-    return Array.from({ length: 7 }, (_, index) => format(addDays(weekStart, index), 'yyyy-MM-dd'));
-  }, [resumenSemanalWeekStartDate]);
+    return Array.from({ length: 7 }, (_, index) => format(addDays(resumenSemanalFechaInicio, index), 'yyyy-MM-dd'));
+  }, [resumenSemanalFechaInicio]);
   const resumenMensualFechas = useMemo(() => {
-    const inicio = startOfMonth(resumenMensualDate);
-    return eachDayOfInterval({ start: inicio, end: endOfMonth(resumenMensualDate) })
+    return eachDayOfInterval({ start: resumenMensualFechaInicio, end: endOfMonth(resumenMensualDate) })
       .map((day) => format(day, 'yyyy-MM-dd'));
-  }, [resumenMensualDate]);
+  }, [resumenMensualFechaInicio, resumenMensualDate]);
   const resumenSemanalTendenciasRango = useMemo(() => {
     const inicio = obtenerInicioSemanaISO(resumenSemanalTendenciasInicio);
     const fin = obtenerInicioSemanaISO(resumenSemanalTendenciasFin);
@@ -2502,9 +2505,9 @@ export default function PlannerPage() {
   const reporteDataRangeKey = useMemo(() => {
     if (activeModule !== 'planta') return '';
 
-    const semanaInicio = startOfWeek(resumenSemanalWeekStartDate, { weekStartsOn: 1 });
+    const semanaInicio = resumenSemanalFechaInicio;
     const semanaFin = addDays(semanaInicio, 6);
-    const mesInicio = startOfMonth(resumenMensualDate);
+    const mesInicio = resumenMensualFechaInicio;
     const rangoSemanal = [
       format(semanaInicio, 'yyyy-MM-dd'),
       format(semanaFin, 'yyyy-MM-dd'),
@@ -2530,8 +2533,8 @@ export default function PlannerPage() {
     activeModule,
     activeTab,
     reporteDiarioFecha,
-    resumenSemanalWeekStartDate,
-    resumenMensualDate,
+    resumenSemanalFechaInicio,
+    resumenMensualFechaInicio,
   ]);
 
   useEffect(() => {
@@ -2811,6 +2814,66 @@ export default function PlannerPage() {
     });
   }, [allTasks]);
   const reportePlanificadasPorDia = useMemo(() => getPlanificadasPorDia(reporteTasks), [reporteTasks]);
+  const resumenSemanalTotales = useMemo(() => {
+    if (activeModule !== 'planta' || activeTab !== 'resumen-semanal' || resumenSemanalSubTab !== 'resumen') return null;
+    return calcularTotalesDiario(
+      allInformesOperacionales,
+      reporteTasks,
+      realProduction,
+      lineSpeeds,
+      resumenSemanalFechaInicio,
+      reportePlanificadasPorDia,
+      allOrdenesTrabajo,
+      resumenSemanalWeekDates,
+      allOrdenesSap,
+      'DIARIO',
+      lineSpeedHistory
+    );
+  }, [
+    activeModule,
+    activeTab,
+    resumenSemanalSubTab,
+    allInformesOperacionales,
+    reporteTasks,
+    realProduction,
+    lineSpeeds,
+    resumenSemanalFechaInicio,
+    reportePlanificadasPorDia,
+    allOrdenesTrabajo,
+    resumenSemanalWeekDates,
+    allOrdenesSap,
+    lineSpeedHistory,
+  ]);
+  const resumenMensualTotales = useMemo(() => {
+    if (activeModule !== 'planta' || activeTab !== 'resumen-mensual' || resumenMensualSubTab !== 'mes') return null;
+    return calcularTotalesDiario(
+      allInformesOperacionales,
+      reporteTasks,
+      realProduction,
+      lineSpeeds,
+      resumenMensualFechaInicio,
+      reportePlanificadasPorDia,
+      allOrdenesTrabajo,
+      resumenMensualFechas,
+      allOrdenesSap,
+      'DIARIO',
+      lineSpeedHistory
+    );
+  }, [
+    activeModule,
+    activeTab,
+    resumenMensualSubTab,
+    allInformesOperacionales,
+    reporteTasks,
+    realProduction,
+    lineSpeeds,
+    resumenMensualFechaInicio,
+    reportePlanificadasPorDia,
+    allOrdenesTrabajo,
+    resumenMensualFechas,
+    allOrdenesSap,
+    lineSpeedHistory,
+  ]);
 
   const planificadasTablaDiario = useMemo(() => {
     const tabla: Record<string, Record<number, number>> = {};
@@ -4280,7 +4343,7 @@ export default function PlannerPage() {
             <div className="space-y-6 flex-1 overflow-y-auto">
               
                <section className="space-y-2">
-                 <p className="px-2 text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Módulos</p>
+                 <p className="px-2 text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">{translate('Módulos')}</p>
                  <div className="flex flex-col gap-2">
                     {(hasAccess(user.id, 'planning') || user?.id === 'cal.mds') && (
                      <Button 
@@ -4291,7 +4354,7 @@ export default function PlannerPage() {
                        <div className={iconContainerClass(activeModule === 'planning')}>
                          <GanttChartSquare className="h-4 w-4" />
                        </div>
-                       <span className="uppercase text-[10px] font-black tracking-tight">Planificación</span>
+                       <span className="uppercase text-[10px] font-black tracking-tight">{translate('Planificación')}</span>
                      </Button>
                    )}
 
@@ -4304,7 +4367,7 @@ export default function PlannerPage() {
                         <div className={iconContainerClass(activeModule === 'management')}>
                           <BarChart3 className="h-4 w-4" />
                         </div>
-                        <span className="uppercase text-[10px] font-black tracking-tight">Gestión</span>
+                        <span className="uppercase text-[10px] font-black tracking-tight">{translate('Gestión')}</span>
                       </Button>
                     )}
 
@@ -4317,7 +4380,7 @@ export default function PlannerPage() {
                         <div className={iconContainerClass(activeModule === 'insumos')}>
                           <BarChart3 className="h-4 w-4" />
                         </div>
-                        <span className="uppercase text-[10px] font-black tracking-tight">Reportes</span>
+                        <span className="uppercase text-[10px] font-black tracking-tight">{translate('Reportes')}</span>
                       </Button>
                     )}
 
@@ -4330,7 +4393,7 @@ export default function PlannerPage() {
                         <div className={iconContainerClass(activeModule === 'jarabes')}>
                           <Droplets className="h-4 w-4" />
                         </div>
-                        <span className="uppercase text-[10px] font-black tracking-tight">Jarabes</span>
+                        <span className="uppercase text-[10px] font-black tracking-tight">{translate('Jarabes')}</span>
                       </Button>
                     )}
 
@@ -4343,7 +4406,7 @@ export default function PlannerPage() {
                        <div className={iconContainerClass(activeModule === 'raw-materials')}>
                          <Box className="h-4 w-4" />
                        </div>
-                       <span className="uppercase text-[10px] font-black tracking-tight">Materia Prima</span>
+                       <span className="uppercase text-[10px] font-black tracking-tight">{translate('Materia Prima')}</span>
                      </Button>
                    )}
 
@@ -4356,7 +4419,7 @@ export default function PlannerPage() {
                        <div className={iconContainerClass(activeModule === 'recipes')}>
                          <FlaskConical className="h-4 w-4" />
                        </div>
-                       <span className="uppercase text-[10px] font-black tracking-tight">Recetas</span>
+                       <span className="uppercase text-[10px] font-black tracking-tight">{translate('Recetas')}</span>
                      </Button>
                    )}
 
@@ -4369,7 +4432,7 @@ export default function PlannerPage() {
                         <div className={iconContainerClass(activeModule === 'planta')}>
                           <Factory className="h-4 w-4" />
                         </div>
-                        <span className="uppercase text-[10px] font-black tracking-tight">Planta</span>
+                        <span className="uppercase text-[10px] font-black tracking-tight">{translate('Planta')}</span>
                       </Button>
                       )}
 
@@ -4382,7 +4445,7 @@ export default function PlannerPage() {
                         <div className={iconContainerClass(activeModule === 'produccion')}>
                           <Gauge className="h-4 w-4" />
                         </div>
-                        <span className="uppercase text-[10px] font-black tracking-tight">Producción</span>
+                        <span className="uppercase text-[10px] font-black tracking-tight">{translate('Producción')}</span>
                       </Button>
                       )}
 
@@ -4395,7 +4458,7 @@ export default function PlannerPage() {
                         <div className={iconContainerClass(activeModule === 'procesos')}>
                           <Settings className="h-4 w-4" />
                         </div>
-                        <span className="uppercase text-[10px] font-black tracking-tight">Procesos</span>
+                        <span className="uppercase text-[10px] font-black tracking-tight">{translate('Procesos')}</span>
                       </Button>
                       )}
 
@@ -4408,7 +4471,7 @@ export default function PlannerPage() {
                         <div className={iconContainerClass(activeModule === 'calidad')}>
                           <CheckSquare className="h-4 w-4" />
                         </div>
-                        <span className="uppercase text-[10px] font-black tracking-tight">Calidad</span>
+                        <span className="uppercase text-[10px] font-black tracking-tight">{translate('Calidad')}</span>
                       </Button>
                       )}
 
@@ -4434,7 +4497,7 @@ export default function PlannerPage() {
                       <div className={iconContainerClass(activeModule === 'logistica')}>
                         <Truck className="h-4 w-4" />
                       </div>
-                      <span className="uppercase text-[10px] font-black tracking-tight">Logística</span>
+                      <span className="uppercase text-[10px] font-black tracking-tight">{translate('Logística')}</span>
                     </Button>
                     )}
 
@@ -4447,7 +4510,7 @@ export default function PlannerPage() {
                      <div className={iconContainerClass(activeModule === 'ventas')}>
                        <TrendingUp className="h-4 w-4" />
                      </div>
-                     <span className="uppercase text-[10px] font-black tracking-tight">Ventas</span>
+                     <span className="uppercase text-[10px] font-black tracking-tight">{translate('Ventas')}</span>
                    </Button>
                    )}
 
@@ -4460,7 +4523,7 @@ export default function PlannerPage() {
                      <div className={iconContainerClass(activeModule === 'purchasing')}>
                        <ShoppingCart className="h-4 w-4" />
                      </div>
-                     <span className="uppercase text-[10px] font-black tracking-tight">Compras</span>
+                     <span className="uppercase text-[10px] font-black tracking-tight">{translate('Compras')}</span>
                    </Button>
                    )}
 
@@ -4473,7 +4536,7 @@ export default function PlannerPage() {
                        <div className={iconContainerClass(activeModule === 'ordenes-sap')}>
                          <ClipboardList className="h-4 w-4" />
                        </div>
-                       <span className="uppercase text-[10px] font-black tracking-tight">Órdenes SAP</span>
+                       <span className="uppercase text-[10px] font-black tracking-tight">{translate('Órdenes SAP')}</span>
                      </Button>
                    )}
 
@@ -4486,7 +4549,7 @@ export default function PlannerPage() {
                       <div className={iconContainerClass(activeModule === 'seguimiento')}>
                         <Activity className="h-4 w-4" />
                       </div>
-                      <span className="uppercase text-[10px] font-black tracking-tight">Seguimiento</span>
+                      <span className="uppercase text-[10px] font-black tracking-tight">{translate('Seguimiento')}</span>
                     </Button>
                     )}
 
@@ -4499,7 +4562,7 @@ export default function PlannerPage() {
                       <div className={iconContainerClass(activeModule === 'permissions')}>
                         <Shield className="h-4 w-4" />
                       </div>
-                      <span className="uppercase text-[10px] font-black tracking-tight">Permisos</span>
+                      <span className="uppercase text-[10px] font-black tracking-tight">{translate('Permisos')}</span>
                      </Button>
                                           )}
                                        </div>
@@ -6282,7 +6345,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                 {resumenSemanalSubTab === 'resumen' && (
                                   <div className="flex flex-col gap-3">
                                     <div className="text-[10px] font-black uppercase tracking-widest text-slate-500">
-                                      <LocalizedText text={"Semana"} /> {getISOWeek(resumenSemanalWeekStartDate)} · {format(startOfWeek(resumenSemanalWeekStartDate, { weekStartsOn: 1 }), 'dd/MM/yyyy')} <LocalizedText text={"al"} /> {format(addDays(startOfWeek(resumenSemanalWeekStartDate, { weekStartsOn: 1 }), 6), 'dd/MM/yyyy')}
+                                      <LocalizedText text={"Semana"} /> {getISOWeek(resumenSemanalWeekStartDate)} · {format(resumenSemanalFechaInicio, 'dd/MM/yyyy')} <LocalizedText text={"al"} /> {format(addDays(resumenSemanalFechaInicio, 6), 'dd/MM/yyyy')}
                                     </div>
                                     <ReporteTurnoTabla
                                       informesOperacionales={allInformesOperacionales}
@@ -6291,7 +6354,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                       lineSpeeds={lineSpeeds}
                                       lineSpeedHistory={lineSpeedHistory}
                                       turno="DIARIO"
-                                      fecha={startOfWeek(resumenSemanalWeekStartDate, { weekStartsOn: 1 })}
+                                      fecha={resumenSemanalFechaInicio}
                                       semanaFechas={resumenSemanalWeekDates}
                                       planificadasPorDia={reportePlanificadasPorDia}
                                       ordenes={allOrdenesTrabajo}
@@ -6300,20 +6363,8 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                       ordenesSap={allOrdenesSap}
                                       periodLabel={`Acumulado Semana ${getISOWeek(resumenSemanalWeekStartDate)}`}
                                     />
-                                    {(() => {
-                                      const row = calcularTotalesDiario(
-                                        allInformesOperacionales,
-                                        reporteTasks,
-                                        realProduction,
-                                        lineSpeeds,
-                                        startOfWeek(resumenSemanalWeekStartDate, { weekStartsOn: 1 }),
-                                        reportePlanificadasPorDia,
-                                        allOrdenesTrabajo,
-                                        resumenSemanalWeekDates,
-                                        allOrdenesSap,
-                                        'DIARIO',
-                                        lineSpeedHistory
-                                      );
+                                    {resumenSemanalTotales && (() => {
+                                      const row = resumenSemanalTotales;
                                       const totalPlanificado = (Number(row.totalPlanificadoTD) || 0) + (Number(row.totalPlanificadoTN) || 0);
                                       const totalAlcance = (Number(row.totalAlcanceTD) || 0) + (Number(row.totalAlcanceTN) || 0);
                                       const cumplimientoTotal = totalPlanificado > 0
@@ -6352,7 +6403,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                       realProduction={realProduction}
                                       lineSpeeds={lineSpeeds}
                                       lineSpeedHistory={lineSpeedHistory}
-                                      fecha={startOfWeek(resumenSemanalWeekStartDate, { weekStartsOn: 1 })}
+                                      fecha={resumenSemanalFechaInicio}
                                       semanaFechas={resumenSemanalWeekDates}
                                       planificadasPorDia={reportePlanificadasPorDia}
                                       ordenes={allOrdenesTrabajo}
@@ -6390,7 +6441,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                          lineSpeeds={lineSpeeds}
                                          lineSpeedHistory={lineSpeedHistory}
                                          turno="DIURNO"
-                                         fecha={startOfWeek(resumenSemanalWeekStartDate, { weekStartsOn: 1 })}
+                                         fecha={resumenSemanalFechaInicio}
                                          semanaFechas={resumenSemanalWeekDates}
                                          planificadasPorDia={reportePlanificadasPorDia}
                                          ordenes={allOrdenesTrabajo}
@@ -6405,7 +6456,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                          realProduction={realProduction}
                                          lineSpeeds={lineSpeeds}
                                          lineSpeedHistory={lineSpeedHistory}
-                                         fecha={startOfWeek(resumenSemanalWeekStartDate, { weekStartsOn: 1 })}
+                                         fecha={resumenSemanalFechaInicio}
                                          semanaFechas={resumenSemanalWeekDates}
                                          planificadasPorDia={reportePlanificadasPorDia}
                                          ordenes={allOrdenesTrabajo}
@@ -6422,7 +6473,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                          lineSpeeds={lineSpeeds}
                                          lineSpeedHistory={lineSpeedHistory}
                                          turno="NOCTURNO"
-                                         fecha={startOfWeek(resumenSemanalWeekStartDate, { weekStartsOn: 1 })}
+                                         fecha={resumenSemanalFechaInicio}
                                          semanaFechas={resumenSemanalWeekDates}
                                          planificadasPorDia={reportePlanificadasPorDia}
                                          ordenes={allOrdenesTrabajo}
@@ -6437,7 +6488,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                          realProduction={realProduction}
                                          lineSpeeds={lineSpeeds}
                                          lineSpeedHistory={lineSpeedHistory}
-                                         fecha={startOfWeek(resumenSemanalWeekStartDate, { weekStartsOn: 1 })}
+                                         fecha={resumenSemanalFechaInicio}
                                          semanaFechas={resumenSemanalWeekDates}
                                          planificadasPorDia={reportePlanificadasPorDia}
                                          ordenes={allOrdenesTrabajo}
@@ -6558,7 +6609,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                    lineSpeeds={lineSpeeds}
                                    lineSpeedHistory={lineSpeedHistory}
                                    turno="DIARIO"
-                                   fecha={startOfMonth(resumenMensualDate)}
+                                   fecha={resumenMensualFechaInicio}
                                    semanaFechas={resumenMensualFechas}
                                    planificadasPorDia={reportePlanificadasPorDia}
                                    ordenes={allOrdenesTrabajo}
@@ -6566,21 +6617,10 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                    allTasks={reporteTasks}
                                    ordenesSap={allOrdenesSap}
                                    periodLabel={`Acumulado ${format(resumenMensualDate, 'MMMM yyyy', { locale: dateLocale })}`}
+                                   mostrarBotonesCopiarColumnas={user?.id === 'demon' || user?.id === 'jaime.r'}
                                  />
-                                 {(() => {
-                                   const row = calcularTotalesDiario(
-                                     allInformesOperacionales,
-                                     reporteTasks,
-                                     realProduction,
-                                     lineSpeeds,
-                                     startOfMonth(resumenMensualDate),
-                                     reportePlanificadasPorDia,
-                                     allOrdenesTrabajo,
-                                     resumenMensualFechas,
-                                     allOrdenesSap,
-                                     'DIARIO',
-                                     lineSpeedHistory
-                                   );
+                                 {resumenMensualTotales && (() => {
+                                   const row = resumenMensualTotales;
                                    const totalPlanificado = (Number(row.totalPlanificadoTD) || 0) + (Number(row.totalPlanificadoTN) || 0);
                                    const totalAlcance = (Number(row.totalAlcanceTD) || 0) + (Number(row.totalAlcanceTN) || 0);
                                    const cumplimientoTotal = totalPlanificado > 0
@@ -6619,11 +6659,13 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                    realProduction={realProduction}
                                    lineSpeeds={lineSpeeds}
                                    lineSpeedHistory={lineSpeedHistory}
-                                   fecha={startOfMonth(resumenMensualDate)}
+                                   fecha={resumenMensualFechaInicio}
                                    semanaFechas={resumenMensualFechas}
                                    planificadasPorDia={reportePlanificadasPorDia}
                                    ordenes={allOrdenesTrabajo}
                                    ordenesSap={allOrdenesSap}
+                                   mostrarTotales
+                                   mostrarBotonesCopiarColumnas={user?.id === 'demon' || user?.id === 'jaime.r'}
                                  />
                                </div>
                              )}
@@ -6654,7 +6696,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                      lineSpeeds={lineSpeeds}
                                      lineSpeedHistory={lineSpeedHistory}
                                      turno={resumenMensualPtSubTab === 'TDiurno' ? 'DIURNO' : 'NOCTURNO'}
-                                     fecha={startOfMonth(resumenMensualDate)}
+                                     fecha={resumenMensualFechaInicio}
                                      semanaFechas={resumenMensualFechas}
                                      planificadasPorDia={reportePlanificadasPorDia}
                                      ordenes={allOrdenesTrabajo}
@@ -6669,7 +6711,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                      realProduction={realProduction}
                                      lineSpeeds={lineSpeeds}
                                      lineSpeedHistory={lineSpeedHistory}
-                                     fecha={startOfMonth(resumenMensualDate)}
+                                     fecha={resumenMensualFechaInicio}
                                      semanaFechas={resumenMensualFechas}
                                      planificadasPorDia={reportePlanificadasPorDia}
                                      ordenes={allOrdenesTrabajo}
@@ -9377,6 +9419,40 @@ function clasificarParada(tipo: string): string {
   return 'operacionales';
 }
 
+function indexarOrdenesSapPorLineaYFecha(ordenesSap: any[] | undefined, fechas: string[]) {
+  const fechasIncluidas = new Set(fechas);
+  const alcancePorLinea = new Map<number, { diurno: number; nocturno: number }>();
+  const cajasPorLineaFecha = new Map<string, { diurno: number; nocturno: number }>();
+
+  (ordenesSap || []).forEach((orden: any) => {
+    const linea = Number(orden?.linea);
+    if (!Number.isInteger(linea) || linea < 1 || linea > 7 || !Array.isArray(orden?.dias)) return;
+    const fechasOrdenVistas = new Set<string>();
+
+    orden.dias.forEach((dia: any) => {
+      const fechaDia = String(dia?.fechaInicio || '');
+      if (!dia || !fechasIncluidas.has(fechaDia)) return;
+
+      const diurno = (Number(dia.cajas1) || 0) + (Number(dia.cajas2) || 0) + (Number(dia.cajas3) || 0);
+      const nocturno = Number(dia.cajas4) || 0;
+      const alcanceLinea = alcancePorLinea.get(linea) || { diurno: 0, nocturno: 0 };
+      alcanceLinea.diurno += diurno;
+      alcanceLinea.nocturno += nocturno;
+      alcancePorLinea.set(linea, alcanceLinea);
+
+      if (fechasOrdenVistas.has(fechaDia)) return;
+      fechasOrdenVistas.add(fechaDia);
+      const key = `${linea}|${fechaDia}`;
+      const cajasFecha = cajasPorLineaFecha.get(key) || { diurno: 0, nocturno: 0 };
+      cajasFecha.diurno += diurno;
+      cajasFecha.nocturno += nocturno;
+      cajasPorLineaFecha.set(key, cajasFecha);
+    });
+  });
+
+  return { alcancePorLinea, cajasPorLineaFecha };
+}
+
 function calcularTotalesDiario(informesOperacionales: any[], tasks: any[], realProduction: any, lineSpeeds: any, fecha?: Date, planificadasPorDia?: Record<string, Record<string, Record<number, { diurno: number, nocturno: number }>>>, ordenes?: any[], semanaFechas?: string[], ordenesSap?: any[], turno: 'DIURNO' | 'NOCTURNO' | 'DIARIO' = 'DIARIO', lineSpeedHistory: Record<string, Record<string, number>> = {}) {
   let informeDelDia: any[] = [];
   let diaPlanificada: any = {};
@@ -9408,6 +9484,10 @@ function calcularTotalesDiario(informesOperacionales: any[], tasks: any[], realP
   const fechaFiltro = (semanaFechas && semanaFechas.length > 0) ? semanaFechas : [targetDate];
   const horasProgramadasCalc = getHorasProgramadasPorDia(tasks, fechaFiltro, turno);
   const horasProgramadasAjustadas = ajustarHorasProgramadas(horasProgramadasCalc.horasProgramadas, horasProgramadasCalc.cpHours, turno);
+  const ordenesSapPorFecha = indexarOrdenesSapPorLineaYFecha(ordenesSap, fechaFiltro);
+  const velocidadesPorFecha = new Map(
+    fechaFiltro.map((fechaDia) => [fechaDia, getLineSpeedsForDate(fechaDia, lineSpeeds, lineSpeedHistory)])
+  );
 
   let totalPlanificadoTD = 0;
   let totalPlanificadoTN = 0;
@@ -9432,21 +9512,9 @@ function calcularTotalesDiario(informesOperacionales: any[], tasks: any[], realP
     const tareas = tareasLinea.filter((t: any) => t.lineId === String(lineaNum));
     const planificadoTD = Number(Object.values(diaPlanificada).reduce((acc: number, porLinea: any) => acc + (porLinea?.[lineaNum]?.diurno || 0), 0));
     const planificadoTN = Number(Object.values(diaPlanificada).reduce((acc: number, porLinea: any) => acc + (porLinea?.[lineaNum]?.nocturno || 0), 0));
-    const fechaSet = new Set(fechaFiltro);
-    const alcanceTD = (ordenesSap || []).reduce((acc: number, orden: any) => {
-      const ordenLinea = Number(orden.linea);
-      if (isNaN(ordenLinea) || ordenLinea !== lineaNum) return acc;
-      return acc + (orden.dias || [])
-        .filter((dia: any) => fechaSet.has(dia.fechaInicio))
-        .reduce((sum: number, dia: any) => sum + (Number(dia.cajas1) || 0) + (Number(dia.cajas2) || 0) + (Number(dia.cajas3) || 0), 0);
-    }, 0);
-    const alcanceTN = (ordenesSap || []).reduce((acc: number, orden: any) => {
-      const ordenLinea = Number(orden.linea);
-      if (isNaN(ordenLinea) || ordenLinea !== lineaNum) return acc;
-      return acc + (orden.dias || [])
-        .filter((dia: any) => fechaSet.has(dia.fechaInicio))
-        .reduce((sum: number, dia: any) => sum + (Number(dia.cajas4) || 0), 0);
-    }, 0);
+    const alcanceLinea = ordenesSapPorFecha.alcancePorLinea.get(lineaNum);
+    const alcanceTD = alcanceLinea?.diurno || 0;
+    const alcanceTN = alcanceLinea?.nocturno || 0;
 
     totalPlanificadoTD += planificadoTD;
     totalPlanificadoTN += planificadoTN;
@@ -9457,15 +9525,10 @@ function calcularTotalesDiario(informesOperacionales: any[], tasks: any[], realP
     const paradasProgramadasLinea = minutosAHorasDecimal(porTipo.programadas || 0);
     const horasProgramadasRealesLinea = Math.max(0, horasProgramadasLinea - Number.parseFloat(String(paradasProgramadasLinea || '0').replace(',', '.')));
     const horasEfectivasLinea = fechaFiltro.reduce((total, fechaDia) => {
-      const velocidad = Number(getLineSpeedsForDate(fechaDia, lineSpeeds, lineSpeedHistory)[String(lineaNum)] || 0);
+      const velocidad = Number(velocidadesPorFecha.get(fechaDia)?.[String(lineaNum)] || 0);
       if (velocidad <= 0) return total;
-      const cajasDia = (ordenesSap || []).reduce((totalOrdenes: number, orden: any) => {
-        if (Number(orden.linea) !== lineaNum) return totalOrdenes;
-        const dia = (orden.dias || []).find((item: any) => item.fechaInicio === fechaDia);
-        if (!dia) return totalOrdenes;
-        return totalOrdenes + ['cajas1', 'cajas2', 'cajas3', 'cajas4']
-          .reduce((suma: number, key: string) => suma + (Number(dia[key]) || 0), 0);
-      }, 0);
+      const cajasPorTurno = ordenesSapPorFecha.cajasPorLineaFecha.get(`${lineaNum}|${fechaDia}`);
+      const cajasDia = (cajasPorTurno?.diurno || 0) + (cajasPorTurno?.nocturno || 0);
       return total + cajasDia / velocidad;
     }, 0);
 
@@ -9493,10 +9556,24 @@ function calcularTotalesDiario(informesOperacionales: any[], tasks: any[], realP
   };
 }
 
-function getHorasProgramadasPorDia(tasks: any[], fechas: string[], turno: 'DIURNO' | 'NOCTURNO' | 'DIARIO'): { horasProgramadas: number[]; cpHours: number[] } {
+function getHorasProgramadasPorFechas(
+  tasks: any[],
+  fechas: string[],
+  turno: 'DIURNO' | 'NOCTURNO' | 'DIARIO'
+): {
+  porFecha: Map<string, { horasProgramadas: number[]; cpHours: number[] }>;
+  horasProgramadas: number[];
+  cpHours: number[];
+} {
   const horasProgramadas = Array(7).fill(0);
   const cpHours = Array(7).fill(0);
   const fechaSet = new Set(fechas);
+  const porFecha = new Map<string, { horasProgramadas: number[]; cpHours: number[] }>();
+  fechaSet.forEach((fecha) => {
+    porFecha.set(fecha, { horasProgramadas: Array(7).fill(0), cpHours: Array(7).fill(0) });
+  });
+  if (fechaSet.size === 0) return { porFecha, horasProgramadas, cpHours };
+
   const PROD_DAY_START_HOUR = 7;
   const SHIFT_SPLIT_HOUR = 18;
   const SHIFT_SPLIT_MINUTE = 30;
@@ -9560,15 +9637,15 @@ function getHorasProgramadasPorDia(tasks: any[], fechas: string[], turno: 'DIURN
         }
 
         if (turno === 'DIURNO') {
-          horasProgramadas[linea - 1] += diurnoDia;
+          porFecha.get(dayKey)!.horasProgramadas[linea - 1] += diurnoDia;
         } else if (turno === 'NOCTURNO') {
-          horasProgramadas[linea - 1] += nocturnoDia;
+          porFecha.get(dayKey)!.horasProgramadas[linea - 1] += nocturnoDia;
         } else {
-          horasProgramadas[linea - 1] += diurnoDia + nocturnoDia;
+          porFecha.get(dayKey)!.horasProgramadas[linea - 1] += diurnoDia + nocturnoDia;
         }
 
         if (isCP) {
-          cpHours[linea - 1] += diurnoDia + nocturnoDia;
+          porFecha.get(dayKey)!.cpHours[linea - 1] += diurnoDia + nocturnoDia;
         }
       }
 
@@ -9576,6 +9653,18 @@ function getHorasProgramadasPorDia(tasks: any[], fechas: string[], turno: 'DIURN
     }
   });
 
+  porFecha.forEach((horasDia) => {
+    horasDia.horasProgramadas.forEach((horas, index) => {
+      horasProgramadas[index] += horas;
+      cpHours[index] += horasDia.cpHours[index];
+    });
+  });
+
+  return { porFecha, horasProgramadas, cpHours };
+}
+
+function getHorasProgramadasPorDia(tasks: any[], fechas: string[], turno: 'DIURNO' | 'NOCTURNO' | 'DIARIO'): { horasProgramadas: number[]; cpHours: number[] } {
+  const { horasProgramadas, cpHours } = getHorasProgramadasPorFechas(tasks, fechas, turno);
   return { horasProgramadas, cpHours };
 }
 
@@ -9611,8 +9700,18 @@ function ajustarHorasProgramadas(horasProgramadas: number[], cpHours: number[], 
      const tareasLinea = (tasks || []).filter((t: any) => String(t.lineId || '') !== '');
      const targetDate = fecha ? format(fecha, 'yyyy-MM-dd') : format(new Date(), 'yyyy-MM-dd');
      const fechaFiltro = (semanaFechas && semanaFechas.length > 0) ? semanaFechas : [targetDate];
-     const horasProgramadasCalc = getHorasProgramadasPorDia(allTasks || tasks, fechaFiltro, turno);
+     const horasProgramadasCalc = getHorasProgramadasPorFechas(allTasks || tasks, fechaFiltro, turno);
      const horasProgramadasAjustadas = ajustarHorasProgramadas(horasProgramadasCalc.horasProgramadas, horasProgramadasCalc.cpHours, turno);
+     const horasProgramadasAjustadasPorFecha = new Map(
+       Array.from(horasProgramadasCalc.porFecha, ([fechaDia, horasDia]) => [
+         fechaDia,
+         ajustarHorasProgramadas(horasDia.horasProgramadas, horasDia.cpHours, turno),
+       ])
+     );
+     const velocidadesPorFecha = new Map(
+       fechaFiltro.map((fechaDia) => [fechaDia, getLineSpeedsForDate(fechaDia, lineSpeeds, lineSpeedHistory)])
+     );
+     const ordenesSapPorFecha = indexarOrdenesSapPorLineaYFecha(ordenesSap, fechaFiltro);
 
     const lineas = ['Línea 1', 'Línea 2', 'Línea 3', 'Línea 4', 'Línea 5', 'Línea 6', 'Línea 7'];
     return lineas.map((lineaNombre, idx) => {
@@ -9647,9 +9746,8 @@ function ajustarHorasProgramadas(horasProgramadas: number[], cpHours: number[], 
           return Math.max(0, hp - pp).toFixed(2).replace('.', ',');
         })();
         const ponderacionVelocidad = fechaFiltro.reduce((total, fechaDia) => {
-          const horasDia = getHorasProgramadasPorDia(allTasks || tasks, [fechaDia], turno);
-          const horasProgramadasDia = ajustarHorasProgramadas(horasDia.horasProgramadas, horasDia.cpHours, turno)[idx] || 0;
-          const velocidadDia = Number(getLineSpeedsForDate(fechaDia, lineSpeeds, lineSpeedHistory)[String(lineaNum)] || 0);
+          const horasProgramadasDia = horasProgramadasAjustadasPorFecha.get(fechaDia)?.[idx] || 0;
+          const velocidadDia = Number(velocidadesPorFecha.get(fechaDia)?.[String(lineaNum)] || 0);
           return {
             capacidad: total.capacidad + velocidadDia * horasProgramadasDia,
             horas: total.horas + horasProgramadasDia,
@@ -9661,21 +9759,9 @@ function ajustarHorasProgramadas(horasProgramadas: number[], cpHours: number[], 
         const tareas = tareasLinea.filter((t: any) => t.lineId === String(lineaNum));
       const planificadoTD = Number(Object.values(diaPlanificada).reduce((acc: number, porLinea: any) => acc + (porLinea?.[lineaNum]?.diurno || 0), 0));
       const planificadoTN = Number(Object.values(diaPlanificada).reduce((acc: number, porLinea: any) => acc + (porLinea?.[lineaNum]?.nocturno || 0), 0));
-      const fechaSet = new Set(fechaFiltro);
-    const alcanceTD = (ordenesSap || []).reduce((acc: number, orden: any) => {
-      const ordenLinea = Number(orden.linea);
-      if (isNaN(ordenLinea) || ordenLinea !== lineaNum) return acc;
-      return acc + (orden.dias || [])
-        .filter((dia: any) => fechaSet.has(dia.fechaInicio))
-        .reduce((sum: number, dia: any) => sum + (Number(dia.cajas1) || 0) + (Number(dia.cajas2) || 0) + (Number(dia.cajas3) || 0), 0);
-    }, 0);
-    const alcanceTN = (ordenesSap || []).reduce((acc: number, orden: any) => {
-      const ordenLinea = Number(orden.linea);
-      if (isNaN(ordenLinea) || ordenLinea !== lineaNum) return acc;
-      return acc + (orden.dias || [])
-        .filter((dia: any) => fechaSet.has(dia.fechaInicio))
-        .reduce((sum: number, dia: any) => sum + (Number(dia.cajas4) || 0), 0);
-    }, 0);
+      const alcanceLinea = ordenesSapPorFecha.alcancePorLinea.get(lineaNum);
+      const alcanceTD = alcanceLinea?.diurno || 0;
+      const alcanceTN = alcanceLinea?.nocturno || 0;
       const cumplimientoTD = planificadoTD > 0 ? ((alcanceTD / planificadoTD) * 100).toFixed(2).replace('.', ',') + '%' : '0,00%';
       const cumplimientoTN = planificadoTN > 0 ? ((alcanceTN / planificadoTN) * 100).toFixed(2).replace('.', ',') + '%' : '0,00%';
         const raw = (velocidadesDt?.td?.[idx]) ?? '';
@@ -9704,26 +9790,23 @@ function ajustarHorasProgramadas(horasProgramadas: number[], cpHours: number[], 
         const produccionTeoricaNum = fechaFiltro.length === 1
           ? cajasH * disponibilidadRealHrs
           : fechaFiltro.reduce((total, fechaDia) => {
-              const horasDia = getHorasProgramadasPorDia(allTasks || tasks, [fechaDia], turno);
-              const horasProgramadasDia = ajustarHorasProgramadas(horasDia.horasProgramadas, horasDia.cpHours, turno)[idx] || 0;
+              const horasProgramadasDia = horasProgramadasAjustadasPorFecha.get(fechaDia)?.[idx] || 0;
               const paradasDia = paradasLinea
                 .filter((registro: any) => String(registro.fecha || '') === fechaDia)
                 .reduce((suma: number, registro: any) => suma + (Number(registro.totalMin) || 0), 0) / 60;
-              const velocidadDia = Number(getLineSpeedsForDate(fechaDia, lineSpeeds, lineSpeedHistory)[String(lineaNum)] || 0);
+              const velocidadDia = Number(velocidadesPorFecha.get(fechaDia)?.[String(lineaNum)] || 0);
               return total + Math.max(0, horasProgramadasDia - paradasDia) * velocidadDia;
             }, 0);
         const horasEfectivasStr = (() => {
           const horas = fechaFiltro.reduce((total, fechaDia) => {
-            const velocidadDia = Number(getLineSpeedsForDate(fechaDia, lineSpeeds, lineSpeedHistory)[String(lineaNum)] || 0);
+            const velocidadDia = Number(velocidadesPorFecha.get(fechaDia)?.[String(lineaNum)] || 0);
             if (velocidadDia <= 0) return total;
-            const cajasDia = (ordenesSap || []).reduce((totalOrdenes: number, orden: any) => {
-              if (Number(orden.linea) !== lineaNum) return totalOrdenes;
-              const dia = (orden.dias || []).find((item: any) => item.fechaInicio === fechaDia);
-              if (!dia) return totalOrdenes;
-              const cajasDiurnas = ['cajas1', 'cajas2', 'cajas3'].reduce((suma: number, key: string) => suma + (Number(dia[key]) || 0), 0);
-              const cajasNocturnas = Number(dia.cajas4) || 0;
-              return totalOrdenes + (turno === 'DIARIO' ? cajasDiurnas + cajasNocturnas : turno === 'DIURNO' ? cajasDiurnas : cajasNocturnas);
-            }, 0);
+            const cajasPorTurno = ordenesSapPorFecha.cajasPorLineaFecha.get(`${lineaNum}|${fechaDia}`);
+            const cajasDia = turno === 'DIARIO'
+              ? (cajasPorTurno?.diurno || 0) + (cajasPorTurno?.nocturno || 0)
+              : turno === 'DIURNO'
+                ? cajasPorTurno?.diurno || 0
+                : cajasPorTurno?.nocturno || 0;
             return total + cajasDia / velocidadDia;
           }, 0);
           return horas.toFixed(2).replace('.', ',');
@@ -9789,6 +9872,20 @@ function getResumenPorLinea(informesOperacionales: any[], tasks: any[], realProd
   }
   const tareasLinea = (tasks || []).filter((t: any) => String(t.lineId || '') !== '');
   const lineas = ['Línea 1', 'Línea 2', 'Línea 3', 'Línea 4', 'Línea 5', 'Línea 6', 'Línea 7'];
+  const targetDate = fecha ? format(fecha, 'yyyy-MM-dd') : format(new Date(), 'yyyy-MM-dd');
+  const fechaFiltro = (semanaFechas && semanaFechas.length > 0) ? semanaFechas : [targetDate];
+  const horasProgramadasCalc = getHorasProgramadasPorFechas(tareasLinea, fechaFiltro, 'DIARIO');
+  const horasProgramadasAjustadas = ajustarHorasProgramadas(horasProgramadasCalc.horasProgramadas, horasProgramadasCalc.cpHours, 'DIARIO');
+  const horasProgramadasAjustadasPorFecha = new Map(
+    Array.from(horasProgramadasCalc.porFecha, ([fechaDia, horasDia]) => [
+      fechaDia,
+      ajustarHorasProgramadas(horasDia.horasProgramadas, horasDia.cpHours, 'DIARIO'),
+    ])
+  );
+  const velocidadesPorFecha = new Map(
+    fechaFiltro.map((fechaDia) => [fechaDia, getLineSpeedsForDate(fechaDia, lineSpeeds, lineSpeedHistory)])
+  );
+  const ordenesSapPorFecha = indexarOrdenesSapPorLineaYFecha(ordenesSap, fechaFiltro);
 
   return lineas.map((lineaNombre, idx) => {
     const lineaNum = idx + 1;
@@ -9801,10 +9898,6 @@ function getResumenPorLinea(informesOperacionales: any[], tasks: any[], realProd
     });
     const tareas = tareasLinea.filter((t: any) => t.lineId === String(lineaNum));
     const planificado = Number(Object.values(diaPlanificada).reduce((acc: number, porLinea: any) => acc + (porLinea?.[lineaNum]?.diurno || 0) + (porLinea?.[lineaNum]?.nocturno || 0), 0));
-    const targetDate = fecha ? format(fecha, 'yyyy-MM-dd') : format(new Date(), 'yyyy-MM-dd');
-    const fechaFiltro = (semanaFechas && semanaFechas.length > 0) ? semanaFechas : [targetDate];
-    const horasProgramadasCalc = getHorasProgramadasPorDia(tasks, fechaFiltro, 'DIARIO');
-    const horasProgramadasAjustadas = ajustarHorasProgramadas(horasProgramadasCalc.horasProgramadas, horasProgramadasCalc.cpHours, 'DIARIO');
     const horasProgramadasLinea = horasProgramadasAjustadas[idx] || 0;
     const paradasProgramadasLinea = minutosAHorasDecimal(porTipo.programadas || 0);
     const horasProgramadasRealesLinea = Math.max(
@@ -9812,46 +9905,28 @@ function getResumenPorLinea(informesOperacionales: any[], tasks: any[], realProd
       horasProgramadasLinea - (Number.parseFloat(String(paradasProgramadasLinea || '0').replace(',', '.')) || 0)
     );
     const produccionTeorica = fechaFiltro.reduce((total, fechaDia) => {
-      const horasDia = getHorasProgramadasPorDia(tasks, [fechaDia], 'DIARIO');
-      const horasProgramadasDia = ajustarHorasProgramadas(horasDia.horasProgramadas, horasDia.cpHours, 'DIARIO')[idx] || 0;
+      const horasProgramadasDia = horasProgramadasAjustadasPorFecha.get(fechaDia)?.[idx] || 0;
       const paradasDia = paradasLinea
         .filter((registro: any) => String(registro.fecha || '') === fechaDia)
         .reduce((suma: number, registro: any) => suma + (Number(registro.totalMin) || 0), 0) / 60;
-      const velocidadDia = Number(getLineSpeedsForDate(fechaDia, lineSpeeds, lineSpeedHistory)[String(lineaNum)] || 0);
+      const velocidadDia = Number(velocidadesPorFecha.get(fechaDia)?.[String(lineaNum)] || 0);
       return total + Math.max(0, horasProgramadasDia - paradasDia) * velocidadDia;
     }, 0);
-    const fechaSet = new Set(fechaFiltro);
-    const alcanceTD = (ordenesSap || []).reduce((acc: number, orden: any) => {
-      const ordenLinea = Number(orden.linea);
-      if (isNaN(ordenLinea) || ordenLinea !== lineaNum) return acc;
-      return acc + (orden.dias || [])
-        .filter((dia: any) => fechaSet.has(dia.fechaInicio))
-        .reduce((sum: number, dia: any) => sum + (Number(dia.cajas1) || 0) + (Number(dia.cajas2) || 0) + (Number(dia.cajas3) || 0), 0);
-    }, 0);
-    const alcanceTN = (ordenesSap || []).reduce((acc: number, orden: any) => {
-      const ordenLinea = Number(orden.linea);
-      if (isNaN(ordenLinea) || ordenLinea !== lineaNum) return acc;
-      return acc + (orden.dias || [])
-        .filter((dia: any) => fechaSet.has(dia.fechaInicio))
-        .reduce((sum: number, dia: any) => sum + (Number(dia.cajas4) || 0), 0);
-    }, 0);
+    const alcanceLinea = ordenesSapPorFecha.alcancePorLinea.get(lineaNum);
+    const alcanceTD = alcanceLinea?.diurno || 0;
+    const alcanceTN = alcanceLinea?.nocturno || 0;
     const diferenciaTeoricaReal = Number.isFinite(produccionTeorica) ? String(Math.round(produccionTeorica - (alcanceTD + alcanceTN))) : '0';
     const serviciosTiposParada = ['SALA DE MAQUINAS', 'SALA DE JARABE', 'PTAB', 'INSUMOS', 'CALIDAD'];
     const alcancePorFecha = (fechaDia: string) => {
-      return (ordenesSap || []).reduce((total: number, orden: any) => {
-        if (Number(orden.linea) !== lineaNum) return total;
-        const dia = (orden.dias || []).find((item: any) => item.fechaInicio === fechaDia);
-        if (!dia) return total;
-        return total + ['cajas1', 'cajas2', 'cajas3', 'cajas4']
-          .reduce((suma: number, key: string) => suma + (Number(dia[key]) || 0), 0);
-      }, 0);
+      const cajasPorTurno = ordenesSapPorFecha.cajasPorLineaFecha.get(`${lineaNum}|${fechaDia}`);
+      return (cajasPorTurno?.diurno || 0) + (cajasPorTurno?.nocturno || 0);
     };
     const horasACajas = (registros: any[]) => {
       const cajas = fechaFiltro.reduce((total, fechaDia) => {
         const horasDia = registros
           .filter((registro: any) => String(registro.fecha || '') === fechaDia)
           .reduce((suma: number, registro: any) => suma + (Number(registro.totalMin) || 0), 0) / 60;
-        const velocidadDia = Number(getLineSpeedsForDate(fechaDia, lineSpeeds, lineSpeedHistory)[String(lineaNum)] || 0);
+        const velocidadDia = Number(velocidadesPorFecha.get(fechaDia)?.[String(lineaNum)] || 0);
         return total + horasDia * velocidadDia;
       }, 0);
       return String(Math.round(cajas));
@@ -9859,12 +9934,11 @@ function getResumenPorLinea(informesOperacionales: any[], tasks: any[], realProd
     const otCajas = horasACajas(paradasLinea.filter((r: any) => ['AVERIA', 'AVERÍA'].includes(String(r.tipoParada || '').toUpperCase())));
     const adecuacionesCajas = horasACajas(paradasLinea.filter((r: any) => String(r.tipoParada || '').toUpperCase() === 'ADECUACIONES'));
     const tiempoMuertoCajas = String(Math.round(fechaFiltro.reduce((total, fechaDia) => {
-      const horasDia = getHorasProgramadasPorDia(tasks, [fechaDia], 'DIARIO');
-      const programadasDia = ajustarHorasProgramadas(horasDia.horasProgramadas, horasDia.cpHours, 'DIARIO')[idx] || 0;
+      const programadasDia = horasProgramadasAjustadasPorFecha.get(fechaDia)?.[idx] || 0;
       const paradasDia = paradasLinea
         .filter((registro: any) => String(registro.fecha || '') === fechaDia)
         .reduce((suma: number, registro: any) => suma + (Number(registro.totalMin) || 0), 0) / 60;
-      const velocidadDia = Number(getLineSpeedsForDate(fechaDia, lineSpeeds, lineSpeedHistory)[String(lineaNum)] || 0);
+      const velocidadDia = Number(velocidadesPorFecha.get(fechaDia)?.[String(lineaNum)] || 0);
       const alcanceDia = alcancePorFecha(fechaDia);
       return total + Math.max(0, programadasDia - paradasDia - (velocidadDia > 0 ? alcanceDia / velocidadDia : 0)) * velocidadDia;
     }, 0)));
@@ -9907,12 +9981,35 @@ function getResumenPorLinea(informesOperacionales: any[], tasks: any[], realProd
       operacionales: operacionalesCajas,
       acumulado: String(acumulado),
       disponibilidad,
+      horasProgramadasReales: horasProgramadasRealesLinea,
+      horasAveria,
     };
   });
 }
 
-function TablaResumenPorLinea({ informesOperacionales, tasks, realProduction, lineSpeeds, lineSpeedHistory, fecha, planificadasPorDia, ordenes, semanaFechas, ordenesSap }: any) {
+const TablaResumenPorLinea = memo(function TablaResumenPorLinea({ informesOperacionales, tasks, realProduction, lineSpeeds, lineSpeedHistory, fecha, planificadasPorDia, ordenes, semanaFechas, ordenesSap, mostrarTotales = false, mostrarBotonesCopiarColumnas = false }: any) {
+  const { toast } = useToast();
   const datos = getResumenPorLinea(informesOperacionales, tasks, realProduction, lineSpeeds, fecha, planificadasPorDia, ordenes, semanaFechas, ordenesSap, lineSpeedHistory);
+  const total = datos.reduce((acumulado: Record<string, number>, row: any) => {
+    ['planificado', 'alcance', 'ot', 'adecuaciones', 'tiempoMuerto', 'ausentismo', 'servicios', 'fallasElectricas', 'operacionales', 'acumulado', 'horasProgramadasReales', 'horasAveria'].forEach((key) => {
+      acumulado[key] = (acumulado[key] || 0) + (Number(row[key]) || 0);
+    });
+    return acumulado;
+  }, {});
+  const cumplimientoTotal = total.planificado > 0
+    ? `${((total.alcance / total.planificado) * 100).toFixed(2).replace('.', ',')}%`
+    : '0,00%';
+  const disponibilidadTotal = total.horasProgramadasReales > 0
+    ? `${(((total.horasProgramadasReales - total.horasAveria) / total.horasProgramadasReales) * 100).toFixed(2).replace('.', ',')}%`
+    : '0,00%';
+  const copiarColumna = async (nombreColumna: string, valores: string[]) => {
+    const copied = await copiarTextoPlano(valores.join('\n'));
+    toast({
+      title: copied ? 'Copiado al portapapeles' : 'No se pudo copiar',
+      description: copied ? `${nombreColumna} se copió como texto.` : `No se pudo copiar ${nombreColumna}. Verifica los permisos del navegador e inténtalo de nuevo.`,
+      variant: copied ? 'default' : 'destructive',
+    });
+  };
 
   return (
     <div className="border border-slate-200 rounded-[2rem] bg-slate-50/30 overflow-visible">
@@ -9957,13 +10054,44 @@ function TablaResumenPorLinea({ informesOperacionales, tasks, realProduction, li
                   <td className="px-0.5 py-0.5 text-[9px] font-black text-slate-900 border-b border-slate-100 text-center tabular-nums">{formatReporteNumero(row.disponibilidad)}</td>
                 </tr>
               ))}
+              {mostrarTotales && (
+                <tr className="bg-slate-100 font-black">
+                  <td className="px-0.5 py-0.5 text-[9px] text-slate-900 border-r border-b border-slate-200 text-left"><LocalizedText text={"TOTAL"} /></td>
+                  <td className="px-0.5 py-0.5 text-[9px] text-slate-900 border-r border-b border-slate-200 text-center tabular-nums">
+                    {formatReporteNumero(total.planificado)}
+                    {mostrarBotonesCopiarColumnas && (
+                      <button type="button" title="Copiar Planificado" aria-label="Copiar Planificado" className="mx-auto mt-1 inline-flex items-center gap-1 rounded px-1 py-0.5 text-[8px] font-bold text-blue-700 hover:bg-blue-50" onClick={() => void copiarColumna('Planificado', [...datos.map((row: any) => formatReporteNumero(row.planificado)), formatReporteNumero(total.planificado)])}>
+                        <Copy className="h-3 w-3" />Copiar
+                      </button>
+                    )}
+                  </td>
+                  <td className="px-0.5 py-0.5 text-[9px] text-slate-900 border-r border-b border-slate-200 text-center tabular-nums">
+                    {formatReporteNumero(total.alcance)}
+                    {mostrarBotonesCopiarColumnas && (
+                      <button type="button" title="Copiar Alcance" aria-label="Copiar Alcance" className="mx-auto mt-1 inline-flex items-center gap-1 rounded px-1 py-0.5 text-[8px] font-bold text-blue-700 hover:bg-blue-50" onClick={() => void copiarColumna('Alcance', [...datos.map((row: any) => formatReporteNumero(row.alcance)), formatReporteNumero(total.alcance)])}>
+                        <Copy className="h-3 w-3" />Copiar
+                      </button>
+                    )}
+                  </td>
+                  <td style={getCumplimientoCellStyle(total.alcance, total.planificado)} className="planta-cumplimiento-cell px-0.5 py-0.5 text-[9px] text-slate-900 border-r border-b border-slate-200 text-center tabular-nums">{cumplimientoTotal}</td>
+                  <td className="px-0.5 py-0.5 text-[9px] text-slate-900 border-r border-b border-slate-200 text-center tabular-nums">{formatReporteNumero(total.ot)}</td>
+                  <td className="px-0.5 py-0.5 text-[9px] text-slate-900 border-r border-b border-slate-200 text-center tabular-nums">{formatReporteNumero(total.adecuaciones)}</td>
+                  <td className="px-0.5 py-0.5 text-[9px] text-slate-900 border-r border-b border-slate-200 text-center tabular-nums">{formatReporteNumero(total.tiempoMuerto)}</td>
+                  <td className="px-0.5 py-0.5 text-[9px] text-slate-900 border-r border-b border-slate-200 text-center tabular-nums">{formatReporteNumero(total.ausentismo)}</td>
+                  <td className="px-0.5 py-0.5 text-[9px] text-slate-900 border-r border-b border-slate-200 text-center tabular-nums">{formatReporteNumero(total.servicios)}</td>
+                  <td className="px-0.5 py-0.5 text-[9px] text-slate-900 border-r border-b border-slate-200 text-center tabular-nums">{formatReporteNumero(total.fallasElectricas)}</td>
+                  <td className="px-0.5 py-0.5 text-[9px] text-slate-900 border-r border-b border-slate-200 text-center tabular-nums">{formatReporteNumero(total.operacionales)}</td>
+                  <td className="px-0.5 py-0.5 text-[9px] text-slate-900 border-r border-b border-slate-200 text-center tabular-nums">{formatReporteNumero(total.acumulado)}</td>
+                  <td className="px-0.5 py-0.5 text-[9px] text-slate-900 border-b border-slate-200 text-center tabular-nums">{disponibilidadTotal}</td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
       </div>
     </div>
   );
-}
+});
 
 function getCumplimientoCellStyle(alcance: unknown, planificado: unknown): React.CSSProperties {
   const completed = Number(alcance) || 0;
@@ -10000,6 +10128,33 @@ function formatReporteNumero(value: unknown): string {
     minimumFractionDigits: decimalPlaces,
     maximumFractionDigits: decimalPlaces,
   }).format(number);
+}
+
+async function copiarTextoPlano(texto: string): Promise<boolean> {
+  if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(texto);
+      return true;
+    } catch (error) {
+      console.error('Error copiando texto del resumen mensual de Planta', error);
+    }
+  }
+
+  if (typeof document === 'undefined') return false;
+  const textarea = document.createElement('textarea');
+  textarea.value = texto;
+  textarea.style.position = 'fixed';
+  textarea.style.opacity = '0';
+  document.body.appendChild(textarea);
+  textarea.select();
+  try {
+    return document.execCommand('copy');
+  } catch (error) {
+    console.error('Error copiando texto del resumen mensual de Planta', error);
+    return false;
+  } finally {
+    document.body.removeChild(textarea);
+  }
 }
 
 function PlanificadasPorDiaTable({ datosPorDia, fecha, turno }: { datosPorDia: any; fecha: Date; turno: 'diurno' | 'nocturno' | 'diario' }) {
@@ -10125,8 +10280,9 @@ function PlanificadasPorDiaTable({ datosPorDia, fecha, turno }: { datosPorDia: a
   );
 }
 
-function ReporteTurnoTabla({ informesOperacionales, tasks, realProduction, lineSpeeds, lineSpeedHistory, turno = 'DIURNO', fecha, planificadasPorDia, ordenes, velocidadesDt, hrsPagadasDia, hrsProgramadasDia, semanaFechas, allTasks, ordenesSap, periodLabel }: any) {
+const ReporteTurnoTabla = memo(function ReporteTurnoTabla({ informesOperacionales, tasks, realProduction, lineSpeeds, lineSpeedHistory, turno = 'DIURNO', fecha, planificadasPorDia, ordenes, velocidadesDt, hrsPagadasDia, hrsProgramadasDia, semanaFechas, allTasks, ordenesSap, periodLabel, mostrarBotonesCopiarColumnas = false }: any) {
    const { translate } = useLanguage();
+   const { toast } = useToast();
    const data = useReportData(informesOperacionales, tasks, realProduction, lineSpeeds, turno, fecha, planificadasPorDia, ordenes, velocidadesDt, hrsPagadasDia, hrsProgramadasDia, semanaFechas, allTasks, ordenesSap, lineSpeedHistory);
    const formatCell = formatReporteNumero;
    const esDiurno = turno === 'DIURNO';
@@ -10153,6 +10309,14 @@ function ReporteTurnoTabla({ informesOperacionales, tasks, realProduction, lineS
       const disponibilidadTotal = totalHorasProgramadasReales > 0
         ? (((totalHorasProgramadasReales - totalParadasAveria) / totalHorasProgramadasReales) * 100).toFixed(2).replace('.', ',') + '%'
         : '0,00%';
+   const copiarColumna = async (nombreColumna: string, valores: string[]) => {
+     const copied = await copiarTextoPlano(valores.join('\n'));
+     toast({
+       title: copied ? 'Copiado al portapapeles' : 'No se pudo copiar',
+       description: copied ? `${nombreColumna} se copió como texto.` : `No se pudo copiar ${nombreColumna}. Verifica los permisos del navegador e inténtalo de nuevo.`,
+       variant: copied ? 'default' : 'destructive',
+     });
+   };
    const tiempoMuertoDesbordado = data.some((r: any) => Number.parseFloat(String(r.tiempoMuertoInexplicableRaw ?? '0').replace(',', '.')) < 0);
    return (
      <div className="flex flex-col gap-3">
@@ -10310,9 +10474,23 @@ function ReporteTurnoTabla({ informesOperacionales, tasks, realProduction, lineS
                         <td className="px-1 py-1.5 text-[9px] font-black text-slate-500 border-r border-b border-slate-200 text-center"></td>
                         <td className="px-1 py-1.5 text-[9px] font-black text-slate-500 border-r border-b border-slate-200 text-center"></td>
 
-                        <td className="px-1 py-1.5 text-[10px] font-black text-slate-900 border-r border-b border-slate-200 text-center tabular-nums">{formatReporteNumero(totalHorasProgramadas)}</td>
+                        <td className="px-1 py-1.5 text-[10px] font-black text-slate-900 border-r border-b border-slate-200 text-center tabular-nums">
+                          {formatReporteNumero(totalHorasProgramadas)}
+                          {mostrarBotonesCopiarColumnas && (
+                            <button type="button" title="Copiar Horas Programadas" aria-label="Copiar Horas Programadas" className="mx-auto mt-1 inline-flex items-center gap-1 rounded px-1 py-0.5 text-[8px] font-bold text-blue-700 hover:bg-blue-50" onClick={() => void copiarColumna('Horas Programadas', [...data.map((row: any) => formatReporteNumero(row.horasProgramadas)), formatReporteNumero(totalHorasProgramadas)])}>
+                              <Copy className="h-3 w-3" />Copiar
+                            </button>
+                          )}
+                        </td>
                          <td className="px-1 py-1.5 text-[10px] font-black text-slate-900 border-r border-b border-slate-200 text-center tabular-nums">{formatReporteNumero(totalParadasProgramadas)}</td>
-                         <td className="px-1 py-1.5 text-[10px] font-black text-slate-900 border-r border-b border-slate-200 text-center tabular-nums">{formatReporteNumero(totalHorasProgramadasReales)}</td>
+                         <td className="px-1 py-1.5 text-[10px] font-black text-slate-900 border-r border-b border-slate-200 text-center tabular-nums">
+                           {formatReporteNumero(totalHorasProgramadasReales)}
+                           {mostrarBotonesCopiarColumnas && (
+                             <button type="button" title="Copiar Horas Programadas Reales" aria-label="Copiar Horas Programadas Reales" className="mx-auto mt-1 inline-flex items-center gap-1 rounded px-1 py-0.5 text-[8px] font-bold text-blue-700 hover:bg-blue-50" onClick={() => void copiarColumna('Horas Programadas Reales', [...data.map((row: any) => formatReporteNumero(row.horasProgramadasReales)), formatReporteNumero(totalHorasProgramadasReales)])}>
+                               <Copy className="h-3 w-3" />Copiar
+                             </button>
+                           )}
+                         </td>
                          <td className="px-1 py-1.5 text-[10px] font-black text-slate-900 border-r border-b border-slate-200 text-center tabular-nums">{formatReporteNumero(totalServicios)}</td>
                        <td className="px-1 py-1.5 text-[10px] font-black text-slate-900 border-r border-b border-slate-200 text-center tabular-nums">{formatReporteNumero(totalAusentismo)}</td>
                        <td className="px-1 py-1.5 text-[10px] font-black text-slate-900 border-r border-b border-slate-200 text-center tabular-nums">{formatReporteNumero(totalExternas)}</td>
@@ -10359,7 +10537,7 @@ function ReporteTurnoTabla({ informesOperacionales, tasks, realProduction, lineS
         )}
        </div>
      );
-  }
+  });
 
   const OrdenTrabajoRow = memo(({ row, editingRows, setEditingRows, setFilasNoEditables, errorValidacion, setErrorValidacion, isCicloDateBlocked, ordenesTrabajo, setOrdenesTrabajo, removeOrdenTrabajo, user, canEditPendingOrders, onChangeHora, tiempoTranscurrido, normalizarHora, formatearFecha }: any) => {
     const { translate } = useLanguage();
