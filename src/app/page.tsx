@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo, useEffect, useRef, memo } from "react";
+import React, { useState, useMemo, useEffect, useRef, useCallback, memo } from "react";
 import Image from "next/image";
 import dynamic from "next/dynamic";
 import { 
@@ -2460,6 +2460,29 @@ export default function PlannerPage() {
   const [allOrdenesTrabajo, setAllOrdenesTrabajo] = useState<any[]>([]);
   const [allOrdenesSap, setAllOrdenesSap] = useState<any[]>([]);
   const [reporteDataLoaded, setReporteDataLoaded] = useState(false);
+  const [reporteSubTab, setReporteSubTab] = useState('diario');
+  const loadResumenParadas = useCallback(async (
+    { startDate, endDate }: { startDate: string; endDate: string },
+    signal: AbortSignal,
+  ) => {
+    const query = new URLSearchParams({ startDate, endDate, summary: 'stoppages' });
+    const response = await fetch(`/api/collection/planta-informes-operacionales?${query.toString()}`, { cache: 'no-store', signal });
+    const result = await response.json();
+    if (!response.ok) throw new Error(typeof result?.error === 'string' ? result.error : 'No se pudieron cargar las paradas del período.');
+    if (!Array.isArray(result)) throw new Error('La respuesta de paradas no tiene un formato válido.');
+    return result;
+  }, []);
+  const loadParadasDetallePeriodo = useCallback(async (
+    { startDate, endDate }: { startDate: string; endDate: string },
+    signal: AbortSignal,
+  ) => {
+    const query = new URLSearchParams({ startDate, endDate, summary: 'stoppage-details' });
+    const response = await fetch(`/api/collection/planta-informes-operacionales?${query.toString()}`, { cache: 'no-store', signal });
+    const result = await response.json();
+    if (!response.ok) throw new Error(typeof result?.error === 'string' ? result.error : 'No se pudieron cargar los detalles de paradas.');
+    if (!Array.isArray(result)) throw new Error('La respuesta de detalles de paradas no tiene un formato válido.');
+    return result;
+  }, []);
   const [resumenSemanalSubTab, setResumenSemanalSubTab] = useState('resumen');
   const [resumenSemanalTendenciasSubTab, setResumenSemanalTendenciasSubTab] = useState<'alcance' | 'paradas'>('alcance');
   const [resumenSemanalWeekStartDate, setResumenSemanalWeekStartDate] = useState(new Date());
@@ -2521,17 +2544,21 @@ export default function PlannerPage() {
       const fechaReporte = reporteDiarioFecha || new Date();
       const fechaInicioConsulta = fechaReporte < semanaInicio ? fechaReporte : semanaInicio;
       const fechaFinConsulta = fechaReporte > semanaFin ? fechaReporte : semanaFin;
-      return JSON.stringify([
-        [format(fechaInicioConsulta, 'yyyy-MM-dd'), format(fechaFinConsulta, 'yyyy-MM-dd')],
-        rangoMensual,
-      ]);
+      return JSON.stringify({
+        ranges: [
+          [format(fechaInicioConsulta, 'yyyy-MM-dd'), format(fechaFinConsulta, 'yyyy-MM-dd')],
+          rangoMensual,
+        ],
+        summaryStopsOnly: reporteSubTab === 'resumen',
+      });
     }
-    if (activeTab === 'resumen-semanal') return JSON.stringify([rangoSemanal]);
-    if (activeTab === 'resumen-mensual') return JSON.stringify([rangoMensual]);
+    if (activeTab === 'resumen-semanal') return JSON.stringify({ ranges: [rangoSemanal], summaryStopsOnly: false });
+    if (activeTab === 'resumen-mensual') return JSON.stringify({ ranges: [rangoMensual], summaryStopsOnly: false });
     return '';
   }, [
     activeModule,
     activeTab,
+    reporteSubTab,
     reporteDiarioFecha,
     resumenSemanalFechaInicio,
     resumenMensualFechaInicio,
@@ -2546,21 +2573,31 @@ export default function PlannerPage() {
     const cargarTodo = async () => {
       setReporteDataLoaded(false);
       try {
-        const rangos: [string, string][] = JSON.parse(reporteDataRangeKey);
+        const { ranges: rangos, summaryStopsOnly } = JSON.parse(reporteDataRangeKey) as {
+          ranges: [string, string][];
+          summaryStopsOnly: boolean;
+        };
         const [respuestasColecciones, sapRes] = await Promise.all([
           Promise.all(
             rangos.flatMap(([startDate, endDate]) => {
-              const query = new URLSearchParams({ startDate, endDate });
-              return [
-                fetch(`/api/collection/planta-informes-operacionales?${query.toString()}`, {
+              const informesQuery = new URLSearchParams({ startDate, endDate });
+              if (summaryStopsOnly) informesQuery.set('summary', 'stoppages');
+              const ordenesQuery = new URLSearchParams({ startDate, endDate });
+              return summaryStopsOnly
+                ? [fetch(`/api/collection/planta-ordenes-trabajo?${ordenesQuery.toString()}`, {
                   cache: 'no-store',
                   signal: controller.signal,
-                }),
-                fetch(`/api/collection/planta-ordenes-trabajo?${query.toString()}`, {
-                  cache: 'no-store',
-                  signal: controller.signal,
-                }),
-              ];
+                })]
+                : [
+                  fetch(`/api/collection/planta-informes-operacionales?${informesQuery.toString()}`, {
+                    cache: 'no-store',
+                    signal: controller.signal,
+                  }),
+                  fetch(`/api/collection/planta-ordenes-trabajo?${ordenesQuery.toString()}`, {
+                    cache: 'no-store',
+                    signal: controller.signal,
+                  }),
+                ];
             }),
           ),
           fetch('/api/data?section=ordenesSap', { cache: 'no-store', signal: controller.signal }),
@@ -2580,8 +2617,8 @@ export default function PlannerPage() {
           });
           return Array.from(unicos.values());
         };
-        setAllInformesOperacionales(combinarPorId(datosColecciones.filter((_, index) => index % 2 === 0)));
-        setAllOrdenesTrabajo(combinarPorId(datosColecciones.filter((_, index) => index % 2 === 1)));
+        setAllInformesOperacionales(summaryStopsOnly ? [] : combinarPorId(datosColecciones.filter((_, index) => index % 2 === 0)));
+        setAllOrdenesTrabajo(combinarPorId(summaryStopsOnly ? datosColecciones : datosColecciones.filter((_, index) => index % 2 === 1)));
         if (sapRes.ok) {
           const sap = await sapRes.json();
           setAllOrdenesSap(Array.isArray(sap?.ordenesSap) ? sap.ordenesSap : []);
@@ -2605,7 +2642,6 @@ export default function PlannerPage() {
     if (!weeklyData) return tasks || [];
     return Object.values(weeklyData).flatMap(week => week.tasks || []);
   }, [weeklyData, tasks]);
-  const [reporteSubTab, setReporteSubTab] = useState('diario');
   const [reporteTendenciasSubTab, setReporteTendenciasSubTab] = useState<'alcance' | 'paradas'>('alcance');
   const [turnoSubTab, setTurnoSubTab] = useState<'diurno' | 'nocturno' | 'dt'>('diurno');
   const [dtSubTab, setDtSubTab] = useState<'td' | 'tn'>('td');
@@ -6209,11 +6245,13 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                      )}
                                      {reporteSubTab === 'resumen' && (
                                        <PlantaReporteResumen
-                                         informesOperacionales={allInformesOperacionales}
                                          tasks={allTasks}
                                          lineSpeeds={lineSpeeds}
                                          lineSpeedHistory={lineSpeedHistory}
                                          ordenesSap={allOrdenesSap}
+                                         loadResumenParadas={loadResumenParadas}
+                                         loadParadasDetalle={loadParadasDetallePeriodo}
+                                         isLoading={!reporteDataLoaded}
                                        />
                                      )}
                                      {reporteSubTab === 'tendencias' && (

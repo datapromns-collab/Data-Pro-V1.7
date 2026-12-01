@@ -172,6 +172,10 @@ function collectDeletedIds(data: any[], deletedIds: Record<string, string[]>) {
   }
 }
 
+function normalizeStopType(value: unknown): string {
+  return String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim();
+}
+
 function sanitizeNs(ns: string): string | null {
   return /^[a-z0-9-]+$/i.test(ns) ? ns : null;
 }
@@ -270,6 +274,35 @@ export async function GET(request: Request) {
         const itemDate = new Date(item.fecha + 'T00:00:00');
         return itemDate >= start && itemDate <= end;
       });
+    }
+
+    if (ns === 'planta-informes-operacionales' && url.searchParams.get('details') === 'stoppage') {
+      const linea = url.searchParams.get('linea');
+      const equipo = url.searchParams.get('equipo');
+      const categoria = url.searchParams.get('categoria');
+      col = col.filter((item: any) => {
+        const itemLinea = String(item.linea ?? '').trim() || 'Sin línea';
+        const itemEquipo = String(item.equipo ?? '').trim() || 'Sin equipo';
+        const tipo = normalizeStopType(item.tipoParada);
+        const matchesCategoria = categoria === 'averia'
+          ? tipo.includes('AVERIA') || tipo === 'OT'
+          : categoria === 'operacional'
+            ? tipo.includes('OPERACIONAL')
+            : false;
+        return itemLinea === linea && itemEquipo === equipo && matchesCategoria;
+      });
+    }
+
+    if (ns === 'planta-informes-operacionales') {
+      const summary = url.searchParams.get('summary');
+      const fields = summary === 'stoppages'
+        ? ['id', 'fecha', 'linea', 'equipo', 'tipoParada', 'totalMin']
+        : summary === 'stoppage-details'
+          ? ['id', 'fecha', 'linea', 'equipo', 'tipoParada', 'totalMin', 'turno', 'inicioParada', 'finParada', 'orden', 'falla', 'operador', 'observaciones']
+          : null;
+      if (fields) {
+        col = col.map((item: any) => Object.fromEntries(fields.map((field) => [field, item[field]])));
+      }
     }
 
     return new Response(JSON.stringify(col), {

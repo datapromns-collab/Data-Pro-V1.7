@@ -1,26 +1,40 @@
 "use client";
 
 
-import { LocalizedText , useLanguage } from '@/components/LanguageProvider';import { useMemo, useState, type ReactNode } from "react";
+import { LocalizedText , useLanguage } from '@/components/LanguageProvider';import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { addDays, endOfMonth, format, startOfMonth, startOfWeek } from "date-fns";
 import { es } from "date-fns/locale";
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { ScheduledTask } from "@/lib/types";
 import { getLineSpeedsForDate, type LineSpeedHistory } from "@/lib/planner-utils";
 
 type PeriodoReporte = "dia" | "semana" | "mes";
 type Parada = Record<string, unknown>;
+type DesgloseEquipo = {
+  linea: string;
+  equipo: string;
+  nombre: string;
+  horas: number;
+  paradas: Parada[];
+};
+type ConsultaDetalleParadas = {
+  startDate: string;
+  endDate: string;
+};
 type OrdenSap = {
   linea?: number | string;
   dias?: Array<Record<string, unknown>>;
 };
 
 type Props = {
-  informesOperacionales: Parada[];
   tasks: ScheduledTask[];
   lineSpeeds: Record<string, number>;
   lineSpeedHistory: LineSpeedHistory;
   ordenesSap: OrdenSap[];
+  loadResumenParadas: (query: ConsultaDetalleParadas, signal: AbortSignal) => Promise<Parada[]>;
+  loadParadasDetalle: (query: ConsultaDetalleParadas, signal: AbortSignal) => Promise<Parada[]>;
+  isLoading?: boolean;
 };
 
 const LINEAS = Array.from({ length: 7 }, (_, index) => `Línea ${index + 1}`);
@@ -43,8 +57,11 @@ function getFechasPeriodo(fecha: Date, periodo: PeriodoReporte) {
   return { inicio, fin };
 }
 
-function getHorasPlanificadas(tasks: ScheduledTask[], fechas: Set<string>) {
-  const resultado = Array.from({ length: 7 }, () => ({ horas: 0, cp: 0 }));
+function getHorasPlanificadasPorFecha(tasks: ScheduledTask[], fechas: Set<string>) {
+  const resultado = new Map<string, { horas: number[]; cp: number[] }>();
+  fechas.forEach((fecha) => {
+    resultado.set(fecha, { horas: Array(7).fill(0), cp: Array(7).fill(0) });
+  });
   const vistos = new Set<string>();
 
   tasks.forEach((task) => {
@@ -65,7 +82,8 @@ function getHorasPlanificadas(tasks: ScheduledTask[], fechas: Set<string>) {
 
     while (diaActual <= ultimoDia) {
       const fechaKey = format(diaActual, "yyyy-MM-dd");
-      if (fechas.has(fechaKey)) {
+      const horasDia = resultado.get(fechaKey);
+      if (horasDia) {
         const inicioDia = new Date(diaActual);
         inicioDia.setHours(7, 0, 0, 0);
         const finDia = addDays(inicioDia, 1);
@@ -73,9 +91,9 @@ function getHorasPlanificadas(tasks: ScheduledTask[], fechas: Set<string>) {
         const finParte = fin < finDia ? fin : finDia;
         if (inicioParte < finParte) {
           const horas = (finParte.getTime() - inicioParte.getTime()) / 3_600_000;
-          resultado[linea - 1].horas += horas;
+          horasDia.horas[linea - 1] += horas;
           if (normalizar(task.name).includes("CP") && !normalizar(task.name).includes("CIP")) {
-            resultado[linea - 1].cp += horas;
+            horasDia.cp[linea - 1] += horas;
           }
         }
       }
@@ -83,7 +101,10 @@ function getHorasPlanificadas(tasks: ScheduledTask[], fechas: Set<string>) {
     }
   });
 
-  return resultado.map((item) => Math.max(0, item.horas - item.cp));
+  resultado.forEach((item) => {
+    item.horas = item.horas.map((horas, index) => Math.max(0, horas - item.cp[index]));
+  });
+  return resultado;
 }
 
 function getPlanificado(tasks: ScheduledTask[], fechas: Set<string>) {
@@ -147,7 +168,15 @@ function TarjetaGrafica({ titulo, children }: { titulo: string; children: ReactN
   );
 }
 
-function Tabla({ filas, columnas }: { filas: Array<Record<string, string | number>>; columnas: Array<{ key: string; label: string }> }) {
+function Tabla({
+  filas,
+  columnas,
+  onRowClick,
+}: {
+  filas: Array<Record<string, string | number>>;
+  columnas: Array<{ key: string; label: string }>;
+  onRowClick?: (index: number) => void;
+}) {
   return (
     <div className="overflow-x-auto rounded-xl border border-slate-200">
       <table className="w-full border-collapse text-left text-xs">
@@ -156,7 +185,20 @@ function Tabla({ filas, columnas }: { filas: Array<Record<string, string | numbe
         </thead>
         <tbody>
           {filas.map((fila, index) => (
-            <tr key={`${String(fila.nombre ?? fila.linea ?? index)}-${index}`} className="border-t border-slate-100 even:bg-slate-50/70">
+            <tr
+              key={`${String(fila.nombre ?? fila.linea ?? index)}-${index}`}
+              className={`border-t border-slate-100 even:bg-slate-50/70${onRowClick ? " cursor-pointer hover:bg-blue-50 focus-visible:bg-blue-50 focus-visible:outline-none" : ""}`}
+              onClick={onRowClick ? () => onRowClick(index) : undefined}
+              onKeyDown={onRowClick ? (event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  onRowClick(index);
+                }
+              } : undefined}
+              tabIndex={onRowClick ? 0 : undefined}
+              role={onRowClick ? "button" : undefined}
+              aria-label={onRowClick ? `Ver paradas de ${String(fila.nombre ?? "")}` : undefined}
+            >
               {columnas.map((columna) => (
                 <td key={columna.key} className="px-3 py-2 tabular-nums text-slate-700">{fila[columna.key]}</td>
               ))}
@@ -168,7 +210,17 @@ function Tabla({ filas, columnas }: { filas: Array<Record<string, string | numbe
   );
 }
 
-function Grafica({ data, bars, height = 260 }: { data: Array<Record<string, string | number>>; bars: Array<{ key: string; label: string }>; height?: number }) {
+function Grafica({
+  data,
+  bars,
+  height = 260,
+  onBarClick,
+}: {
+  data: Array<Record<string, string | number>>;
+  bars: Array<{ key: string; label: string }>;
+  height?: number;
+  onBarClick?: (index: number) => void;
+}) {
   return (
     <div className="mt-3 w-full" style={{ height }}>
       <ResponsiveContainer width="100%" height="100%">
@@ -178,18 +230,51 @@ function Grafica({ data, bars, height = 260 }: { data: Array<Record<string, stri
           <YAxis tick={{ fontSize: 10 }} />
           <Tooltip />
           {bars.length > 1 && <Legend />}
-          {bars.map((bar, index) => <Bar key={bar.key} dataKey={bar.key} name={bar.label} fill={CHART_COLORS[index % CHART_COLORS.length]} />)}
+          {bars.map((bar, index) => (
+            <Bar
+              key={bar.key}
+              dataKey={bar.key}
+              name={bar.label}
+              fill={CHART_COLORS[index % CHART_COLORS.length]}
+              onClick={onBarClick ? (_item, rowIndex) => onBarClick(rowIndex) : undefined}
+              cursor={onBarClick ? "pointer" : undefined}
+            />
+          ))}
         </BarChart>
       </ResponsiveContainer>
     </div>
   );
 }
 
-export default function PlantaReporteResumen({ informesOperacionales, tasks, lineSpeeds, lineSpeedHistory, ordenesSap }: Props) {
+export default function PlantaReporteResumen({
+  tasks,
+  lineSpeeds,
+  lineSpeedHistory,
+  ordenesSap,
+  loadResumenParadas,
+  loadParadasDetalle,
+  isLoading = false,
+}: Props) {
   const { dateLocale } = useLanguage();
   const [periodo, setPeriodo] = useState<PeriodoReporte>("dia");
   const [fecha, setFecha] = useState(() => new Date());
+  const [lineaDesglose, setLineaDesglose] = useState("Todas");
+  const [informesPeriodo, setInformesPeriodo] = useState<Parada[]>([]);
+  const [cargandoInformesPeriodo, setCargandoInformesPeriodo] = useState(true);
+  const [errorInformesPeriodo, setErrorInformesPeriodo] = useState<string | null>(null);
+  const [informesOperacionalesDetalle, setInformesOperacionalesDetalle] = useState<Parada[]>([]);
+  const [isLoadingStopDetails, setIsLoadingStopDetails] = useState(false);
+  const [stopDetailsLoaded, setStopDetailsLoaded] = useState(false);
+  const [errorStopDetails, setErrorStopDetails] = useState<string | null>(null);
+  const [paradaSeleccionada, setParadaSeleccionada] = useState<(DesgloseEquipo & {
+    categoria: "averia" | "operacional";
+    cargando: boolean;
+    error: string | null;
+  }) | null>(null);
+  const solicitudDetalle = useRef(0);
   const { inicio, fin } = useMemo(() => getFechasPeriodo(fecha, periodo), [fecha, periodo]);
+  const fechaInicioKey = format(inicio, "yyyy-MM-dd");
+  const fechaFinKey = format(fin, "yyyy-MM-dd");
   const fechas = useMemo(() => {
     const result = new Set<string>();
     for (let current = new Date(inicio); current <= fin; current = addDays(current, 1)) {
@@ -198,9 +283,75 @@ export default function PlantaReporteResumen({ informesOperacionales, tasks, lin
     return result;
   }, [inicio, fin]);
 
+  useEffect(() => {
+    const controller = new AbortController();
+    setCargandoInformesPeriodo(true);
+    setErrorInformesPeriodo(null);
+    setInformesPeriodo([]);
+    setInformesOperacionalesDetalle([]);
+    setStopDetailsLoaded(false);
+    setErrorStopDetails(null);
+    setIsLoadingStopDetails(false);
+
+    loadResumenParadas({ startDate: fechaInicioKey, endDate: fechaFinKey }, controller.signal)
+      .then((informes) => {
+        if (!controller.signal.aborted) setInformesPeriodo(informes);
+      })
+      .catch((error) => {
+        if (controller.signal.aborted) return;
+        console.error("No se pudieron cargar las paradas del período", error);
+        setErrorInformesPeriodo(error instanceof Error ? error.message : "No se pudieron cargar los datos del período.");
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setCargandoInformesPeriodo(false);
+      });
+
+    return () => controller.abort();
+  }, [fechaInicioKey, fechaFinKey, loadResumenParadas]);
+
+  useEffect(() => {
+    if (cargandoInformesPeriodo || errorInformesPeriodo) return;
+    const controller = new AbortController();
+    setIsLoadingStopDetails(true);
+    setErrorStopDetails(null);
+
+    loadParadasDetalle({ startDate: fechaInicioKey, endDate: fechaFinKey }, controller.signal)
+      .then((informes) => {
+        if (controller.signal.aborted) return;
+        setInformesOperacionalesDetalle(informes);
+        setStopDetailsLoaded(true);
+        setParadaSeleccionada((actual) => {
+          if (!actual?.cargando) return actual;
+          const paradas = informes.filter((registro) =>
+            fechas.has(String(registro.fecha ?? "")) &&
+            (String(registro.linea ?? "").trim() || "Sin línea") === actual.linea &&
+            (String(registro.equipo ?? "").trim() || "Sin equipo") === actual.equipo &&
+            esTipoParada(registro.tipoParada, actual.categoria)
+          );
+          return { ...actual, paradas, cargando: false, error: null };
+        });
+      })
+      .catch((error) => {
+        if (controller.signal.aborted) return;
+        console.error("No se pudieron cargar los detalles de paradas en segundo plano", error);
+        const message = error instanceof Error ? error.message : "No se pudieron cargar los detalles de paradas.";
+        setErrorStopDetails(message);
+        setParadaSeleccionada((actual) => actual?.cargando ? { ...actual, cargando: false, error: message } : actual);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setIsLoadingStopDetails(false);
+      });
+
+    return () => controller.abort();
+  }, [cargandoInformesPeriodo, errorInformesPeriodo, fechaInicioKey, fechaFinKey, fechas, loadParadasDetalle]);
+
   const datos = useMemo(() => {
-    const registros = informesOperacionales.filter((registro) => fechas.has(String(registro.fecha ?? "")));
+    const registros = informesPeriodo.filter((registro) => fechas.has(String(registro.fecha ?? "")));
     const planificados = getPlanificado(tasks, fechas);
+    const horasPlanificadasPorFecha = getHorasPlanificadasPorFecha(tasks, fechas);
+    const velocidadesPorFecha = new Map(
+      Array.from(fechas, (fecha) => [fecha, getLineSpeedsForDate(fecha, lineSpeeds, lineSpeedHistory)] as const)
+    );
     const rows = LINEAS.map((linea, index) => {
       const lineaRegistros = registros.filter((registro) => String(registro.linea ?? "").trim() === linea);
       const paradasMinutos = (categoria: Parameters<typeof esTipoParada>[1]) =>
@@ -215,10 +366,10 @@ export default function PlantaReporteResumen({ informesOperacionales, tasks, lin
       let disponibilidadHoras = 0;
       let capacidad = 0;
       fechas.forEach((fecha) => {
-        const horasProgramadas = getHorasPlanificadas(tasks, new Set([fecha]))[index];
+        const horasProgramadas = horasPlanificadasPorFecha.get(fecha)?.horas[index] ?? 0;
         const registrosDia = lineaRegistros.filter((registro) => String(registro.fecha ?? "") === fecha);
         const horasDisponibles = Math.max(0, horasProgramadas - horasParada(registrosDia));
-        const velocidad = numero(getLineSpeedsForDate(fecha, lineSpeeds, lineSpeedHistory)[String(index + 1)]);
+        const velocidad = numero(velocidadesPorFecha.get(fecha)?.[String(index + 1)]);
         disponibilidadHoras += horasDisponibles;
         capacidad += horasDisponibles * velocidad;
       });
@@ -238,14 +389,26 @@ export default function PlantaReporteResumen({ informesOperacionales, tasks, lin
       };
     });
     const paradasPorEquipo = (tipo: "averia" | "operacional") => {
-      const agrupado = new Map<string, number>();
+      const agrupado = new Map<string, { linea: string; equipo: string; minutos: number; paradas: Parada[] }>();
       registros.filter((registro) => esTipoParada(registro.tipoParada, tipo)).forEach((registro) => {
         const equipo = String(registro.equipo ?? "").trim() || "Sin equipo";
         const linea = String(registro.linea ?? "").trim() || "Sin línea";
         const key = `${linea} · ${equipo}`;
-        agrupado.set(key, (agrupado.get(key) ?? 0) + numero(registro.totalMin));
+        const actual = agrupado.get(key);
+        agrupado.set(key, {
+          linea,
+          equipo,
+          minutos: (actual?.minutos ?? 0) + numero(registro.totalMin),
+          paradas: [...(actual?.paradas ?? []), registro],
+        });
       });
-      return Array.from(agrupado, ([nombre, minutos]) => ({ nombre, horas: redondear(minutos / 60) }))
+      return Array.from(agrupado.values(), ({ linea, equipo, minutos, paradas }) => ({
+        linea,
+        equipo,
+        nombre: `${linea} · ${equipo}`,
+        horas: redondear(minutos / 60),
+        paradas,
+      }))
         .sort((a, b) => b.horas - a.horas);
     };
     return {
@@ -258,7 +421,7 @@ export default function PlantaReporteResumen({ informesOperacionales, tasks, lin
         capacidad: rows.reduce((total, row) => total + row.capacidad, 0),
       },
     };
-  }, [informesOperacionales, tasks, lineSpeeds, lineSpeedHistory, ordenesSap, fechas]);
+  }, [informesPeriodo, tasks, lineSpeeds, lineSpeedHistory, ordenesSap, fechas]);
 
   const porLinea = datos.rows.map((row) => ({
     nombre: row.linea,
@@ -285,6 +448,36 @@ export default function PlantaReporteResumen({ informesOperacionales, tasks, lin
       ...porLinea.map((row) => ({ nombre: row.nombre, horas: row[key] })),
       { nombre: "Total", horas: redondear(porLinea.reduce((total, row) => total + row[key], 0)) },
     ];
+  const equiposAveria = useMemo(
+    () => lineaDesglose === "Todas" ? datos.equiposAveria : datos.equiposAveria.filter((row) => row.linea === lineaDesglose),
+    [datos.equiposAveria, lineaDesglose]
+  );
+  const equiposOperacional = useMemo(
+    () => lineaDesglose === "Todas" ? datos.equiposOperacional : datos.equiposOperacional.filter((row) => row.linea === lineaDesglose),
+    [datos.equiposOperacional, lineaDesglose]
+  );
+  const abrirDetalleParadas = (equipo: DesgloseEquipo, categoria: "averia" | "operacional") => {
+    if (stopDetailsLoaded) {
+      const paradas = informesOperacionalesDetalle.filter((registro) =>
+        fechas.has(String(registro.fecha ?? "")) &&
+        (String(registro.linea ?? "").trim() || "Sin línea") === equipo.linea &&
+        (String(registro.equipo ?? "").trim() || "Sin equipo") === equipo.equipo &&
+        esTipoParada(registro.tipoParada, categoria)
+      );
+      if (paradas.length > 0 || equipo.paradas.length === 0) {
+        setParadaSeleccionada({ ...equipo, paradas, categoria, cargando: false, error: null });
+        return;
+      }
+    }
+
+    setParadaSeleccionada({
+      ...equipo,
+      paradas: [],
+      categoria,
+      cargando: isLoadingStopDetails,
+      error: stopDetailsLoaded ? null : errorStopDetails,
+    });
+  };
 
   return (
     <div className="flex flex-col gap-4">
@@ -308,6 +501,17 @@ export default function PlantaReporteResumen({ informesOperacionales, tasks, lin
         <span className="ml-auto text-xs font-bold capitalize text-slate-600">{etiquetaPeriodo}</span>
       </div>
 
+      {isLoading || cargandoInformesPeriodo ? (
+        <div role="status" aria-live="polite" className="flex min-h-48 items-center justify-center gap-3 rounded-2xl border border-slate-200 bg-white text-sm font-bold text-slate-500">
+          <span aria-hidden="true" className="h-5 w-5 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" />
+          <LocalizedText text={"Cargando datos del reporte..."} />
+        </div>
+      ) : errorInformesPeriodo ? (
+        <p role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-700">
+          {errorInformesPeriodo}
+        </p>
+      ) : (
+      <>
       <TarjetaGrafica titulo="1. Planificado vs. alcance y cumplimiento (%)">
         <Tabla filas={[
           ...porLinea.map((row) => ({ nombre: row.nombre, planificado: cifrasProduccion(row.planificado), alcance: cifrasProduccion(row.alcance), cumplimiento: row.cumplimiento })),
@@ -327,15 +531,52 @@ export default function PlantaReporteResumen({ informesOperacionales, tasks, lin
       </TarjetaGrafica>
 
       {([
-        { key: "averia", title: "3. Paradas por Avería (OT)", equipment: datos.equiposAveria },
-        { key: "operacional", title: "4. Paradas Operacionales", equipment: datos.equiposOperacional },
+        { key: "averia", title: "3. Paradas por Avería (OT)", equipment: equiposAveria },
+        { key: "operacional", title: "4. Paradas Operacionales", equipment: equiposOperacional },
       ] as const).map(({ key, title, equipment }) => (
         <TarjetaGrafica key={key} titulo={`${title} (horas)`}>
           <Tabla filas={tablaParadas(key)} columnas={[{ key: "nombre", label: "Línea" }, { key: "horas", label: "Horas" }]} />
           <Grafica data={porLinea} bars={[{ key, label: "Horas" }]} />
-          <h4 className="mb-2 mt-5 text-[10px] font-black uppercase text-slate-600"><LocalizedText text={"Desglose por línea y equipo"} /></h4>
-          <Tabla filas={equipment.map((row) => ({ nombre: row.nombre, horas: row.horas }))} columnas={[{ key: "nombre", label: "Línea · Equipo" }, { key: "horas", label: "Horas" }]} />
-          {equipment.length > 0 && <Grafica data={equipment.map((row) => ({ ...row }))} bars={[{ key: "horas", label: "Horas" }]} height={300} />}
+          <div className="mb-2 mt-5 flex flex-wrap items-center justify-between gap-2">
+            <h4 className="text-[10px] font-black uppercase text-slate-600"><LocalizedText text={"Desglose por línea y equipo"} /></h4>
+            <div className="flex flex-wrap items-center gap-3">
+              {isLoadingStopDetails && (
+                <span role="status" aria-live="polite" className="text-[10px] font-semibold text-slate-400">
+                  <LocalizedText text={"Cargando paradas asociadas..."} />
+                </span>
+              )}
+              <label className="flex items-center gap-2 text-[10px] font-black uppercase text-slate-500">
+                <LocalizedText text={"Filtrar por línea"} />
+                <select
+                  value={lineaDesglose}
+                  onChange={(event) => setLineaDesglose(event.target.value)}
+                  className="h-8 rounded-full border border-slate-200 bg-white px-3 text-xs font-bold text-slate-700 pointer-events-auto"
+                >
+                  <option value="Todas"><LocalizedText text={"Todas las líneas"} /></option>
+                  {LINEAS.map((linea) => <option key={linea} value={linea}>{linea}</option>)}
+                </select>
+              </label>
+            </div>
+          </div>
+          <Tabla
+            filas={equipment.map((row) => ({ nombre: row.nombre, horas: row.horas }))}
+            columnas={[{ key: "nombre", label: "Línea · Equipo" }, { key: "horas", label: "Horas" }]}
+            onRowClick={(index) => {
+              const item = equipment[index];
+              if (item) void abrirDetalleParadas(item, key);
+            }}
+          />
+          {equipment.length > 0 && (
+            <Grafica
+              data={equipment.map(({ nombre, horas }) => ({ nombre, horas }))}
+              bars={[{ key: "horas", label: "Horas" }]}
+              height={300}
+              onBarClick={(index) => {
+                const item = equipment[index];
+                if (item) void abrirDetalleParadas(item, key);
+              }}
+            />
+          )}
         </TarjetaGrafica>
       ))}
 
@@ -348,6 +589,56 @@ export default function PlantaReporteResumen({ informesOperacionales, tasks, lin
         <Tabla filas={tablaParadas("ausentismo")} columnas={[{ key: "nombre", label: "Línea" }, { key: "horas", label: "Horas" }]} />
         <Grafica data={porLinea} bars={[{ key: "ausentismo", label: "Horas" }]} />
       </TarjetaGrafica>
+
+      <Dialog open={paradaSeleccionada !== null} onOpenChange={(open) => {
+        if (!open) {
+          solicitudDetalle.current += 1;
+          setParadaSeleccionada(null);
+        }
+      }}>
+        <DialogContent className="max-h-[85vh] max-w-3xl overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle><LocalizedText text={"Paradas asociadas"} /></DialogTitle>
+            <DialogDescription>
+              {paradaSeleccionada && `${paradaSeleccionada.nombre} · ${paradaSeleccionada.categoria === "averia" ? "Avería (OT)" : "Parada operacional"} · ${paradaSeleccionada.horas} h`}
+            </DialogDescription>
+          </DialogHeader>
+          {paradaSeleccionada && (
+            <div className="max-h-[62vh] space-y-3 overflow-y-auto pr-1">
+              {paradaSeleccionada.cargando ? (
+                <div role="status" aria-live="polite" className="flex items-center justify-center gap-3 rounded-xl border border-slate-200 p-8 text-sm font-bold text-slate-500">
+                  <span aria-hidden="true" className="h-5 w-5 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" />
+                  <LocalizedText text={"Cargando paradas asociadas..."} />
+                </div>
+              ) : paradaSeleccionada.error ? (
+                <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-700">
+                  {paradaSeleccionada.error}
+                </p>
+              ) : paradaSeleccionada.paradas.length === 0 ? (
+                <p className="rounded-xl border border-slate-200 p-4 text-sm text-slate-500">
+                  <LocalizedText text={"No se encontraron paradas asociadas."} />
+                </p>
+              ) : paradaSeleccionada.paradas.map((parada, index) => (
+                <article key={`${String(parada.id ?? parada.fecha ?? "parada")}-${index}`} className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                  <div className="grid gap-3 text-xs sm:grid-cols-2 lg:grid-cols-3">
+                    <p><span className="font-bold text-slate-500"><LocalizedText text={"Fecha"} />:</span> {String(parada.fecha ?? "—")}</p>
+                    <p><span className="font-bold text-slate-500"><LocalizedText text={"Turno"} />:</span> {String(parada.turno ?? "—")}</p>
+                    <p><span className="font-bold text-slate-500"><LocalizedText text={"Tipo de parada"} />:</span> {String(parada.tipoParada ?? "—")}</p>
+                    <p><span className="font-bold text-slate-500"><LocalizedText text={"Horario"} />:</span> {String(parada.inicioParada ?? "—")} – {String(parada.finParada ?? "—")}</p>
+                    <p><span className="font-bold text-slate-500"><LocalizedText text={"Duración"} />:</span> {String(parada.totalMin ?? "0")} min</p>
+                    <p><span className="font-bold text-slate-500"><LocalizedText text={"Orden"} />:</span> {String(parada.orden ?? "—")}</p>
+                    <p><span className="font-bold text-slate-500"><LocalizedText text={"Motivo"} />:</span> {String(parada.falla ?? "—")}</p>
+                    <p><span className="font-bold text-slate-500"><LocalizedText text={"Operador"} />:</span> {String(parada.operador ?? "—")}</p>
+                    <p className="sm:col-span-2 lg:col-span-3"><span className="font-bold text-slate-500"><LocalizedText text={"Observaciones"} />:</span> {String(parada.observaciones ?? "—")}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+      </>
+      )}
     </div>
   );
 }
