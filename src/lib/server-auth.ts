@@ -314,7 +314,7 @@ export async function authorizeModuleWrite(
       module === 'planta' &&
       section === 'line-stops.work-orders.edit-pending' &&
       configuredSections['planta.line-stops.work-orders.edit-pending'] !== 'write' &&
-      !['prodt.mds', 'prodt1.mds', 'prodt2.mds', 'prodt3.mds', 'prodt4.mds'].includes(auth.user.id)
+      !['alex.mds', 'prodt.mds', 'prodts.mds', 'prodt1.mds', 'prodt2.mds', 'prodt3.mds', 'prodt4.mds'].includes(auth.user.id)
     ) {
       return Response.json({ error: 'Write permission denied: no access to edit pending work orders.' }, { status: 403 });
     }

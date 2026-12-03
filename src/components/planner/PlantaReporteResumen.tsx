@@ -11,9 +11,11 @@ import { getLineSpeedsForDate, type LineSpeedHistory } from "@/lib/planner-utils
 
 type PeriodoReporte = "dia" | "semana" | "mes";
 type Parada = Record<string, unknown>;
+type CategoriaDesglose = "averia" | "operacional" | "programada" | "servicio";
 type DesgloseEquipo = {
   linea: string;
   equipo: string;
+  tipo?: string;
   nombre: string;
   horas: number;
   paradas: Parada[];
@@ -39,8 +41,24 @@ type Props = {
 
 const LINEAS = Array.from({ length: 7 }, (_, index) => `Línea ${index + 1}`);
 const CHART_COLORS = ["#2563eb", "#f97316", "#10b981", "#8b5cf6"];
+const TIPOS_SERVICIOS = new Map([
+  ["SALA DE MAQUINAS", "Sala de máquinas"],
+  ["SALA DE JARABE", "Sala de jarabe"],
+  ["PTAB", "PTAB"],
+  ["CALIDAD", "Calidad"],
+  ["INSUMOS", "Insumos"],
+]);
 const normalizar = (value: unknown) =>
   String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().trim();
+const getTipoServicio = (tipo: unknown) => TIPOS_SERVICIOS.get(normalizar(tipo)) ?? null;
+const getTipoProgramado = (falla: unknown) => {
+  const texto = normalizar(falla);
+  if (texto.includes("INVENTARIO")) return "Inventario";
+  if (texto.includes("MANTENIMIENTO") || texto.includes("MTTO")) return "Mtto";
+  if (texto.includes("CAMBIO DE SABOR")) return "Cambio de sabor";
+  if (texto.includes("CIP")) return "CIP";
+  return "Otros programados";
+};
 const numero = (value: unknown) => {
   const parsed = Number(String(value ?? 0).replace(",", "."));
   return Number.isFinite(parsed) ? parsed : 0;
@@ -159,10 +177,39 @@ function horasParada(registros: Parada[]) {
   return registros.reduce((total, registro) => total + numero(registro.totalMin), 0) / 60;
 }
 
+function paradasDelDesglose(
+  registros: Parada[],
+  fechas: Set<string>,
+  item: DesgloseEquipo,
+  categoria: CategoriaDesglose,
+) {
+  return registros.filter((registro) => {
+    if (!fechas.has(String(registro.fecha ?? ""))) return false;
+    if (categoria === "averia" || categoria === "operacional") {
+      return (String(registro.linea ?? "").trim() || "Sin línea") === item.linea &&
+        (String(registro.equipo ?? "").trim() || "Sin equipo") === item.equipo &&
+        esTipoParada(registro.tipoParada, categoria);
+    }
+    if (categoria === "programada") {
+      return normalizar(registro.tipoParada) === "PROGRAMADA" &&
+        (String(registro.linea ?? "").trim() || "Sin línea") === item.linea &&
+        getTipoProgramado(registro.falla) === item.tipo;
+    }
+    return (String(registro.linea ?? "").trim() || "Sin línea") === item.linea &&
+      getTipoServicio(registro.tipoParada) === item.tipo;
+  });
+}
+
+function getCategoriaDesglose(key: "averia" | "operacional" | "programadas" | "servicios"): CategoriaDesglose {
+  if (key === "programadas") return "programada";
+  if (key === "servicios") return "servicio";
+  return key;
+}
+
 function TarjetaGrafica({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-      <h3 className="mb-3 text-xs font-black uppercase tracking-wide text-slate-700">{titulo}</h3>
+      <h3 className="mb-3 text-xs font-black uppercase tracking-wide text-slate-700"><LocalizedText text={titulo} /></h3>
       {children}
     </section>
   );
@@ -181,7 +228,7 @@ function Tabla({
     <div className="overflow-x-auto rounded-xl border border-slate-200">
       <table className="w-full border-collapse text-left text-xs">
         <thead className="bg-slate-100 text-[10px] uppercase text-slate-600">
-          <tr>{columnas.map((columna) => <th key={columna.key} className="px-3 py-2 font-black">{columna.label}</th>)}</tr>
+          <tr>{columnas.map((columna) => <th key={columna.key} className="px-3 py-2 font-black"><LocalizedText text={columna.label} /></th>)}</tr>
         </thead>
         <tbody>
           {filas.map((fila, index) => (
@@ -267,7 +314,7 @@ export default function PlantaReporteResumen({
   const [stopDetailsLoaded, setStopDetailsLoaded] = useState(false);
   const [errorStopDetails, setErrorStopDetails] = useState<string | null>(null);
   const [paradaSeleccionada, setParadaSeleccionada] = useState<(DesgloseEquipo & {
-    categoria: "averia" | "operacional";
+    categoria: CategoriaDesglose;
     cargando: boolean;
     error: string | null;
   }) | null>(null);
@@ -322,12 +369,7 @@ export default function PlantaReporteResumen({
         setStopDetailsLoaded(true);
         setParadaSeleccionada((actual) => {
           if (!actual?.cargando) return actual;
-          const paradas = informes.filter((registro) =>
-            fechas.has(String(registro.fecha ?? "")) &&
-            (String(registro.linea ?? "").trim() || "Sin línea") === actual.linea &&
-            (String(registro.equipo ?? "").trim() || "Sin equipo") === actual.equipo &&
-            esTipoParada(registro.tipoParada, actual.categoria)
-          );
+          const paradas = paradasDelDesglose(informes, fechas, actual, actual.categoria);
           return { ...actual, paradas, cargando: false, error: null };
         });
       })
@@ -386,6 +428,8 @@ export default function PlantaReporteResumen({
         electrica: paradasMinutos("electrica"),
         adecuaciones: paradasMinutos("adecuaciones"),
         ausentismo: paradasMinutos("ausentismo"),
+        programadas: lineaRegistros.filter((registro) => normalizar(registro.tipoParada) === "PROGRAMADA"),
+        servicios: lineaRegistros.filter((registro) => getTipoServicio(registro.tipoParada) !== null),
       };
     });
     const paradasPorEquipo = (tipo: "averia" | "operacional") => {
@@ -411,10 +455,38 @@ export default function PlantaReporteResumen({
       }))
         .sort((a, b) => b.horas - a.horas);
     };
+    const paradasPorTipo = (categoria: "programada" | "servicio") => {
+      const agrupado = new Map<string, { linea: string; tipo: string; minutos: number; paradas: Parada[] }>();
+      registros.forEach((registro) => {
+        const linea = String(registro.linea ?? "").trim() || "Sin línea";
+        const tipo = categoria === "programada"
+          ? normalizar(registro.tipoParada) === "PROGRAMADA" ? getTipoProgramado(registro.falla) : null
+          : getTipoServicio(registro.tipoParada);
+        if (!tipo) return;
+        const key = `${linea} · ${tipo}`;
+        const actual = agrupado.get(key);
+        agrupado.set(key, {
+          linea,
+          tipo,
+          minutos: (actual?.minutos ?? 0) + numero(registro.totalMin),
+          paradas: [...(actual?.paradas ?? []), registro],
+        });
+      });
+      return Array.from(agrupado.values(), ({ linea, tipo, minutos, paradas }) => ({
+        linea,
+        equipo: "",
+        tipo,
+        nombre: `${linea} · ${tipo}`,
+        horas: redondear(minutos / 60),
+        paradas,
+      })).sort((a, b) => b.horas - a.horas);
+    };
     return {
       rows,
       equiposAveria: paradasPorEquipo("averia"),
       equiposOperacional: paradasPorEquipo("operacional"),
+      tiposProgramados: paradasPorTipo("programada"),
+      tiposServicios: paradasPorTipo("servicio"),
       total: {
         planificado: rows.reduce((total, row) => total + row.planificado, 0),
         alcance: rows.reduce((total, row) => total + row.alcance, 0),
@@ -436,6 +508,8 @@ export default function PlantaReporteResumen({
     electrica: redondear(horasParada(row.electrica)),
     adecuaciones: redondear(horasParada(row.adecuaciones)),
     ausentismo: redondear(horasParada(row.ausentismo)),
+    programadas: redondear(horasParada(row.programadas)),
+    servicios: redondear(horasParada(row.servicios)),
   }));
   const etiquetaPeriodo = periodo === "dia"
     ? format(fecha, "dd 'de' MMMM yyyy", { locale: dateLocale })
@@ -443,7 +517,7 @@ export default function PlantaReporteResumen({
       ? `${format(inicio, "dd MMM", { locale: dateLocale })} – ${format(fin, "dd MMM yyyy", { locale: dateLocale })}`
       : format(fecha, "MMMM yyyy", { locale: dateLocale });
   const cifrasProduccion = (value: number) => redondear(value).toLocaleString("es-MX");
-  const tablaParadas = (key: "averia" | "operacional" | "electrica" | "adecuaciones" | "ausentismo") =>
+  const tablaParadas = (key: "averia" | "operacional" | "electrica" | "adecuaciones" | "ausentismo" | "programadas" | "servicios") =>
     [
       ...porLinea.map((row) => ({ nombre: row.nombre, horas: row[key] })),
       { nombre: "Total", horas: redondear(porLinea.reduce((total, row) => total + row[key], 0)) },
@@ -456,14 +530,17 @@ export default function PlantaReporteResumen({
     () => lineaDesglose === "Todas" ? datos.equiposOperacional : datos.equiposOperacional.filter((row) => row.linea === lineaDesglose),
     [datos.equiposOperacional, lineaDesglose]
   );
-  const abrirDetalleParadas = (equipo: DesgloseEquipo, categoria: "averia" | "operacional") => {
+  const tiposProgramados = useMemo(
+    () => lineaDesglose === "Todas" ? datos.tiposProgramados : datos.tiposProgramados.filter((row) => row.linea === lineaDesglose),
+    [datos.tiposProgramados, lineaDesglose]
+  );
+  const tiposServicios = useMemo(
+    () => lineaDesglose === "Todas" ? datos.tiposServicios : datos.tiposServicios.filter((row) => row.linea === lineaDesglose),
+    [datos.tiposServicios, lineaDesglose]
+  );
+  const abrirDetalleParadas = (equipo: DesgloseEquipo, categoria: CategoriaDesglose) => {
     if (stopDetailsLoaded) {
-      const paradas = informesOperacionalesDetalle.filter((registro) =>
-        fechas.has(String(registro.fecha ?? "")) &&
-        (String(registro.linea ?? "").trim() || "Sin línea") === equipo.linea &&
-        (String(registro.equipo ?? "").trim() || "Sin equipo") === equipo.equipo &&
-        esTipoParada(registro.tipoParada, categoria)
-      );
+      const paradas = paradasDelDesglose(informesOperacionalesDetalle, fechas, equipo, categoria);
       if (paradas.length > 0 || equipo.paradas.length === 0) {
         setParadaSeleccionada({ ...equipo, paradas, categoria, cargando: false, error: null });
         return;
@@ -563,7 +640,7 @@ export default function PlantaReporteResumen({
             columnas={[{ key: "nombre", label: "Línea · Equipo" }, { key: "horas", label: "Horas" }]}
             onRowClick={(index) => {
               const item = equipment[index];
-              if (item) void abrirDetalleParadas(item, key);
+              if (item) abrirDetalleParadas(item, getCategoriaDesglose(key));
             }}
           />
           {equipment.length > 0 && (
@@ -573,7 +650,7 @@ export default function PlantaReporteResumen({
               height={300}
               onBarClick={(index) => {
                 const item = equipment[index];
-                if (item) void abrirDetalleParadas(item, key);
+                if (item) abrirDetalleParadas(item, getCategoriaDesglose(key));
               }}
             />
           )}
@@ -590,6 +667,56 @@ export default function PlantaReporteResumen({
         <Grafica data={porLinea} bars={[{ key: "ausentismo", label: "Horas" }]} />
       </TarjetaGrafica>
 
+      {([
+        { key: "programadas", title: "7. Paradas programadas", equipment: tiposProgramados },
+        { key: "servicios", title: "8. Paradas por servicios", equipment: tiposServicios },
+      ] as const).map(({ key, title, equipment }) => (
+        <TarjetaGrafica key={key} titulo={`${title} (horas)`}>
+          <Tabla filas={tablaParadas(key)} columnas={[{ key: "nombre", label: "Línea" }, { key: "horas", label: "Horas" }]} />
+          <Grafica data={porLinea} bars={[{ key, label: "Horas" }]} />
+          <div className="mb-2 mt-5 flex flex-wrap items-center justify-between gap-2">
+            <h4 className="text-[10px] font-black uppercase text-slate-600"><LocalizedText text={"Desglose por tipo de parada"} /></h4>
+            <div className="flex flex-wrap items-center gap-3">
+              {isLoadingStopDetails && (
+                <span role="status" aria-live="polite" className="text-[10px] font-semibold text-slate-400">
+                  <LocalizedText text={"Cargando paradas asociadas..."} />
+                </span>
+              )}
+              <label className="flex items-center gap-2 text-[10px] font-black uppercase text-slate-500">
+                <LocalizedText text={"Filtrar por línea"} />
+                <select
+                  value={lineaDesglose}
+                  onChange={(event) => setLineaDesglose(event.target.value)}
+                  className="h-8 rounded-full border border-slate-200 bg-white px-3 text-xs font-bold text-slate-700 pointer-events-auto"
+                >
+                  <option value="Todas"><LocalizedText text={"Todas las líneas"} /></option>
+                  {LINEAS.map((linea) => <option key={linea} value={linea}>{linea}</option>)}
+                </select>
+              </label>
+            </div>
+          </div>
+          <Tabla
+            filas={equipment.map((row) => ({ nombre: row.nombre, horas: row.horas }))}
+            columnas={[{ key: "nombre", label: "Línea · Tipo de parada" }, { key: "horas", label: "Horas" }]}
+            onRowClick={(index) => {
+              const item = equipment[index];
+              if (item) abrirDetalleParadas(item, getCategoriaDesglose(key));
+            }}
+          />
+          {equipment.length > 0 && (
+            <Grafica
+              data={equipment.map(({ nombre, horas }) => ({ nombre, horas }))}
+              bars={[{ key: "horas", label: "Horas" }]}
+              height={300}
+              onBarClick={(index) => {
+                const item = equipment[index];
+                if (item) abrirDetalleParadas(item, getCategoriaDesglose(key));
+              }}
+            />
+          )}
+        </TarjetaGrafica>
+      ))}
+
       <Dialog open={paradaSeleccionada !== null} onOpenChange={(open) => {
         if (!open) {
           solicitudDetalle.current += 1;
@@ -600,7 +727,11 @@ export default function PlantaReporteResumen({
           <DialogHeader>
             <DialogTitle><LocalizedText text={"Paradas asociadas"} /></DialogTitle>
             <DialogDescription>
-              {paradaSeleccionada && `${paradaSeleccionada.nombre} · ${paradaSeleccionada.categoria === "averia" ? "Avería (OT)" : "Parada operacional"} · ${paradaSeleccionada.horas} h`}
+              {paradaSeleccionada && `${paradaSeleccionada.nombre} · ${
+                paradaSeleccionada.categoria === "averia" ? "Avería (OT)" :
+                  paradaSeleccionada.categoria === "operacional" ? "Parada operacional" :
+                    paradaSeleccionada.categoria === "programada" ? "Parada programada" : "Parada por servicios"
+              } · ${paradaSeleccionada.horas} h`}
             </DialogDescription>
           </DialogHeader>
           {paradaSeleccionada && (

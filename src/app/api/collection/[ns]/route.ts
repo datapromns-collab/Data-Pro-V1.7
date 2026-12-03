@@ -296,7 +296,7 @@ export async function GET(request: Request) {
     if (ns === 'planta-informes-operacionales') {
       const summary = url.searchParams.get('summary');
       const fields = summary === 'stoppages'
-        ? ['id', 'fecha', 'linea', 'equipo', 'tipoParada', 'totalMin']
+        ? ['id', 'fecha', 'linea', 'equipo', 'tipoParada', 'totalMin', 'falla']
         : summary === 'stoppage-details'
           ? ['id', 'fecha', 'linea', 'equipo', 'tipoParada', 'totalMin', 'turno', 'inicioParada', 'finParada', 'orden', 'falla', 'operador', 'observaciones']
           : null;

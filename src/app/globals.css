@@ -406,6 +406,11 @@
     --sidebar-border: 215 25% 22%;
   }
 
+  html.dark .recharts-cartesian-axis-tick-value,
+  html.dark .recharts-label {
+    fill: #ffffff;
+  }
+
   html.dark body,
   html.dark .app-print-shell,
   html.dark [class*="bg-[#f8fafc]"] {
