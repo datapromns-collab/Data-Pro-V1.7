@@ -1,147 +1,15 @@
 {
   "messages": [
     {
-      "id": "2026-12-03T13:51:15.716Z-7wal0ys",
-      "title": "Re: HOLA",
-      "message": "que paso",
-      "type": "info",
-      "senderId": "demon",
-      "senderName": "Yonny Hernández",
-      "recipient": "maria.mds",
-      "read": true,
-      "createdAt": "2026-12-03T13:51:15.716Z"
-    },
-    {
-      "id": "2026-11-29T11:57:56.722Z-s45ky4r",
+      "id": "2026-12-03T18:56:15.913Z-gs5m2kj",
       "title": "PDP S49",
-      "message": "⚠️Se realizo modificación del PDP S49 para Linea 6",
+      "message": "⚠️Se realizo modificación del PDP S49 para linea 1 y linea 2",
       "type": "warning",
       "senderId": "demon",
       "senderName": "Yonny Hernández",
-      "recipient": "maria.mds",
-      "read": true,
-      "createdAt": "2026-11-29T11:57:56.722Z"
-    },
-    {
-      "id": "2026-11-27T20:54:43.724Z-pueyi9x",
-      "title": "PDP S43",
-      "message": "actualizado el pdp para trabajos de fin de semana L3 y L4 ✅",
-      "type": "info",
-      "senderId": "demon",
-      "senderName": "Yonny Hernández",
-      "recipient": "maria.mds",
-      "read": true,
-      "createdAt": "2026-11-27T20:54:43.724Z"
-    },
-    {
-      "id": "2026-11-26T19:00:26.311Z-la5zad7",
-      "title": "PDPDP S49",
-      "message": "✅ Ya se encuentra disponible proyección de planificación para S49",
-      "type": "info",
-      "senderId": "demon",
-      "senderName": "Yonny Hernández",
-      "recipient": "maria.mds",
-      "read": true,
-      "createdAt": "2026-11-26T19:00:26.311Z"
-    },
-    {
-      "id": "2026-11-26T18:39:04.627Z-3f2lsva",
-      "title": "PDP S48",
-      "message": "⚠️se realizo modificación en el PDP S48 para linea 6",
-      "type": "warning",
-      "senderId": "demon",
-      "senderName": "Yonny Hernández",
-      "recipient": "maria.mds",
-      "read": true,
-      "createdAt": "2026-11-26T18:39:04.627Z"
-    },
-    {
-      "id": "2026-11-26T15:26:46.769Z-gg3xlb8",
-      "title": "PDP S49",
-      "message": "Ya se encuentran definidos los arranque de L1-L2-L3-L4-L5 para el PDP S49",
-      "type": "info",
-      "senderId": "demon",
-      "senderName": "Yonny Hernández",
-      "recipient": "maria.mds",
-      "read": true,
-      "createdAt": "2026-11-26T15:26:46.769Z"
-    },
-    {
-      "id": "2026-11-25T15:22:40.562Z-7nn6r2m",
-      "title": "PDP S48",
-      "message": "⚠️Se actualizo la planificación de linea 7",
-      "type": "info",
-      "senderId": "demon",
-      "senderName": "Yonny Hernández",
-      "recipient": "maria.mds",
-      "read": true,
-      "createdAt": "2026-11-25T15:22:40.562Z"
-    },
-    {
-      "id": "2026-11-24T18:38:29.016Z-8r2fyjf",
-      "title": "PDP S48",
-      "message": "⚠️Actualización del PDP S48 para trabajos de fin de semana L1,L2,L3,L5,L6",
-      "type": "warning",
-      "senderId": "demon",
-      "senderName": "Yonny Hernández",
-      "recipient": "maria.mds",
-      "read": true,
-      "createdAt": "2026-11-24T18:38:29.016Z"
-    },
-    {
-      "id": "2026-11-24T13:33:51.205Z-7eishot",
-      "title": "PDP S48",
-      "message": "⚠️ Se realizo modificación en el PDP s48 Linea 7",
-      "type": "info",
-      "senderId": "demon",
-      "senderName": "Yonny Hernández",
-      "recipient": "maria.mds",
-      "read": true,
-      "createdAt": "2026-11-24T13:33:51.205Z"
-    },
-    {
-      "id": "2026-11-23T21:05:53.156Z-t7e5gq6",
-      "title": "Hola",
-      "message": "Hola fea",
-      "type": "info",
-      "senderId": "alex.mds",
-      "senderName": "Alexandra Arteaga",
-      "recipient": "maria.mds",
-      "read": true,
-      "createdAt": "2026-11-23T21:05:53.156Z"
-    },
-    {
-      "id": "2026-12-03T13:49:04.591Z-3x2ftc2",
-      "title": "HOLA",
-      "message": "HOLAAAAA",
-      "type": "info",
-      "senderId": "maria.mds",
-      "senderName": "Maria Reinoso",
-      "recipient": "demon",
-      "read": true,
-      "createdAt": "2026-12-03T13:49:04.591Z"
-    },
-    {
-      "id": "2026-11-23T22:02:20.939Z-xsq52jg",
-      "title": "Re: Data pro",
-      "message": "holo",
-      "type": "info",
-      "senderId": "demon2",
-      "senderName": "yonny .H",
-      "recipient": "demon",
-      "read": true,
-      "createdAt": "2026-11-23T22:02:20.939Z"
-    },
-    {
-      "id": "2026-11-23T20:45:55.031Z-tc43uje",
-      "title": "asc",
-      "message": "hola",
-      "type": "info",
-      "senderId": "demon2",
-      "senderName": "yonny .H",
-      "recipient": "demon",
-      "read": true,
-      "createdAt": "2026-11-23T20:45:55.031Z"
+      "recipient": "jaime.r",
+      "read": false,
+      "createdAt": "2026-12-03T18:56:15.913Z"
     },
     {
       "id": "2026-11-29T11:57:56.722Z-iacc45o",
@@ -243,15 +111,125 @@
       "createdAt": "2026-11-23T20:35:12.174Z"
     },
     {
-      "id": "2026-11-14T15:35:25.107Z-t0jsv9u",
-      "title": "Actualización 5",
-      "message": "Iniciando actualización",
+      "id": "2026-12-03T18:56:15.913Z-ozx8api",
+      "title": "PDP S49",
+      "message": "⚠️Se realizo modificación del PDP S49 para linea 1 y linea 2",
+      "type": "warning",
+      "senderId": "demon",
+      "senderName": "Yonny Hernández",
+      "recipient": "maria.mds",
+      "read": false,
+      "createdAt": "2026-12-03T18:56:15.913Z"
+    },
+    {
+      "id": "2026-12-03T13:51:15.716Z-7wal0ys",
+      "title": "Re: HOLA",
+      "message": "que paso",
       "type": "info",
       "senderId": "demon",
       "senderName": "Yonny Hernández",
-      "recipient": "jaime.r",
+      "recipient": "maria.mds",
       "read": true,
-      "createdAt": "2026-11-14T15:35:25.107Z"
+      "createdAt": "2026-12-03T13:51:15.716Z"
+    },
+    {
+      "id": "2026-11-29T11:57:56.722Z-s45ky4r",
+      "title": "PDP S49",
+      "message": "⚠️Se realizo modificación del PDP S49 para Linea 6",
+      "type": "warning",
+      "senderId": "demon",
+      "senderName": "Yonny Hernández",
+      "recipient": "maria.mds",
+      "read": true,
+      "createdAt": "2026-11-29T11:57:56.722Z"
+    },
+    {
+      "id": "2026-11-27T20:54:43.724Z-pueyi9x",
+      "title": "PDP S43",
+      "message": "actualizado el pdp para trabajos de fin de semana L3 y L4 ✅",
+      "type": "info",
+      "senderId": "demon",
+      "senderName": "Yonny Hernández",
+      "recipient": "maria.mds",
+      "read": true,
+      "createdAt": "2026-11-27T20:54:43.724Z"
+    },
+    {
+      "id": "2026-11-26T19:00:26.311Z-la5zad7",
+      "title": "PDPDP S49",
+      "message": "✅ Ya se encuentra disponible proyección de planificación para S49",
+      "type": "info",
+      "senderId": "demon",
+      "senderName": "Yonny Hernández",
+      "recipient": "maria.mds",
+      "read": true,
+      "createdAt": "2026-11-26T19:00:26.311Z"
+    },
+    {
+      "id": "2026-11-26T18:39:04.627Z-3f2lsva",
+      "title": "PDP S48",
+      "message": "⚠️se realizo modificación en el PDP S48 para linea 6",
+      "type": "warning",
+      "senderId": "demon",
+      "senderName": "Yonny Hernández",
+      "recipient": "maria.mds",
+      "read": true,
+      "createdAt": "2026-11-26T18:39:04.627Z"
+    },
+    {
+      "id": "2026-11-26T15:26:46.769Z-gg3xlb8",
+      "title": "PDP S49",
+      "message": "Ya se encuentran definidos los arranque de L1-L2-L3-L4-L5 para el PDP S49",
+      "type": "info",
+      "senderId": "demon",
+      "senderName": "Yonny Hernández",
+      "recipient": "maria.mds",
+      "read": true,
+      "createdAt": "2026-11-26T15:26:46.769Z"
+    },
+    {
+      "id": "2026-11-25T15:22:40.562Z-7nn6r2m",
+      "title": "PDP S48",
+      "message": "⚠️Se actualizo la planificación de linea 7",
+      "type": "info",
+      "senderId": "demon",
+      "senderName": "Yonny Hernández",
+      "recipient": "maria.mds",
+      "read": true,
+      "createdAt": "2026-11-25T15:22:40.562Z"
+    },
+    {
+      "id": "2026-11-24T18:38:29.016Z-8r2fyjf",
+      "title": "PDP S48",
+      "message": "⚠️Actualización del PDP S48 para trabajos de fin de semana L1,L2,L3,L5,L6",
+      "type": "warning",
+      "senderId": "demon",
+      "senderName": "Yonny Hernández",
+      "recipient": "maria.mds",
+      "read": true,
+      "createdAt": "2026-11-24T18:38:29.016Z"
+    },
+    {
+      "id": "2026-11-24T13:33:51.205Z-7eishot",
+      "title": "PDP S48",
+      "message": "⚠️ Se realizo modificación en el PDP s48 Linea 7",
+      "type": "info",
+      "senderId": "demon",
+      "senderName": "Yonny Hernández",
+      "recipient": "maria.mds",
+      "read": true,
+      "createdAt": "2026-11-24T13:33:51.205Z"
+    },
+    {
+      "id": "2026-12-03T18:56:15.913Z-93d3me3",
+      "title": "PDP S49",
+      "message": "⚠️Se realizo modificación del PDP S49 para linea 1 y linea 2",
+      "type": "warning",
+      "senderId": "demon",
+      "senderName": "Yonny Hernández",
+      "recipient": "prodtj.mds",
+      "read": false,
+      "createdAt": "2026-12-03T18:56:15.913Z"
     },
     {
       "id": "2026-11-29T11:57:56.722Z-1qk4whh",
@@ -353,15 +331,15 @@
       "createdAt": "2026-11-23T20:35:12.174Z"
     },
     {
-      "id": "2026-11-14T15:35:25.107Z-pzm2l1m",
-      "title": "Actualización 5",
-      "message": "Iniciando actualización",
-      "type": "info",
+      "id": "2026-12-03T18:56:15.913Z-k3dna79",
+      "title": "PDP S49",
+      "message": "⚠️Se realizo modificación del PDP S49 para linea 1 y linea 2",
+      "type": "warning",
       "senderId": "demon",
       "senderName": "Yonny Hernández",
-      "recipient": "prodtj.mds",
-      "read": true,
-      "createdAt": "2026-11-14T15:35:25.107Z"
+      "recipient": "prodtg.mds",
+      "read": false,
+      "createdAt": "2026-12-03T18:56:15.913Z"
     },
     {
       "id": "2026-11-29T11:57:56.722Z-0393pom",
@@ -463,15 +441,15 @@
       "createdAt": "2026-11-23T20:35:12.174Z"
     },
     {
-      "id": "2026-11-14T15:35:25.107Z-2lptye5",
-      "title": "Actualización 5",
-      "message": "Iniciando actualización",
-      "type": "info",
+      "id": "2026-12-03T18:56:15.913Z-a7w42af",
+      "title": "PDP S49",
+      "message": "⚠️Se realizo modificación del PDP S49 para linea 1 y linea 2",
+      "type": "warning",
       "senderId": "demon",
       "senderName": "Yonny Hernández",
-      "recipient": "prodtg.mds",
-      "read": false,
-      "createdAt": "2026-11-14T15:35:25.107Z"
+      "recipient": "procj.mds",
+      "read": true,
+      "createdAt": "2026-12-03T18:56:15.913Z"
     },
     {
       "id": "2026-11-29T11:57:56.722Z-jsf6v8g",
@@ -573,15 +551,15 @@
       "createdAt": "2026-11-24T13:33:51.205Z"
     },
     {
-      "id": "2026-11-23T20:35:12.174Z-c0pjg9d",
-      "title": "Data pro",
-      "message": "Data Pro V2.0 ya se encuentra en funcionamiento",
-      "type": "success",
+      "id": "2026-12-03T18:56:15.913Z-cv39mvw",
+      "title": "PDP S49",
+      "message": "⚠️Se realizo modificación del PDP S49 para linea 1 y linea 2",
+      "type": "warning",
       "senderId": "demon",
       "senderName": "Yonny Hernández",
-      "recipient": "procj.mds",
-      "read": true,
-      "createdAt": "2026-11-23T20:35:12.174Z"
+      "recipient": "cald.mds",
+      "read": false,
+      "createdAt": "2026-12-03T18:56:15.913Z"
     },
     {
       "id": "2026-11-29T11:57:56.722Z-ckkq3xy",
@@ -683,15 +661,15 @@
       "createdAt": "2026-11-23T20:35:12.174Z"
     },
     {
-      "id": "2026-11-14T15:35:25.107Z-3f1os9n",
-      "title": "Actualización 5",
-      "message": "Iniciando actualización",
-      "type": "info",
+      "id": "2026-12-03T18:56:15.913Z-pjbpjcx",
+      "title": "PDP S49",
+      "message": "⚠️Se realizo modificación del PDP S49 para linea 1 y linea 2",
+      "type": "warning",
       "senderId": "demon",
       "senderName": "Yonny Hernández",
-      "recipient": "cald.mds",
-      "read": true,
-      "createdAt": "2026-11-14T15:35:25.107Z"
+      "recipient": "prodt1.mds",
+      "read": false,
+      "createdAt": "2026-12-03T18:56:15.913Z"
     },
     {
       "id": "2026-11-29T11:57:56.722Z-ube8q4k",
@@ -793,15 +771,15 @@
       "createdAt": "2026-11-14T15:35:25.107Z"
     },
     {
-      "id": "2026-11-14T15:03:53.664Z-2qe3jqo",
-      "title": "Actualización 4",
-      "message": "Culminada",
-      "type": "info",
+      "id": "2026-12-03T18:56:15.913Z-dm9tgth",
+      "title": "PDP S49",
+      "message": "⚠️Se realizo modificación del PDP S49 para linea 1 y linea 2",
+      "type": "warning",
       "senderId": "demon",
       "senderName": "Yonny Hernández",
-      "recipient": "prodt1.mds",
-      "read": true,
-      "createdAt": "2026-11-14T15:03:53.664Z"
+      "recipient": "prodt2.mds",
+      "read": false,
+      "createdAt": "2026-12-03T18:56:15.913Z"
     },
     {
       "id": "2026-11-29T11:57:56.722Z-aygf51m",
@@ -903,15 +881,15 @@
       "createdAt": "2026-11-23T20:35:12.174Z"
     },
     {
-      "id": "2026-11-14T15:35:25.107Z-kjjvllw",
-      "title": "Actualización 5",
-      "message": "Iniciando actualización",
-      "type": "info",
+      "id": "2026-12-03T18:56:15.913Z-fzckqeb",
+      "title": "PDP S49",
+      "message": "⚠️Se realizo modificación del PDP S49 para linea 1 y linea 2",
+      "type": "warning",
       "senderId": "demon",
       "senderName": "Yonny Hernández",
-      "recipient": "prodt2.mds",
+      "recipient": "procs1.mds",
       "read": true,
-      "createdAt": "2026-11-14T15:35:25.107Z"
+      "createdAt": "2026-12-03T18:56:15.913Z"
     },
     {
       "id": "2026-11-29T11:57:56.722Z-j2l20v2",
@@ -921,7 +899,7 @@
       "senderId": "demon",
       "senderName": "Yonny Hernández",
       "recipient": "procs1.mds",
-      "read": false,
+      "read": true,
       "createdAt": "2026-11-29T11:57:56.722Z"
     },
     {
@@ -932,7 +910,7 @@
       "senderId": "demon",
       "senderName": "Yonny Hernández",
       "recipient": "procs1.mds",
-      "read": false,
+      "read": true,
       "createdAt": "2026-11-27T20:54:43.724Z"
     },
     {
@@ -943,7 +921,7 @@
       "senderId": "demon",
       "senderName": "Yonny Hernández",
       "recipient": "procs1.mds",
-      "read": false,
+      "read": true,
       "createdAt": "2026-11-26T19:00:26.311Z"
     },
     {
@@ -954,7 +932,7 @@
       "senderId": "demon",
       "senderName": "Yonny Hernández",
       "recipient": "procs1.mds",
-      "read": false,
+      "read": true,
       "createdAt": "2026-11-26T18:39:04.627Z"
     },
     {
@@ -965,7 +943,7 @@
       "senderId": "demon",
       "senderName": "Yonny Hernández",
       "recipient": "procs1.mds",
-      "read": false,
+      "read": true,
       "createdAt": "2026-11-25T15:22:40.562Z"
     },
     {
@@ -976,7 +954,7 @@
       "senderId": "demon",
       "senderName": "Yonny Hernández",
       "recipient": "procs1.mds",
-      "read": false,
+      "read": true,
       "createdAt": "2026-11-24T18:38:29.016Z"
     },
     {
@@ -987,7 +965,7 @@
       "senderId": "demon",
       "senderName": "Yonny Hernández",
       "recipient": "procs1.mds",
-      "read": false,
+      "read": true,
       "createdAt": "2026-11-24T13:33:51.205Z"
     },
     {
@@ -998,7 +976,7 @@
       "senderId": "demon",
       "senderName": "Yonny Hernández",
       "recipient": "procs1.mds",
-      "read": false,
+      "read": true,
       "createdAt": "2026-11-23T20:35:12.174Z"
     },
     {
@@ -1009,19 +987,19 @@
       "senderId": "demon",
       "senderName": "Yonny Hernández",
       "recipient": "procs1.mds",
-      "read": false,
+      "read": true,
       "createdAt": "2026-11-14T15:35:25.107Z"
     },
     {
-      "id": "2026-11-14T15:03:53.664Z-r5trrpo",
-      "title": "Actualización 4",
-      "message": "Culminada",
-      "type": "info",
+      "id": "2026-12-03T18:56:15.913Z-v8z7kob",
+      "title": "PDP S49",
+      "message": "⚠️Se realizo modificación del PDP S49 para linea 1 y linea 2",
+      "type": "warning",
       "senderId": "demon",
       "senderName": "Yonny Hernández",
-      "recipient": "procs1.mds",
+      "recipient": "procs2.mds",
       "read": false,
-      "createdAt": "2026-11-14T15:03:53.664Z"
+      "createdAt": "2026-12-03T18:56:15.913Z"
     },
     {
       "id": "2026-11-29T11:57:56.722Z-81s161g",
@@ -1123,15 +1101,15 @@
       "createdAt": "2026-11-14T15:35:25.107Z"
     },
     {
-      "id": "2026-11-14T15:03:53.664Z-uveqgvg",
-      "title": "Actualización 4",
-      "message": "Culminada",
-      "type": "info",
+      "id": "2026-12-03T18:56:15.913Z-668sd3r",
+      "title": "PDP S49",
+      "message": "⚠️Se realizo modificación del PDP S49 para linea 1 y linea 2",
+      "type": "warning",
       "senderId": "demon",
       "senderName": "Yonny Hernández",
-      "recipient": "procs2.mds",
+      "recipient": "g.tec.mds",
       "read": false,
-      "createdAt": "2026-11-14T15:03:53.664Z"
+      "createdAt": "2026-12-03T18:56:15.913Z"
     },
     {
       "id": "2026-11-29T11:57:56.722Z-np0say4",
@@ -1233,15 +1211,15 @@
       "createdAt": "2026-11-14T15:35:25.107Z"
     },
     {
-      "id": "2026-11-14T15:03:53.664Z-7mms5hj",
-      "title": "Actualización 4",
-      "message": "Culminada",
-      "type": "info",
+      "id": "2026-12-03T18:56:15.913Z-rhmesvh",
+      "title": "PDP S49",
+      "message": "⚠️Se realizo modificación del PDP S49 para linea 1 y linea 2",
+      "type": "warning",
       "senderId": "demon",
       "senderName": "Yonny Hernández",
-      "recipient": "g.tec.mds",
-      "read": true,
-      "createdAt": "2026-11-14T15:03:53.664Z"
+      "recipient": "prodt3.mds",
+      "read": false,
+      "createdAt": "2026-12-03T18:56:15.913Z"
     },
     {
       "id": "2026-11-29T11:57:56.722Z-nw7d12d",
@@ -1343,15 +1321,15 @@
       "createdAt": "2026-11-23T20:35:12.174Z"
     },
     {
-      "id": "2026-11-14T15:35:25.107Z-szry6no",
-      "title": "Actualización 5",
-      "message": "Iniciando actualización",
-      "type": "info",
+      "id": "2026-12-03T18:56:15.913Z-4ii2w2g",
+      "title": "PDP S49",
+      "message": "⚠️Se realizo modificación del PDP S49 para linea 1 y linea 2",
+      "type": "warning",
       "senderId": "demon",
       "senderName": "Yonny Hernández",
-      "recipient": "prodt3.mds",
+      "recipient": "prodt4.mds",
       "read": true,
-      "createdAt": "2026-11-14T15:35:25.107Z"
+      "createdAt": "2026-12-03T18:56:15.913Z"
     },
     {
       "id": "2026-11-29T11:57:56.722Z-u5332hm",
@@ -1453,15 +1431,37 @@
       "createdAt": "2026-11-14T15:35:25.107Z"
     },
     {
-      "id": "2026-11-14T15:03:53.664Z-u6xah3s",
-      "title": "Actualización 4",
-      "message": "Culminada",
+      "id": "2026-12-03T13:49:04.591Z-3x2ftc2",
+      "title": "HOLA",
+      "message": "HOLAAAAA",
       "type": "info",
-      "senderId": "demon",
-      "senderName": "Yonny Hernández",
-      "recipient": "prodt4.mds",
+      "senderId": "maria.mds",
+      "senderName": "Maria Reinoso",
+      "recipient": "demon",
       "read": true,
-      "createdAt": "2026-11-14T15:03:53.664Z"
+      "createdAt": "2026-12-03T13:49:04.591Z"
+    },
+    {
+      "id": "2026-11-23T22:02:20.939Z-xsq52jg",
+      "title": "Re: Data pro",
+      "message": "holo",
+      "type": "info",
+      "senderId": "demon2",
+      "senderName": "yonny .H",
+      "recipient": "demon",
+      "read": true,
+      "createdAt": "2026-11-23T22:02:20.939Z"
+    },
+    {
+      "id": "2026-11-23T20:45:55.031Z-tc43uje",
+      "title": "asc",
+      "message": "hola",
+      "type": "info",
+      "senderId": "demon2",
+      "senderName": "yonny .H",
+      "recipient": "demon",
+      "read": true,
+      "createdAt": "2026-11-23T20:45:55.031Z"
     },
     {
       "id": "2026-11-26T15:26:46.769Z-o9is9fm",

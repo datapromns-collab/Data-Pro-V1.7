@@ -240,13 +240,21 @@ export function LogisticaModule() {
     encabezado.includes('articulo') ||
     encabezado.includes('codigo') ||
     encabezado.includes('item') ||
-    encabezado.includes('referencia');
+    encabezado.includes('referencia') ||
+    encabezado.includes('material') ||
+    encabezado.includes('producto') ||
+    encabezado.includes('sku');
 
   const esColumnaStock = (encabezado: string) =>
     encabezado.includes('stock') ||
     encabezado.includes('existencia') ||
     encabezado.includes('inventario') ||
-    encabezado.includes('cantidad');
+    encabezado.includes('cantidad') ||
+    encabezado.includes('disponible') ||
+    encabezado.includes('disponibilidad') ||
+    encabezado.includes('onhand') ||
+    encabezado.includes('quantity') ||
+    encabezado.includes('unrestricted');
 
   const handleInventarioCarga = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -259,6 +267,7 @@ export function LogisticaModule() {
       let headerRowNumber: number | null = null;
       let articuloColumn: number | null = null;
       let stockColumn: number | null = null;
+      const encabezadosRevisados: string[] = [];
 
       for (const candidate of workbook.worksheets) {
         let found = false;
@@ -269,6 +278,11 @@ export function LogisticaModule() {
             const encabezado = normalizarEncabezado(textoCelda(cell));
             if (encabezado) columns.push({ encabezado, columnNumber });
           });
+          if (columns.length > 0 && encabezadosRevisados.length < 20) {
+            encabezadosRevisados.push(
+              `${candidate.name}, fila ${rowNumber}: ${columns.map(({ encabezado }) => encabezado).join(', ')}`,
+            );
+          }
           const articulo = columns.find(({ encabezado }) => esColumnaArticulo(encabezado))?.columnNumber;
           const stock = columns.find(({ encabezado }) => esColumnaStock(encabezado))?.columnNumber;
           if (articulo && stock) {
@@ -283,7 +297,10 @@ export function LogisticaModule() {
       }
 
       if (!worksheet || !headerRowNumber || !articuloColumn || !stockColumn) {
-        throw new Error('No se encontraron las columnas Artículo y Stock.');
+        const detalle = encabezadosRevisados.length > 0
+          ? ` Encabezados revisados: ${encabezadosRevisados.join(' | ')}.`
+          : ' No se encontraron celdas con encabezados en el libro.';
+        throw new Error(`No se encontraron las columnas de Artículo y Stock en el archivo.${detalle}`);
       }
 
       const stocks: Record<string, string> = {};
