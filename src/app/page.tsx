@@ -5152,7 +5152,7 @@ export default function PlannerPage() {
                    <>
                       <div className="flex items-center gap-2 mb-2 no-print">
                        <div className="flex items-center bg-slate-100/50 p-1 rounded-full h-11 border border-slate-200 pointer-events-auto">
-                              {(user?.id === 'prodtj.mds' || user?.id === 'prodtg.mds' || user?.id === 'prodts.mds' || user?.id === 'prodt.mds' || user?.id === 'prodt1.mds' || user?.id === 'prodt2.mds' || user?.id === 'enf.mds' ? ['paradas-lineas', 'produccion', 'reporte', 'resumen-semanal', 'resumen-mensual'] : ['paradas-lineas', 'produccion', 'reporte', 'resumen-semanal', 'resumen-mensual', 'ciclos']).map((tab) => (
+                              {(user?.id === 'prodtj.mds' || user?.id === 'prodtg.mds' || user?.id === 'prodts.mds' || user?.id === 'prodt.mds' || user?.id === 'prodt1.mds' || user?.id === 'prodt2.mds' || user?.id === 'enf.mds' || user?.id === 'etq.mds' ? ['paradas-lineas', 'produccion', 'reporte', 'resumen-semanal', 'resumen-mensual'] : ['paradas-lineas', 'produccion', 'reporte', 'resumen-semanal', 'resumen-mensual', 'ciclos']).map((tab) => (
                              <button
                                key={tab}
                                onClick={() => { setActiveTab(tab); if (tab === 'paradas-lineas') setParadasSubTab('informes-operacionales'); if (tab === 'produccion') setProduccionSubTab('planificadas'); if (tab === 'reporte') setReporteSubTab('diario'); if (tab === 'resumen-semanal') { setResumenSemanalSubTab('resumen'); setPtSubTab('TDiurno'); setResumenSemanalWeekStartDate(new Date()); } if (tab === 'resumen-mensual') { setResumenMensualSubTab('mes'); setResumenMensualPtSubTab('TDiurno'); } }}
@@ -5234,7 +5234,7 @@ export default function PlannerPage() {
                                  </Popover>
                                 </div>
                             </div>
-                              {(isAdmin || (hasAccess(user.id, 'planta') && user?.id !== 'prodtj.mds' && user?.id !== 'prodtg.mds' && user?.id !== 'enf.mds')) && paradasSubTab !== 'ordenes-trabajo' && (
+                              {(isAdmin || (hasAccess(user.id, 'planta') && user?.id !== 'prodtj.mds' && user?.id !== 'prodtg.mds')) && paradasSubTab !== 'ordenes-trabajo' && (
                              <button
                                onClick={() => setIsPlantaDialogOpen(true)}
                                className="inline-flex items-center gap-1.5 h-9 pl-4 pr-5 rounded-full font-black uppercase text-[10px] tracking-widest whitespace-nowrap flex-shrink-0 outline-none select-none transition-none border-0 bg-slate-800 text-white shadow-sm hover:bg-slate-900 active:scale-95"
@@ -5383,7 +5383,7 @@ export default function PlannerPage() {
                                      </TableHeader>
                                       <TableBody>
                                         {filteredOperationalReports.map((row) => (
-                                              <TableRow key={row.id} className={cn("border-b-2 border-slate-300 transition-all duration-200", row.bloqueado !== false ? "bg-emerald-50/30" : "bg-amber-50/20 hover:bg-amber-50/30 cursor-pointer")} onClick={(e) => { const target = e.target as HTMLElement; if (target.tagName === 'INPUT' || target.tagName === 'BUTTON' || target.tagName === 'SELECT' || target.closest('button')) return; if (editingId !== row.id && row.bloqueado === false && user?.id !== 'prodtj.mds' && user?.id !== 'prodtg.mds' && user?.id !== 'enf.mds') { setEditingId(row.id); setEditForm(row); } }}>
+                                              <TableRow key={row.id} className={cn("border-b-2 border-slate-300 transition-all duration-200", row.bloqueado !== false ? "bg-emerald-50/30" : "bg-amber-50/20 hover:bg-amber-50/30 cursor-pointer")} onClick={(e) => { const target = e.target as HTMLElement; if (target.tagName === 'INPUT' || target.tagName === 'BUTTON' || target.tagName === 'SELECT' || target.closest('button')) return; if (editingId !== row.id && row.bloqueado === false && user?.id !== 'prodtj.mds' && user?.id !== 'prodtg.mds') { setEditingId(row.id); setEditForm(row); } }}>
                                                {editingId === row.id ? (
                                               <>
                                                  <TableCell className="px-2 py-2"><Input type="date" value={editForm.fecha ?? row.fecha ?? ''} onChange={(e) => {
@@ -5415,7 +5415,7 @@ export default function PlannerPage() {
                                                  <TableCell className="px-2 py-2"><Input value={editForm.orden ?? row.orden ?? ''} onChange={(e) => setEditForm({...editForm, orden: e.target.value})} className="h-8 text-[10px]" /></TableCell>
                                                  <TableCell className="px-2 py-2 max-w-[200px]"><Input value={editForm.observaciones ?? row.observaciones ?? ''} onChange={(e) => setEditForm({...editForm, observaciones: e.target.value})} className="h-8 text-[10px] w-full" /></TableCell>
                                                   <TableCell className="px-2 py-2 flex items-center gap-1">
-                                                        {(user?.id !== 'prodtj.mds' && user?.id !== 'prodtg.mds' && user?.id !== 'enf.mds') && (
+                                                        {(user?.id !== 'prodtj.mds' && user?.id !== 'prodtg.mds') && (
                                                        <>
                                                          <Button size="icon" variant="ghost" className="h-7 w-7 text-emerald-600 hover:text-emerald-700" onClick={async () => {
                                                            const formData = { ...row, ...editForm };
@@ -5556,7 +5556,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                                        <CheckCircle2 className="h-2.5 w-2.5" /><LocalizedText text={"COMPLETADO"} />
                                                      </span>
                                                    )}
-                                                     {row.bloqueado === false && (user?.id === 'prodt.mds' || user?.id === 'prodts.mds' || user?.id === 'prodt1.mds' || user?.id === 'prodt2.mds') && (
+                                                     {row.bloqueado === false && (user?.id === 'prodt.mds' || user?.id === 'enf.mds' || user?.id === 'etq.mds' || user?.id === 'prodts.mds' || user?.id === 'prodt1.mds' || user?.id === 'prodt2.mds') && (
                                                      <span className="ml-1.5 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700 font-black uppercase text-[8px] tracking-widest">
                                                        <LocalizedText text={"Pendiente"} />
                                                      </span>
@@ -5914,10 +5914,10 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                                             ))}
                                           </div>
                                              {producidasTurnoSubTab === 'diurno' && (
-                                                <ProducidasTable titulo="Diurno - Producidas" value={producidasDiurno} onChange={setProducidasDiurno} readOnly={user?.id === 'prodtj.mds' || user?.id === 'prodtg.mds' || user?.id === 'enf.mds'} />
+                                                <ProducidasTable titulo="Diurno - Producidas" value={producidasDiurno} onChange={setProducidasDiurno} readOnly={user?.id === 'prodtj.mds' || user?.id === 'prodtg.mds'} />
                                              )}
                                              {producidasTurnoSubTab === 'nocturno' && (
-                                                <ProducidasTable titulo="Nocturno - Producidas" value={producidasNocturno} onChange={setProducidasNocturno} readOnly={user?.id === 'prodtj.mds' || user?.id === 'prodtg.mds' || user?.id === 'enf.mds'} />
+                                                <ProducidasTable titulo="Nocturno - Producidas" value={producidasNocturno} onChange={setProducidasNocturno} readOnly={user?.id === 'prodtj.mds' || user?.id === 'prodtg.mds'} />
                                              )}
                                          </div>
                                        ) : (
@@ -6771,7 +6771,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
                            </div>
                          </div>
                        )}
-                          {activeTab === 'ciclos' && user?.id !== 'prodtj.mds' && user?.id !== 'prodtg.mds' && user?.id !== 'prodt.mds' && user?.id !== 'prodt1.mds' && user?.id !== 'prodt2.mds' && user?.id !== 'prodts.mds' && user?.id !== 'enf.mds' && (
+                          {activeTab === 'ciclos' && user?.id !== 'prodtj.mds' && user?.id !== 'prodtg.mds' && user?.id !== 'prodt.mds' && user?.id !== 'prodt1.mds' && user?.id !== 'prodt2.mds' && user?.id !== 'prodts.mds' && user?.id !== 'enf.mds' && user?.id !== 'etq.mds' && (
                           <div className="flex-1 bg-white rounded-[2.5rem] p-5 overflow-y-auto">
                             <div className="mx-auto max-w-5xl space-y-5">
                               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

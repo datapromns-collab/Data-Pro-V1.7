@@ -275,6 +275,8 @@ async function saveSharedPermissionUpdates(updates: PermissionUpdates): Promise<
 const DEFAULT_PLANTA_WORK_ORDER_EDIT_USERS = new Set([
   'alex.mds',
   'prodt.mds',
+  'enf.mds',
+  'etq.mds',
   'prodts.mds',
   'prodt1.mds',
   'prodt2.mds',
@@ -693,7 +695,7 @@ const DEFAULT_PERMISSIONS: UserPermissions = {
   'procs2.mds': ['planning', 'procesos'],
   'g.tec.mds': ['planning', 'seguimiento', 'management', 'logistica'],
   'enf.mds': ['planning', 'seguimiento', 'management', 'planta'],
-  'etq.mds': ['planning', 'seguimiento', 'management'],
+  'etq.mds': ['planning', 'seguimiento', 'management', 'planta'],
   'logg.mds': ['planning', 'management'],
   'finan.mds': ['planning', 'management', 'purchasing'],
   'mtto.mds': ['planning', 'mtto'],
