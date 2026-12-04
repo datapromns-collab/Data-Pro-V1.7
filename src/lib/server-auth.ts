@@ -244,6 +244,10 @@ export async function requireMessageSender(request: Request): Promise<
   return auth;
 }
 
+const DEFAULT_READ_MODULES: Record<string, readonly string[]> = {
+  'prodts.mds': ['planning', 'planta', 'produccion'],
+};
+
 function stableStringify(value: unknown): string {
   if (Array.isArray(value)) {
     return `[${value.map(stableStringify).join(',')}]`;
@@ -333,7 +337,7 @@ export async function authorizeModuleRead(
   if (auth.user.role === 'ADMIN') return null;
 
   const permissions = readDb().planner?.permissions ?? {};
-  const modules = permissions.modules?.[auth.user.id];
+  const modules = permissions.modules?.[auth.user.id] ?? DEFAULT_READ_MODULES[auth.user.id];
   if (!Array.isArray(modules) || !modules.includes(module)) {
     return Response.json({ error: 'Read permission denied' }, { status: 403 });
   }
