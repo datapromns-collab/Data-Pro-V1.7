@@ -379,6 +379,43 @@ export async function POST(request: Request) {
   try {
     const incoming = await request.json();
     const incomingItems = incoming && Array.isArray(incoming.items) ? incoming.items : incoming;
+    if (ns === 'management-production-projection') {
+      if (!Array.isArray(incomingItems)) {
+        return Response.json({ error: 'La proyección debe enviarse como una lista de cambios por fecha.' }, { status: 400 });
+      }
+      const allowedEntryKeys = new Set(['id', 'effectiveDate', 'quantities']);
+      const allowedLines = Array.from({ length: 7 }, (_, index) => `linea-${index + 1}`);
+      for (const entry of incomingItems) {
+        const effectiveDate = entry?.effectiveDate;
+        const timestamp = typeof effectiveDate === 'string'
+          ? Date.parse(`${effectiveDate}T00:00:00Z`)
+          : Number.NaN;
+        if (
+          !entry ||
+          typeof entry !== 'object' ||
+          Array.isArray(entry) ||
+          Object.keys(entry).some((key) => !allowedEntryKeys.has(key)) ||
+          typeof effectiveDate !== 'string' ||
+          !/^\d{4}-\d{2}-\d{2}$/.test(effectiveDate) ||
+          Number.isNaN(timestamp) ||
+          new Date(timestamp).toISOString().slice(0, 10) !== effectiveDate ||
+          entry.id !== effectiveDate
+        ) {
+          return Response.json({ error: 'La fecha de vigencia de la proyección no es válida.' }, { status: 400 });
+        }
+        const quantities = entry.quantities;
+        if (
+          !quantities ||
+          typeof quantities !== 'object' ||
+          Array.isArray(quantities) ||
+          Object.keys(quantities).length !== allowedLines.length ||
+          Object.keys(quantities).some((line) => !allowedLines.includes(line)) ||
+          allowedLines.some((line) => typeof quantities[line] !== 'number' || !Number.isFinite(quantities[line]) || quantities[line] < 0)
+        ) {
+          return Response.json({ error: 'La proyección debe incluir cantidades válidas para las siete líneas.' }, { status: 400 });
+        }
+      }
+    }
     if (ns === 'sap-mermas-por-crear') {
       if (!incomingItems || typeof incomingItems !== 'object' || Array.isArray(incomingItems)) {
         return Response.json({ error: 'Los datos de Mermas por crear deben ser un objeto.' }, { status: 400 });

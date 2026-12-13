@@ -324,6 +324,33 @@ export async function authorizeModuleWrite(
     }
   }
 
+  if (module === 'management' && section) {
+    const managementSectionMap: Record<string, string> = {
+      'projection-report': 'cumplimiento',
+      proyeccion: 'cumplimiento',
+      'informe-proyeccion': 'cumplimiento',
+      mensual: 'cumplimiento',
+      'global-planta': 'cumplimiento',
+      semanal: 'cumplimiento',
+    };
+    const managementSection = managementSectionMap[section.split('.').at(-1) ?? ''];
+    const allowed = permissions.management?.[auth.user.id];
+    const configuredSections = permissions.sections?.[auth.user.id] ?? {};
+    const segments = section.split('.');
+    const hasExplicitWrite = segments.some((_, index) =>
+      configuredSections[`management.${segments.slice(0, index + 1).join('.')}`] === 'write',
+    );
+    if (
+      managementSection &&
+      Array.isArray(allowed) &&
+      allowed.length > 0 &&
+      !allowed.includes(managementSection) &&
+      !hasExplicitWrite
+    ) {
+      return Response.json({ error: 'Write permission denied' }, { status: 403 });
+    }
+  }
+
   return null;
 }
 
@@ -349,14 +376,27 @@ export async function authorizeModuleRead(
       'weekly-summary': 'resumen-semanal',
       'monthly-summary': 'resumen-mensual',
       compliance: 'cumplimiento',
+      'projection-report': 'cumplimiento',
+      proyeccion: 'cumplimiento',
+      'informe-proyeccion': 'cumplimiento',
+      mensual: 'cumplimiento',
+      'global-planta': 'cumplimiento',
+      semanal: 'cumplimiento',
     };
     const managementSection = sectionMap[section.split('.').at(-1) ?? ''];
     const allowed = permissions.management?.[auth.user.id];
+    const configuredSections = permissions.sections?.[auth.user.id] ?? {};
+    const segments = section.split('.');
+    const hasExplicitSectionGrant = segments.some((_, index) => {
+      const level = configuredSections[`management.${segments.slice(0, index + 1).join('.')}`];
+      return level === 'read' || level === 'write';
+    });
     if (
       managementSection &&
       Array.isArray(allowed) &&
       allowed.length > 0 &&
-      !allowed.includes(managementSection)
+      !allowed.includes(managementSection) &&
+      !hasExplicitSectionGrant
     ) {
       return Response.json({ error: 'Read permission denied' }, { status: 403 });
     }
@@ -508,6 +548,7 @@ const COLLECTION_PERMISSION_MAP: Record<string, [string, string?]> = {
     jarabes: ['jarabes'],
     'mtto-co2-consumption': ['mtto', 'co2.daily'],
     'mtto-nitrogen-consumption': ['mtto'],
+    'management-production-projection': ['management', 'projection-report.proyeccion'],
     'procesos-rechazos-desperdicios': ['procesos', 'rechazos-desperdicios'],
     'procesos-inventario-materia-prima': ['procesos', 'inv-materia-prima.diario'],
     'sala-jarabe-glup': ['procesos', 'sala-jarabe.preparacion'],
@@ -539,6 +580,18 @@ const COLLECTION_PERMISSION_MAP: Record<string, [string, string?]> = {
 };
 
 const COLLECTION_READ_FALLBACKS: Record<string, [string, string?][]> = {
+  'seguimiento-ordenes': [
+    ['insumos', 'ordenes'],
+  ],
+  'seguimiento-ordenes-auto': [
+    ['insumos', 'ordenes'],
+  ],
+  'management-production-projection': [
+    ['management', 'projection-report.informe-proyeccion'],
+    ['management', 'projection-report.mensual'],
+    ['management', 'projection-report.global-planta.semanal'],
+    ['management', 'projection-report.global-planta.mensual'],
+  ],
   jarabes: [
     ['insumos', 'rendimiento-azucar'], ['insumos', 'ordenes'],
     ['management', 'production'], ['management', 'weekly-summary'], ['management', 'monthly-summary'],

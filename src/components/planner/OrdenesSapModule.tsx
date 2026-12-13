@@ -435,6 +435,7 @@ export default function OrdenesSapModule({
     });
   };
   const lineas = Array.from({ length: 7 }, (_, i) => i + 1);
+  const canEditOrderNumber = userId === 'demon2';
   const allowedSections = userId === 'jaime.r' ? ['seguimiento-ordenes'] as const : userId === 'maria.mds' ? ['carga-prod', 'creador-ordenes', 'mermas-por-crear', 'seguimiento-ordenes'] as const : ['carga-prod', 'creador-ordenes', 'mermas-por-crear', 'seguimiento-ordenes', 'dia-a-dia', 'prodt-semanal', 'resumen-mensual'] as const;
   const isSectionAllowed = (section: string) => allowedSections.includes(section as any);
   const [activeSection, setActiveSection] = useState<'carga-prod' | 'creador-ordenes' | 'mermas-por-crear' | 'seguimiento-ordenes' | 'dia-a-dia' | 'prodt-semanal' | 'resumen-mensual'>(() => userId === 'jaime.r' ? 'seguimiento-ordenes' : 'carga-prod');
@@ -1505,6 +1506,10 @@ export default function OrdenesSapModule({
       updated.dias[diaIndex] = { ...updated.dias[diaIndex], [field]: value };
       return updated;
     }));
+  };
+
+  const updateOrderNumber = (ordenId: string, ordenNumero: string) => {
+    setOrdenes(prev => prev.map(o => o.id === ordenId ? { ...o, ordenNumero } : o));
   };
 
   const agregarDia = (ordenId: string) => {
@@ -3814,7 +3819,12 @@ const exportarPDFdia = async () => {
                                     </div>
                                     <div className="p-1 border-b border-slate-100">
                                       <div className="flex items-center gap-1">
-                                        <Input value={orden.ordenNumero} readOnly className="h-7 text-[10px] font-bold rounded-md border-slate-100 bg-slate-50 text-slate-500 px-1.5 flex-1 min-w-0" />
+                                        <Input
+                                          value={orden.ordenNumero}
+                                          readOnly={!canEditOrderNumber}
+                                          onChange={(e) => updateOrderNumber(orden.id, e.target.value)}
+                                          className="h-7 text-[10px] font-bold rounded-md border-slate-100 bg-slate-50 text-slate-500 px-1.5 flex-1 min-w-0"
+                                        />
                                         <button onClick={() => copiarAlPortapapeles(orden.ordenNumero)} className="h-7 w-7 flex items-center justify-center rounded-md border border-slate-200 text-slate-500 hover:text-slate-900 hover:border-slate-900 transition-none flex-shrink-0" title={translate("Copiar número de orden")}>
                                           <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
                                         </button>

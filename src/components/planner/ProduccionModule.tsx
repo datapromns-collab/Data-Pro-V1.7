@@ -3528,7 +3528,7 @@ export default function ProduccionModule({ weeklyOnly = false }: ProduccionModul
                           <LocalizedText text={"No se pudo copiar la columna. Verifica los permisos del navegador e inténtalo de nuevo."} />
                         </div>
                       )}
-                      <table className={cn('w-full border-collapse text-left text-xs', isMermas && 'production-mermas-table')}>
+                      <table className={cn('w-full border-collapse text-left text-xs', (isMermas || isDesperdicios) && 'production-mermas-table')}>
                         <thead>
                           <tr className={headerColor}>
                             <th className="w-12 px-3 py-3 text-center font-black uppercase tracking-widest"><LocalizedText text={"N°"} /></th>

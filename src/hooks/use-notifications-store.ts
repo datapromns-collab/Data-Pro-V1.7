@@ -18,6 +18,7 @@ const STORAGE_KEY_LAST_READ = 'planner_notifications_last_read';
 export function useNotificationsStore(userId?: string) {
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [hasLoadedSuccessfully, setHasLoadedSuccessfully] = useState(false);
 
   const loadNotifications = useCallback(async () => {
     try {
@@ -26,6 +27,7 @@ export function useNotificationsStore(userId?: string) {
       if (!res.ok) throw new Error('API error');
       const data = await res.json();
       setNotifications(Array.isArray(data) ? data.slice(0, 10) : []);
+      setHasLoadedSuccessfully(true);
     } catch (error) {
       console.warn('[Notifications] Fallback to empty list', error);
       setNotifications([]);
@@ -73,6 +75,7 @@ export function useNotificationsStore(userId?: string) {
   return {
     notifications,
     isLoaded,
+    hasLoadedSuccessfully,
     unreadCount,
     markAsRead,
     markAllAsRead,

@@ -301,6 +301,15 @@ export const PERMISSION_SECTIONS: Record<ModuleId, PermissionSection[]> = {
     { id: 'weekly-summary', label: 'Resumen semanal' },
     { id: 'monthly-summary', label: 'Resumen mensual' },
     { id: 'compliance', label: 'Cumplimiento' },
+    { id: 'projection-report', label: 'Informe', children: [
+      { id: 'proyeccion', label: 'Proyección' },
+      { id: 'informe-proyeccion', label: 'Informe de proyección' },
+      { id: 'mensual', label: 'Mensual' },
+      { id: 'global-planta', label: 'Global de Planta', children: [
+        { id: 'semanal', label: 'Semanal' },
+        { id: 'mensual', label: 'Mensual' },
+      ] },
+    ] },
   ],
   jarabes: [
     { id: 'simple', label: 'Jarabe Simple', children: [
@@ -1084,6 +1093,12 @@ export function usePermissionsStore() {
         'weekly-summary': 'resumen-semanal',
         'monthly-summary': 'resumen-mensual',
         compliance: 'cumplimiento',
+        'projection-report': 'cumplimiento',
+        proyeccion: 'cumplimiento',
+        'informe-proyeccion': 'cumplimiento',
+        mensual: 'cumplimiento',
+        'global-planta': 'cumplimiento',
+        semanal: 'cumplimiento',
       };
       const managementSection = managementSectionMap[section.split('.').at(-1) ?? ''];
       const allowed = managementPermissions[userId] ?? DEFAULT_MANAGEMENT_PERMISSIONS[userId];

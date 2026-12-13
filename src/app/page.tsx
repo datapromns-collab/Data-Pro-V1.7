@@ -62,6 +62,7 @@ import { useAuthStore } from '@/hooks/use-auth-store';
 import { usePermissionsStore } from '@/hooks/use-permissions-store';
 import { LoginForm } from '@/components/auth/LoginForm';
 import { MessagesCenter } from '@/components/planner/MessagesCenter';
+import { NotificationAlert } from '@/components/NotificationAlert';
 import { FcmManager } from '@/components/FcmManager';
 import { Toaster } from '@/components/ui/toaster';
 import { SidebarProvider, Sidebar, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarTrigger, useSidebar } from '@/components/ui/sidebar';
@@ -78,7 +79,11 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { WeeklyData } from '@/lib/json-db';
 import { ScheduledTask } from '@/lib/types';
-import { format, getISOWeek, getISOWeekYear, addDays, addMonths, subMonths, startOfWeek, startOfMonth, endOfMonth, eachDayOfInterval, startOfDay, endOfDay } from 'date-fns';
+import type {
+  ProductionProjectionReportInput,
+  ProductionProjectionReportOutput,
+} from '@/lib/production-projection-report-schema';
+import { format, getDay, getISOWeek, getISOWeekYear, addDays, addMonths, subMonths, startOfWeek, startOfMonth, endOfMonth, eachDayOfInterval, startOfDay, endOfDay } from 'date-fns';
 import { enUS, es, zhCN } from 'date-fns/locale';
 import { LocalizedText, useLanguage } from '@/components/LanguageProvider';
 import { useToast } from '@/hooks/use-toast';
@@ -91,6 +96,97 @@ const obtenerInicioSemanaISO = (clave: string) => {
   const eneroCuatro = new Date(anio, 0, 4);
   return addDays(startOfWeek(eneroCuatro, { weekStartsOn: 1 }), (semana - 1) * 7);
 };
+
+const PRODUCTION_PROJECTION_LINES = Array.from({ length: 7 }, (_, index) => `linea-${index + 1}`);
+type ProductionProjectionEntry = {
+  id: string;
+  effectiveDate: string;
+  quantities: Record<string, number>;
+};
+
+function getEffectiveProductionProjectionForDate(entries: ProductionProjectionEntry[], date: string) {
+  return entries.reduce<ProductionProjectionEntry | undefined>((latest, entry) => {
+    if (
+      typeof entry?.effectiveDate !== 'string' ||
+      entry.effectiveDate > date ||
+      (latest && latest.effectiveDate >= entry.effectiveDate)
+    ) {
+      return latest;
+    }
+    return entry;
+  }, undefined);
+}
+
+function aggregateProjectionReportLines(
+  lines: ProductionProjectionReportInput['line'][],
+  lineLabel: string,
+): ProductionProjectionReportInput['line'] {
+  const dailyValues = lines[0]?.dailyValues.map((period, index) => ({
+    date: period.date,
+    dayLabel: period.dayLabel,
+    plannedBoxes: lines.reduce((total, line) => total + (line.dailyValues[index]?.plannedBoxes ?? 0), 0),
+    producedBoxes: lines.reduce((total, line) => total + (line.dailyValues[index]?.producedBoxes ?? 0), 0),
+    projectionBoxes: lines.reduce((total, line) => total + (line.dailyValues[index]?.projectionBoxes ?? 0), 0),
+  })) ?? [];
+
+  return {
+    line: lineLabel,
+    plannedBoxes: Math.round(dailyValues.reduce((total, period) => total + period.plannedBoxes, 0)),
+    producedBoxes: Math.round(dailyValues.reduce((total, period) => total + period.producedBoxes, 0)),
+    projectionBoxes: Math.round(dailyValues.reduce((total, period) => total + period.projectionBoxes, 0)),
+    dailyValues,
+  };
+}
+
+function filterProjectionReportLineToPlannedDays(
+  line: ProductionProjectionReportInput['line'],
+): ProductionProjectionReportInput['line'] {
+  const dailyValues = line.dailyValues.filter((day) => day.plannedBoxes > 0);
+  return {
+    ...line,
+    plannedBoxes: Math.round(dailyValues.reduce((total, day) => total + day.plannedBoxes, 0)),
+    producedBoxes: Math.round(dailyValues.reduce((total, day) => total + day.producedBoxes, 0)),
+    projectionBoxes: Math.round(dailyValues.reduce((total, day) => total + day.projectionBoxes, 0)),
+    dailyValues,
+  };
+}
+
+function getScheduledHoursForProductionDate(
+  tasks: ScheduledTask[],
+  lineId: string,
+  date: string,
+): number {
+  const dayStart = new Date(`${date}T07:00:00`);
+  const dayEnd = new Date(dayStart);
+  dayEnd.setDate(dayEnd.getDate() + 1);
+  const intervals = tasks
+    .filter((task) => task.lineId === lineId && task.quantity > 0)
+    .map((task) => ({
+      start: Math.max(new Date(task.startTime).getTime(), dayStart.getTime()),
+      end: Math.min(new Date(task.endTime).getTime(), dayEnd.getTime()),
+    }))
+    .filter((interval) => Number.isFinite(interval.start) && Number.isFinite(interval.end) && interval.end > interval.start)
+    .sort((left, right) => left.start - right.start);
+
+  let totalMilliseconds = 0;
+  let intervalStart = 0;
+  let intervalEnd = 0;
+  intervals.forEach((interval, index) => {
+    if (index === 0) {
+      intervalStart = interval.start;
+      intervalEnd = interval.end;
+    } else if (interval.start <= intervalEnd) {
+      intervalEnd = Math.max(intervalEnd, interval.end);
+    } else {
+      totalMilliseconds += intervalEnd - intervalStart;
+      intervalStart = interval.start;
+      intervalEnd = interval.end;
+    }
+  });
+  if (intervals.length > 0) totalMilliseconds += intervalEnd - intervalStart;
+
+  return Math.min(totalMilliseconds / (60 * 60 * 1000), 24);
+}
 
 const lazyModule = <Props,>(loader: () => Promise<React.ComponentType<Props>>) =>
   dynamic<Props>(() => loader().then((Component) => ({ default: Component })), {
@@ -405,6 +501,24 @@ export default function PlannerPage() {
   const dateLocale = language === 'en' ? enUS : language === 'zh' ? zhCN : es;
   const [activeModule, setActiveModule] = useState('planning');
   const [activeTab, setActiveTab] = useState('gantt');
+  const [informeSubTab, setInformeSubTab] = useState<'proyeccion' | 'informe-proyeccion' | 'mensual' | 'global-planta'>('proyeccion');
+  const [globalPlantaSubTab, setGlobalPlantaSubTab] = useState<'semanal' | 'mensual'>('semanal');
+  const [productionProjectionDate, setProductionProjectionDate] = useState(() => format(new Date(), 'yyyy-MM-dd'));
+  const [productionProjectionDraft, setProductionProjectionDraft] = useState<Record<string, string>>({});
+  const [productionProjectionDirty, setProductionProjectionDirty] = useState(false);
+  const [productionProjectionValidationError, setProductionProjectionValidationError] = useState('');
+  const [projectionReportWeekStart, setProjectionReportWeekStart] = useState(() => startOfWeek(new Date(), { weekStartsOn: 1 }));
+  const [projectionReportMonth, setProjectionReportMonth] = useState(() => format(new Date(), 'yyyy-MM'));
+  const [selectedProjectionReportLine, setSelectedProjectionReportLine] = useState('linea-1');
+  const [projectionReportResult, setProjectionReportResult] = useState<ProductionProjectionReportOutput | null>(null);
+  const [projectionReportResultInput, setProjectionReportResultInput] = useState<{
+    periodLabel: string;
+    periodType: 'day' | 'week';
+    line: ProductionProjectionReportInput['line'];
+  } | null>(null);
+  const [projectionReportError, setProjectionReportError] = useState('');
+  const [isGeneratingProjectionReport, setIsGeneratingProjectionReport] = useState(false);
+  const [isDownloadingProjectionReport, setIsDownloadingProjectionReport] = useState(false);
   const [insumosSubTab, setInsumosSubTab] = useState('co2');
   const [procesosSubTab, setProcesosSubTab] = useState('ptab');
   const [ptabTab, setPtabTab] = useState<'agua' | 'insumos' | 'r-semanal' | 'r-mensual'>('agua');
@@ -510,7 +624,7 @@ export default function PlannerPage() {
     allModules
   } = usePermissionsStore();
 
-  const { ordenes } = useOrdenesSap();
+  const { ordenes, isLoaded: ordenesSapLoaded, loadError: ordenesSapLoadError } = useOrdenesSap();
   const mttoCo2Consumption = useRemoteCollection<Record<string, string>>(
     'mtto-co2-consumption',
     {},
@@ -603,6 +717,49 @@ export default function PlannerPage() {
     undefined,
     activeModule === 'planta' && (activeTab === 'ciclos' || activeTab === 'paradas-lineas'),
   );
+  const productionProjectionStore = useRemoteCollection<ProductionProjectionEntry[]>(
+    'management-production-projection',
+    [],
+    undefined,
+    activeModule === 'management' && activeTab === 'projection-report',
+  );
+  const effectiveProductionProjection = useMemo(
+    () => getEffectiveProductionProjectionForDate(productionProjectionStore.data, productionProjectionDate),
+    [productionProjectionDate, productionProjectionStore.data],
+  );
+  useEffect(() => {
+    if (!productionProjectionStore.isLoaded || productionProjectionDirty) return;
+    const quantities = effectiveProductionProjection?.quantities ?? {};
+    setProductionProjectionDraft(Object.fromEntries(
+      PRODUCTION_PROJECTION_LINES.map((line) => [
+        line,
+        typeof quantities[line] === 'number' ? String(quantities[line]) : '',
+      ]),
+    ));
+  }, [effectiveProductionProjection, productionProjectionDirty, productionProjectionStore.isLoaded]);
+  const saveProductionProjection = () => {
+    if (!productionProjectionDate) {
+      setProductionProjectionValidationError('Selecciona una fecha para guardar la proyección.');
+      return;
+    }
+    const quantities: Record<string, number> = {};
+    for (const line of PRODUCTION_PROJECTION_LINES) {
+      const rawValue = productionProjectionDraft[line] ?? '';
+      const value = Number(rawValue);
+      if (!rawValue.trim() || !Number.isFinite(value) || value < 0) {
+        setProductionProjectionValidationError('Ingresa una cantidad válida y no negativa para cada línea.');
+        return;
+      }
+      quantities[line] = value;
+    }
+    productionProjectionStore.upsertItems([{
+      id: productionProjectionDate,
+      effectiveDate: productionProjectionDate,
+      quantities,
+    }]);
+    setProductionProjectionDirty(false);
+    setProductionProjectionValidationError('');
+  };
   const informesOperacionales = informesOperacionalesStore.data;
   const upsertInformesOperacionales = informesOperacionalesStore.upsertItems;
   const setInformesOperacionalesLocal = informesOperacionalesStore.setDataLocal;
@@ -2850,6 +3007,300 @@ export default function PlannerPage() {
     });
   }, [allTasks]);
   const reportePlanificadasPorDia = useMemo(() => getPlanificadasPorDia(reporteTasks), [reporteTasks]);
+  const projectionReportDates = useMemo(
+    () => Array.from({ length: 7 }, (_, index) => format(addDays(projectionReportWeekStart, index), 'yyyy-MM-dd')),
+    [projectionReportWeekStart],
+  );
+  const projectionReportMissingDates = useMemo(
+    () => projectionReportDates.filter((date) =>
+      !getEffectiveProductionProjectionForDate(productionProjectionStore.data, date),
+    ),
+    [projectionReportDates, productionProjectionStore.data],
+  );
+  const buildProjectionReportRows = useCallback((
+    dates: string[],
+    labelForDate: (date: string, index: number) => string,
+    scaleProjectionToPlannedTime = false,
+  ) =>
+    PRODUCTION_PROJECTION_LINES.map((line, index) => {
+      const lineNumber = index + 1;
+      const dailyValues = dates.map((date, dayIndex) => {
+        const plannedByFlavor = reportePlanificadasPorDia[date] ?? {};
+        const dailyPlanned = Object.values(plannedByFlavor).reduce(
+          (lineTotal, byLine) => lineTotal + (byLine[lineNumber]?.diurno ?? 0) + (byLine[lineNumber]?.nocturno ?? 0),
+          0,
+        );
+        const dailyProduced = PRODUCT_LIST.reduce(
+          (lineTotal, flavor) => lineTotal + (realProductionAuto[String(lineNumber)]?.[flavor]?.[date] ?? 0),
+          0,
+        );
+        const effectiveProjection = getEffectiveProductionProjectionForDate(productionProjectionStore.data, date);
+        const plannedHours = scaleProjectionToPlannedTime
+          ? getScheduledHoursForProductionDate(reporteTasks, String(lineNumber), date)
+          : 24;
+        return {
+          date,
+          dayLabel: labelForDate(date, dayIndex),
+          plannedBoxes: dailyPlanned,
+          producedBoxes: dailyProduced,
+          projectionBoxes: Math.round((effectiveProjection?.quantities[line] ?? 0) * (plannedHours / 24)),
+        };
+      });
+      return {
+        line: `Línea ${lineNumber}`,
+        plannedBoxes: Math.round(dailyValues.reduce((total, day) => total + day.plannedBoxes, 0)),
+        producedBoxes: Math.round(dailyValues.reduce((total, day) => total + day.producedBoxes, 0)),
+        projectionBoxes: Math.round(dailyValues.reduce((total, day) => total + day.projectionBoxes, 0)),
+        dailyValues,
+      };
+    }),
+    [productionProjectionStore.data, realProductionAuto, reportePlanificadasPorDia, reporteTasks],
+  );
+  const projectionReportRows = useMemo(
+    () => buildProjectionReportRows(
+      projectionReportDates,
+      (date) => format(new Date(`${date}T12:00:00`), 'EEEE', { locale: dateLocale }),
+      true,
+    ),
+    [buildProjectionReportRows, dateLocale, projectionReportDates],
+  );
+  const projectionReportMonthStart = useMemo(
+    () => startOfMonth(new Date(`${projectionReportMonth}-01T12:00:00`)),
+    [projectionReportMonth],
+  );
+  const projectionReportMonthEnd = useMemo(() => endOfMonth(projectionReportMonthStart), [projectionReportMonthStart]);
+  const projectionReportMonthDates = useMemo(
+    () => eachDayOfInterval({ start: projectionReportMonthStart, end: projectionReportMonthEnd })
+      .filter((date) => getDay(date) !== 0)
+      .map((date) => format(date, 'yyyy-MM-dd')),
+    [projectionReportMonthEnd, projectionReportMonthStart],
+  );
+  const projectionReportMonthMissingDates = useMemo(
+    () => projectionReportMonthDates.filter((date) =>
+      !getEffectiveProductionProjectionForDate(productionProjectionStore.data, date),
+    ),
+    [projectionReportMonthDates, productionProjectionStore.data],
+  );
+  const projectionReportMonthWeekBuckets = useMemo(() => {
+    const buckets = new Map<string, { date: string; label: string; dates: string[] }>();
+    projectionReportMonthDates.forEach((date) => {
+      const monday = startOfWeek(new Date(`${date}T12:00:00`), { weekStartsOn: 1 });
+      const weekKey = format(monday, 'yyyy-MM-dd');
+      const bucket = buckets.get(weekKey) ?? {
+        date,
+        label: `Semana ${getISOWeek(monday)}`,
+        dates: [],
+      };
+      bucket.dates.push(date);
+      buckets.set(weekKey, bucket);
+    });
+    return Array.from(buckets.values());
+  }, [projectionReportMonthDates]);
+  const projectionReportMonthRows = useMemo(() => {
+    const monthDailyRows = buildProjectionReportRows(projectionReportMonthDates, (date) =>
+      format(new Date(`${date}T12:00:00`), 'EEEE', { locale: dateLocale }),
+    );
+    return monthDailyRows.map((line) => {
+      const weeklyValues = projectionReportMonthWeekBuckets.map((bucket) => {
+        const bucketDays = line.dailyValues.filter((day) => bucket.dates.includes(day.date));
+        return {
+          date: bucket.date,
+          dayLabel: bucket.label,
+          plannedBoxes: bucketDays.reduce((total, day) => total + day.plannedBoxes, 0),
+          producedBoxes: bucketDays.reduce((total, day) => total + day.producedBoxes, 0),
+          projectionBoxes: bucketDays.reduce((total, day) => total + day.projectionBoxes, 0),
+        };
+      });
+      return {
+        ...line,
+        plannedBoxes: Math.round(weeklyValues.reduce((total, period) => total + period.plannedBoxes, 0)),
+        producedBoxes: Math.round(weeklyValues.reduce((total, period) => total + period.producedBoxes, 0)),
+        projectionBoxes: Math.round(weeklyValues.reduce((total, period) => total + period.projectionBoxes, 0)),
+        dailyValues: weeklyValues,
+      };
+    });
+  }, [buildProjectionReportRows, dateLocale, projectionReportMonthDates, projectionReportMonthWeekBuckets]);
+  const globalWeeklyProjectionReportRow = useMemo(
+    () => aggregateProjectionReportLines(projectionReportRows, 'Global de Planta'),
+    [projectionReportRows],
+  );
+  const globalMonthlyProjectionReportRow = useMemo(
+    () => aggregateProjectionReportLines(projectionReportMonthRows, 'Global de Planta'),
+    [projectionReportMonthRows],
+  );
+  const selectedProjectionReportRow = useMemo(
+    () => filterProjectionReportLineToPlannedDays(
+      projectionReportRows.find(
+        (_, index) => selectedProjectionReportLine === `linea-${index + 1}`,
+      ) ?? projectionReportRows[0],
+    ),
+    [projectionReportRows, selectedProjectionReportLine],
+  );
+  const selectedProjectionReportMissingDates = useMemo(
+    () => selectedProjectionReportRow.dailyValues
+      .filter((day) => !getEffectiveProductionProjectionForDate(productionProjectionStore.data, day.date))
+      .map((day) => day.date),
+    [productionProjectionStore.data, selectedProjectionReportRow],
+  );
+  const selectedMonthlyProjectionReportRow = projectionReportMonthRows.find(
+    (_, index) => selectedProjectionReportLine === `linea-${index + 1}`,
+  ) ?? projectionReportMonthRows[0];
+  const projectionReportPeriodLabel = `Semana ${getISOWeek(projectionReportWeekStart)}-${getISOWeekYear(projectionReportWeekStart)} (${format(projectionReportWeekStart, 'dd/MM/yyyy')} al ${format(addDays(projectionReportWeekStart, 6), 'dd/MM/yyyy')})`;
+  const projectionReportMonthLabel = format(projectionReportMonthStart, 'MMMM yyyy', { locale: dateLocale });
+  const projectionReportMonthlyPeriodLabel = `Mes de ${projectionReportMonthLabel}`;
+  const canAccessGlobalWeeklyReport = Boolean(
+    user && getPermissionLevel(user.id, 'management', 'projection-report.global-planta.semanal') !== 'none',
+  );
+  const canAccessGlobalMonthlyReport = Boolean(
+    user && getPermissionLevel(user.id, 'management', 'projection-report.global-planta.mensual') !== 'none',
+  );
+  const canAccessWeeklyLineReport = Boolean(
+    user && getPermissionLevel(user.id, 'management', 'projection-report.informe-proyeccion') !== 'none',
+  );
+  const canAccessMonthlyLineReport = Boolean(
+    user && getPermissionLevel(user.id, 'management', 'projection-report.mensual') !== 'none',
+  );
+  const activeProjectionReportMode = informeSubTab === 'mensual'
+    ? canAccessMonthlyLineReport ? 'monthly-line' : null
+    : informeSubTab === 'global-planta'
+      ? globalPlantaSubTab === 'mensual'
+        ? canAccessGlobalMonthlyReport ? 'global-monthly' : null
+        : canAccessGlobalWeeklyReport ? 'global-weekly' : null
+      : informeSubTab === 'informe-proyeccion'
+        ? canAccessWeeklyLineReport ? 'weekly-line' : null
+        : null;
+  const activeProjectionReportInput = activeProjectionReportMode === 'weekly-line'
+    ? selectedProjectionReportRow
+    : activeProjectionReportMode === 'monthly-line'
+      ? selectedMonthlyProjectionReportRow
+      : activeProjectionReportMode === 'global-weekly'
+        ? globalWeeklyProjectionReportRow
+        : activeProjectionReportMode === 'global-monthly'
+          ? globalMonthlyProjectionReportRow
+          : null;
+  const activeProjectionReportPeriodType: 'day' | 'week' =
+    activeProjectionReportMode === 'monthly-line' || activeProjectionReportMode === 'global-monthly'
+      ? 'week'
+      : 'day';
+  const activeProjectionReportPeriodLabel = activeProjectionReportPeriodType === 'day'
+    ? projectionReportPeriodLabel
+    : projectionReportMonthlyPeriodLabel;
+  const activeProjectionReportMissingDates = activeProjectionReportMode === 'weekly-line'
+    ? selectedProjectionReportMissingDates
+    : activeProjectionReportMode === 'global-weekly'
+      ? projectionReportMissingDates
+      : projectionReportMonthMissingDates;
+  const hasNoPlannedDaysForWeeklyReport = Boolean(
+    activeProjectionReportMode === 'weekly-line' &&
+    activeProjectionReportInput?.dailyValues.length === 0,
+  );
+  const projectionReportResultMatchesCurrent = Boolean(
+    projectionReportResult &&
+    projectionReportResultInput &&
+    activeProjectionReportInput &&
+    projectionReportResultInput.periodLabel === activeProjectionReportPeriodLabel &&
+    projectionReportResultInput.periodType === activeProjectionReportPeriodType &&
+    projectionReportResultInput.line.line === activeProjectionReportInput.line,
+  );
+  const downloadProjectionReportWord = async (
+    report: ProductionProjectionReportOutput,
+    reportInput: ProductionProjectionReportInput['line'] | null = projectionReportResultInput?.line ?? null,
+    reportPeriodLabel = projectionReportResultInput?.periodLabel ?? activeProjectionReportPeriodLabel,
+    reportPeriodType: 'day' | 'week' = projectionReportResultInput?.periodType ?? activeProjectionReportPeriodType,
+  ) => {
+    if (!reportInput) {
+      setProjectionReportError('No se encontraron los datos del informe para preparar el Word.');
+      return;
+    }
+    setIsDownloadingProjectionReport(true);
+    setProjectionReportError('');
+    try {
+      const { downloadProductionProjectionReportDocx } = await import('@/lib/production-projection-report-docx');
+      await downloadProductionProjectionReportDocx({
+        periodLabel: reportPeriodLabel,
+        periodType: reportPeriodType,
+        line: { ...reportInput, line: report.line },
+        report,
+      });
+    } catch (error) {
+      setProjectionReportError(
+        error instanceof Error
+          ? `El informe se generó, pero no se pudo descargar el Word: ${error.message}`
+          : 'El informe se generó, pero no se pudo descargar el Word.',
+      );
+    } finally {
+      setIsDownloadingProjectionReport(false);
+    }
+  };
+  const generateProjectionReport = async () => {
+    if (!activeProjectionReportInput) {
+      setProjectionReportError('Selecciona una subsección de informe válida.');
+      return;
+    }
+    if (activeProjectionReportMode === 'weekly-line' && activeProjectionReportInput.dailyValues.length === 0) {
+      setProjectionReportError('No hay días con cajas planificadas para la línea y semana seleccionadas.');
+      return;
+    }
+    if (activeProjectionReportMissingDates.length > 0) {
+      const projectionPeriod = activeProjectionReportPeriodType === 'day' ? 'la semana' : 'el mes';
+      setProjectionReportError(`No hay una proyección guardada vigente para todas las fechas de ${projectionPeriod} seleccionado.`);
+      return;
+    }
+
+    setIsGeneratingProjectionReport(true);
+    setProjectionReportError('');
+    setProjectionReportResult(null);
+    setProjectionReportResultInput(null);
+    const requestInput: ProductionProjectionReportInput = {
+      periodLabel: activeProjectionReportPeriodLabel,
+      periodType: activeProjectionReportPeriodType,
+      line: activeProjectionReportInput,
+    };
+    try {
+      const response = await fetch('/api/management/projection-report', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(requestInput),
+      });
+      const result: unknown = await response.json();
+      if (!response.ok) {
+        const message = result && typeof result === 'object' && 'error' in result && typeof result.error === 'string'
+          ? result.error
+          : 'No se pudo generar el informe con Gemini.';
+        throw new Error(message);
+      }
+      if (
+        !result ||
+        typeof result !== 'object' ||
+        !('line' in result) ||
+        result.line !== activeProjectionReportInput.line ||
+        !('summary' in result) ||
+        typeof result.summary !== 'string' ||
+        !('observations' in result) ||
+        !Array.isArray(result.observations) ||
+        !result.observations.every((observation) => typeof observation === 'string')
+      ) {
+        throw new Error('Gemini devolvió un informe con formato inválido.');
+      }
+      const report = result as ProductionProjectionReportOutput;
+      setProjectionReportResultInput({
+        periodLabel: requestInput.periodLabel,
+        periodType: requestInput.periodType,
+        line: requestInput.line,
+      });
+      setProjectionReportResult(report);
+      await downloadProjectionReportWord(
+        report,
+        requestInput.line,
+        requestInput.periodLabel,
+        requestInput.periodType,
+      );
+    } catch (error) {
+      setProjectionReportError(error instanceof Error ? error.message : 'No se pudo generar el informe con Gemini.');
+    } finally {
+      setIsGeneratingProjectionReport(false);
+    }
+  };
   const resumenSemanalTotales = useMemo(() => {
     if (activeModule !== 'planta' || activeTab !== 'resumen-semanal' || resumenSemanalSubTab !== 'resumen') return null;
     return calcularTotalesDiario(
@@ -3871,6 +4322,71 @@ export default function PlannerPage() {
     if (!user) return false;
     return getPermissionLevel(user.id, 'management', 'compliance') !== 'none';
   }, [user, getPermissionLevel]);
+
+  const mgmtAllowsProyeccion = useMemo(() => {
+    if (!user) return false;
+    return getPermissionLevel(user.id, 'management', 'projection-report.proyeccion') !== 'none';
+  }, [user, getPermissionLevel]);
+
+  const mgmtCanEditProyeccion = useMemo(() => {
+    if (!user) return false;
+    return getPermissionLevel(user.id, 'management', 'projection-report.proyeccion') === 'write';
+  }, [user, getPermissionLevel]);
+
+  const mgmtAllowsInformeProyeccion = useMemo(() => {
+    if (!user) return false;
+    return getPermissionLevel(user.id, 'management', 'projection-report.informe-proyeccion') !== 'none';
+  }, [user, getPermissionLevel]);
+
+  const mgmtAllowsInformeMensual = useMemo(() => {
+    if (!user) return false;
+    return getPermissionLevel(user.id, 'management', 'projection-report.mensual') !== 'none';
+  }, [user, getPermissionLevel]);
+
+  const mgmtAllowsGlobalPlantaSemanal = useMemo(() => {
+    if (!user) return false;
+    return getPermissionLevel(user.id, 'management', 'projection-report.global-planta.semanal') !== 'none';
+  }, [user, getPermissionLevel]);
+
+  const mgmtAllowsGlobalPlantaMensual = useMemo(() => {
+    if (!user) return false;
+    return getPermissionLevel(user.id, 'management', 'projection-report.global-planta.mensual') !== 'none';
+  }, [user, getPermissionLevel]);
+
+  const mgmtAllowsGlobalPlanta = mgmtAllowsGlobalPlantaSemanal || mgmtAllowsGlobalPlantaMensual;
+  const mgmtAllowsInforme = mgmtAllowsProyeccion ||
+    mgmtAllowsInformeProyeccion ||
+    mgmtAllowsInformeMensual ||
+    mgmtAllowsGlobalPlanta;
+
+  useEffect(() => {
+    const subTabAllowed = {
+      proyeccion: mgmtAllowsProyeccion,
+      'informe-proyeccion': mgmtAllowsInformeProyeccion,
+      mensual: mgmtAllowsInformeMensual,
+      'global-planta': mgmtAllowsGlobalPlanta,
+    }[informeSubTab];
+    if (subTabAllowed) return;
+    const nextSubTab = ([
+      ['proyeccion', mgmtAllowsProyeccion],
+      ['informe-proyeccion', mgmtAllowsInformeProyeccion],
+      ['mensual', mgmtAllowsInformeMensual],
+      ['global-planta', mgmtAllowsGlobalPlanta],
+    ] as const).find(([, allowed]) => allowed)?.[0];
+    if (nextSubTab) setInformeSubTab(nextSubTab);
+  }, [
+    informeSubTab,
+    mgmtAllowsGlobalPlanta,
+    mgmtAllowsInformeMensual,
+    mgmtAllowsInformeProyeccion,
+    mgmtAllowsProyeccion,
+  ]);
+
+  useEffect(() => {
+    if (globalPlantaSubTab === 'semanal' ? mgmtAllowsGlobalPlantaSemanal : mgmtAllowsGlobalPlantaMensual) return;
+    if (mgmtAllowsGlobalPlantaSemanal) setGlobalPlantaSubTab('semanal');
+    else if (mgmtAllowsGlobalPlantaMensual) setGlobalPlantaSubTab('mensual');
+  }, [globalPlantaSubTab, mgmtAllowsGlobalPlantaMensual, mgmtAllowsGlobalPlantaSemanal]);
 
   const seguimientoReadOnly = useMemo(() => {
     if (!user) return false;
@@ -4967,6 +5483,18 @@ export default function PlannerPage() {
                            </button>
                            </>
                          )}
+                         {mgmtAllowsInforme && (
+                           <>
+                           {(allowedProdTabs.length > 0 || mgmtAllowsCumplimiento) && <div className="w-px h-5 bg-slate-300/60 mx-1 flex-shrink-0" />}
+                           <button
+                             onClick={() => setActiveTab('projection-report')}
+                             className={cn(navTabClass(activeTab === 'projection-report'))}
+                           >
+                             <FileText className="h-3.5 w-3.5" />
+                             <span className="hidden sm:inline"><LocalizedText text={"Informe"} /></span>
+                           </button>
+                           </>
+                         )}
                        </div>
                      ) : activeModule === 'recipes' ? (
                        <div className="flex items-center gap-0.5">
@@ -5083,6 +5611,391 @@ export default function PlannerPage() {
                           onPrintCompliance={handlePrintCompliance}
                           onPrintMonthlyCompliance={handlePrintMonthlyCompliance}
                         />
+                      )}
+                      {activeTab === 'projection-report' && mgmtAllowsInforme && (
+                        <div className="flex h-full flex-col">
+                          <div role="tablist" aria-label="Subsecciones de Informe" className="flex items-center gap-1 border-b border-slate-200 pb-2">
+                            {mgmtAllowsProyeccion && <button
+                              type="button"
+                              role="tab"
+                              aria-controls="projection-report-panel"
+                              aria-selected={informeSubTab === 'proyeccion'}
+                              onClick={() => setInformeSubTab('proyeccion')}
+                              className={cn(navTabClass(informeSubTab === 'proyeccion'))}
+                            >
+                              <LocalizedText text={"Proyección"} />
+                            </button>}
+                            {mgmtAllowsInformeProyeccion && <button
+                              type="button"
+                              role="tab"
+                              aria-controls="projection-report-panel"
+                              aria-selected={informeSubTab === 'informe-proyeccion'}
+                              onClick={() => setInformeSubTab('informe-proyeccion')}
+                              className={cn(navTabClass(informeSubTab === 'informe-proyeccion'))}
+                            >
+                              <LocalizedText text={"Informe de proyección"} />
+                            </button>}
+                            {mgmtAllowsInformeMensual && <button
+                              type="button"
+                              role="tab"
+                              aria-controls="projection-report-panel"
+                              aria-selected={informeSubTab === 'mensual'}
+                              onClick={() => {
+                                setInformeSubTab('mensual');
+                                setProjectionReportResult(null);
+                                setProjectionReportError('');
+                              }}
+                              className={cn(navTabClass(informeSubTab === 'mensual'))}
+                            >
+                              <LocalizedText text={"Mensual"} />
+                            </button>}
+                            {mgmtAllowsGlobalPlanta && <button
+                              type="button"
+                              role="tab"
+                              aria-controls="projection-report-panel"
+                              aria-selected={informeSubTab === 'global-planta'}
+                              onClick={() => {
+                                setInformeSubTab('global-planta');
+                                setProjectionReportResult(null);
+                                setProjectionReportError('');
+                              }}
+                              className={cn(navTabClass(informeSubTab === 'global-planta'))}
+                            >
+                              <LocalizedText text={"Global de Planta"} />
+                            </button>}
+                          </div>
+                          <div id="projection-report-panel" role="tabpanel" className="min-h-0 flex-1 overflow-auto pt-4">
+                            {informeSubTab === 'proyeccion' && mgmtAllowsProyeccion && (
+                              <section className="rounded-2xl border border-slate-200 bg-white p-4">
+                                <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+                                  <div>
+                                    <h2 className="text-sm font-black uppercase tracking-wider text-slate-800">
+                                      <LocalizedText text={"Proyección"} />
+                                    </h2>
+                                    <p className="mt-1 text-xs text-slate-500">
+                                      <LocalizedText text={"Los valores se mantienen desde la fecha seleccionada hasta el siguiente cambio."} />
+                                    </p>
+                                  </div>
+                                  <div className="flex flex-wrap items-end gap-2">
+                                    <label className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                                      <LocalizedText text={"Fecha de vigencia"} />
+                                      <Input
+                                        type="date"
+                                        value={productionProjectionDate}
+                                        onChange={(event) => {
+                                          setProductionProjectionDate(event.target.value);
+                                          setProductionProjectionDirty(false);
+                                          setProductionProjectionValidationError('');
+                                        }}
+                                        className="h-9 w-44 text-xs"
+                                      />
+                                    </label>
+                                    <Button
+                                      type="button"
+                                      onClick={saveProductionProjection}
+                                      disabled={
+                                        !mgmtCanEditProyeccion ||
+                                        !productionProjectionStore.isLoaded ||
+                                        productionProjectionStore.isLoading ||
+                                        productionProjectionStore.isSaving ||
+                                        productionProjectionStore.hasPendingChanges ||
+                                        Boolean(productionProjectionStore.loadError) ||
+                                        !productionProjectionDirty
+                                      }
+                                      className="h-9 gap-2"
+                                    >
+                                      <Save className="h-3.5 w-3.5" />
+                                      <LocalizedText text={"Guardar cambios"} />
+                                    </Button>
+                                  </div>
+                                </div>
+                                {productionProjectionStore.loadError && (
+                                  <p role="alert" className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">
+                                    {productionProjectionStore.loadError}
+                                  </p>
+                                )}
+                                {productionProjectionValidationError && (
+                                  <p role="alert" className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">
+                                    {productionProjectionValidationError}
+                                  </p>
+                                )}
+                                {productionProjectionStore.syncError && (
+                                  <p role="alert" className="mb-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">
+                                    {productionProjectionStore.syncError}
+                                  </p>
+                                )}
+                                {productionProjectionStore.hasPendingChanges && !productionProjectionStore.syncError && (
+                                  <p role="status" className="mb-3 text-xs font-semibold text-amber-700">
+                                    {productionProjectionStore.isSaving
+                                      ? 'Guardando cambios…'
+                                      : 'Hay cambios de proyección pendientes de sincronización.'}
+                                  </p>
+                                )}
+                                <div className="overflow-x-auto rounded-xl border border-slate-200">
+                                  <table className="w-full border-collapse text-left text-sm">
+                                    <thead>
+                                      <tr className="bg-slate-100 text-slate-700">
+                                        <th scope="col" className="px-4 py-3 font-black uppercase tracking-wider">
+                                          <LocalizedText text={"Líneas"} />
+                                        </th>
+                                        <th scope="col" className="px-4 py-3 font-black uppercase tracking-wider">
+                                          <LocalizedText text={"Cantidad"} />
+                                        </th>
+                                      </tr>
+                                    </thead>
+                                    <tbody>
+                                      {PRODUCTION_PROJECTION_LINES.map((line, index) => (
+                                        <tr key={line} className="border-t border-slate-200">
+                                          <th scope="row" className="px-4 py-2 font-semibold text-slate-700">
+                                            <LocalizedText text={`Línea ${index + 1}`} />
+                                          </th>
+                                          <td className="px-4 py-2">
+                                            <Input
+                                              type="number"
+                                              min="0"
+                                              step="any"
+                                              value={productionProjectionDraft[line] ?? ''}
+                                              disabled={!mgmtCanEditProyeccion || !productionProjectionStore.isLoaded || Boolean(productionProjectionStore.loadError)}
+                                              onChange={(event) => {
+                                                setProductionProjectionDraft((current) => ({ ...current, [line]: event.target.value }));
+                                                setProductionProjectionDirty(true);
+                                                setProductionProjectionValidationError('');
+                                              }}
+                                              aria-label={`Cantidad Línea ${index + 1}`}
+                                              className="h-9 max-w-xs"
+                                            />
+                                          </td>
+                                        </tr>
+                                      ))}
+                                    </tbody>
+                                  </table>
+                                </div>
+                              </section>
+                            )}
+                            {informeSubTab === 'global-planta' && mgmtAllowsGlobalPlanta && (
+                              <div role="tablist" aria-label="Período del informe global" className="mb-4 flex items-center gap-1 border-b border-slate-200 pb-2">
+                                {mgmtAllowsGlobalPlantaSemanal && <button
+                                  type="button"
+                                  role="tab"
+                                  aria-selected={globalPlantaSubTab === 'semanal'}
+                                  onClick={() => {
+                                    setGlobalPlantaSubTab('semanal');
+                                    setProjectionReportResult(null);
+                                    setProjectionReportError('');
+                                  }}
+                                  className={cn(navTabClass(globalPlantaSubTab === 'semanal'))}
+                                >
+                                  <LocalizedText text={"Semanal"} />
+                                </button>}
+                                {mgmtAllowsGlobalPlantaMensual && <button
+                                  type="button"
+                                  role="tab"
+                                  aria-selected={globalPlantaSubTab === 'mensual'}
+                                  onClick={() => {
+                                    setGlobalPlantaSubTab('mensual');
+                                    setProjectionReportResult(null);
+                                    setProjectionReportError('');
+                                  }}
+                                  className={cn(navTabClass(globalPlantaSubTab === 'mensual'))}
+                                >
+                                  <LocalizedText text={"Mensual"} />
+                                </button>}
+                              </div>
+                            )}
+                            {activeProjectionReportMode && activeProjectionReportInput && (
+                              <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4">
+                                <div className="flex flex-wrap items-end justify-between gap-3">
+                                  <div>
+                                    <h2 className="text-sm font-black uppercase tracking-wider text-slate-800">
+                                      <LocalizedText text={
+                                        activeProjectionReportMode === 'monthly-line'
+                                          ? 'Informe Mensual'
+                                          : activeProjectionReportMode === 'global-weekly' || activeProjectionReportMode === 'global-monthly'
+                                            ? 'Informe Global de Planta'
+                                            : 'Informe de proyección'
+                                      } />
+                                    </h2>
+                                    <p className="mt-1 text-xs text-slate-500">
+                                      <LocalizedText text={
+                                        activeProjectionReportMode === 'monthly-line'
+                                          ? 'Genera el informe por línea, comparando los resultados de cada semana del mes.'
+                                          : activeProjectionReportMode === 'global-weekly'
+                                            ? 'Genera el informe diario sumando la planificación, proyección y producción de todas las líneas.'
+                                            : activeProjectionReportMode === 'global-monthly'
+                                              ? 'Genera el informe semanal sumando la planificación, proyección y producción de todas las líneas.'
+                                              : 'Genera un informe independiente para la línea seleccionada.'
+                                      } />
+                                    </p>
+                                  </div>
+                                  <div className="flex flex-wrap items-end gap-2">
+                                    {(activeProjectionReportMode === 'weekly-line' || activeProjectionReportMode === 'monthly-line') && <label className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                                      <LocalizedText text={"Línea"} />
+                                      <select
+                                        value={selectedProjectionReportLine}
+                                        disabled={isGeneratingProjectionReport || isDownloadingProjectionReport}
+                                        onChange={(event) => {
+                                          setSelectedProjectionReportLine(event.target.value);
+                                          setProjectionReportResult(null);
+                                          setProjectionReportError('');
+                                        }}
+                                        className="h-9 min-w-36 rounded-md border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700"
+                                      >
+                                        {PRODUCTION_PROJECTION_LINES.map((line, index) => (
+                                          <option key={line} value={line}>{`Línea ${index + 1}`}</option>
+                                        ))}
+                                      </select>
+                                    </label>}
+                                    {(activeProjectionReportMode === 'weekly-line' || activeProjectionReportMode === 'global-weekly') && <label className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                                      <LocalizedText text={"Semana (selecciona una fecha)"} />
+                                      <Input
+                                        type="date"
+                                        value={format(projectionReportWeekStart, 'yyyy-MM-dd')}
+                                        disabled={isGeneratingProjectionReport || isDownloadingProjectionReport}
+                                        onChange={(event) => {
+                                          if (!event.target.value) return;
+                                          setProjectionReportWeekStart(startOfWeek(new Date(`${event.target.value}T12:00:00`), { weekStartsOn: 1 }));
+                                          setProjectionReportResult(null);
+                                          setProjectionReportError('');
+                                        }}
+                                        className="h-9 w-44 text-xs"
+                                      />
+                                    </label>}
+                                    {(activeProjectionReportMode === 'monthly-line' || activeProjectionReportMode === 'global-monthly') && <label className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                                      <LocalizedText text={"Mes del informe"} />
+                                      <Input
+                                        type="month"
+                                        value={projectionReportMonth}
+                                        disabled={isGeneratingProjectionReport || isDownloadingProjectionReport}
+                                        onChange={(event) => {
+                                          if (!event.target.value) return;
+                                          setProjectionReportMonth(event.target.value);
+                                          setProjectionReportResult(null);
+                                          setProjectionReportError('');
+                                        }}
+                                        className="h-9 w-44 text-xs"
+                                      />
+                                    </label>}
+                                    <Button
+                                      type="button"
+                                      onClick={() => void generateProjectionReport()}
+                                      disabled={
+                                        !plannerLoaded ||
+                                        !ordenesSapLoaded ||
+                                        !productionProjectionStore.isLoaded ||
+                                        productionProjectionStore.isLoading ||
+                                        Boolean(ordenesSapLoadError) ||
+                                        Boolean(productionProjectionStore.loadError) ||
+                                        activeProjectionReportMissingDates.length > 0 ||
+                                        hasNoPlannedDaysForWeeklyReport ||
+                                        isGeneratingProjectionReport ||
+                                        isDownloadingProjectionReport
+                                      }
+                                      className="h-9 gap-2"
+                                    >
+                                      <FileText className="h-3.5 w-3.5" />
+                                      {isGeneratingProjectionReport
+                                        ? <LocalizedText text={"Generando Word..."} />
+                                        : <LocalizedText text={"Generar informe"} />}
+                                    </Button>
+                                  </div>
+                                </div>
+                                <p className="text-xs font-semibold text-slate-500">{activeProjectionReportPeriodLabel}</p>
+                                {ordenesSapLoadError && (
+                                  <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">
+                                    {ordenesSapLoadError}
+                                  </p>
+                                )}
+                                {productionProjectionStore.loadError && (
+                                  <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">
+                                    {productionProjectionStore.loadError}
+                                  </p>
+                                )}
+                                {activeProjectionReportMissingDates.length > 0 && productionProjectionStore.isLoaded && !productionProjectionStore.loadError && (
+                                  <p role="alert" className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">
+                                    <LocalizedText text={"No hay una proyección guardada vigente para"} />{' '}
+                                    {activeProjectionReportMissingDates.map((date) => format(new Date(`${date}T12:00:00`), 'dd/MM/yyyy')).join(', ')}.
+                                    {' '}<LocalizedText text={"Guarda primero las cantidades de esas fechas en la subsección Proyección."} />
+                                  </p>
+                                )}
+                                {hasNoPlannedDaysForWeeklyReport && (
+                                  <p role="status" className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">
+                                    <LocalizedText text={"No hay días con cajas planificadas para la línea y semana seleccionadas."} />
+                                  </p>
+                                )}
+                                {projectionReportError && (
+                                  <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">
+                                    {projectionReportError}
+                                  </p>
+                                )}
+                                <div className="overflow-x-auto rounded-xl border border-slate-200">
+                                  <table className="w-full border-collapse text-left text-sm">
+                                    <thead>
+                                      <tr className="bg-slate-100 text-slate-700">
+                                        <th scope="col" className="px-4 py-3 font-black uppercase tracking-wider">
+                                          <LocalizedText text={"Línea"} />
+                                        </th>
+                                        <th scope="col" className="px-4 py-3 text-right font-black uppercase tracking-wider">
+                                          <LocalizedText text={"Cajas planificadas"} />
+                                        </th>
+                                        <th scope="col" className="px-4 py-3 text-right font-black uppercase tracking-wider">
+                                          <LocalizedText text={"Cajas producidas"} />
+                                        </th>
+                                        <th scope="col" className="px-4 py-3 text-right font-black uppercase tracking-wider">
+                                          <LocalizedText text={"Cajas proyección"} />
+                                        </th>
+                                      </tr>
+                                    </thead>
+                                    <tbody>
+                                      <tr className="border-t border-slate-200">
+                                        <th scope="row" className="px-4 py-2 font-semibold text-slate-700">{activeProjectionReportInput.line}</th>
+                                        <td className="px-4 py-2 text-right tabular-nums">{activeProjectionReportInput.plannedBoxes.toLocaleString('es-ES')}</td>
+                                        <td className="px-4 py-2 text-right tabular-nums">{activeProjectionReportInput.producedBoxes.toLocaleString('es-ES')}</td>
+                                        <td className="px-4 py-2 text-right tabular-nums">{activeProjectionReportInput.projectionBoxes.toLocaleString('es-ES')}</td>
+                                      </tr>
+                                    </tbody>
+                                  </table>
+                                </div>
+                                <p className="text-[11px] text-slate-500">
+                                  <LocalizedText text={
+                                    activeProjectionReportPeriodType === 'day'
+                                      ? 'La proyección diaria se ajusta proporcionalmente a las horas planificadas, tomando 24 horas como día completo. Global de Planta suma las siete líneas.'
+                                      : 'El informe agrupa por semana los valores de planificación, producción y proyección. Global de Planta suma las siete líneas.'
+                                  } />
+                                </p>
+                                {projectionReportResultMatchesCurrent && projectionReportResult && (
+                                  <article className="space-y-3 rounded-xl border border-blue-200 bg-blue-50/60 p-4">
+                                    <div className="flex flex-wrap items-center justify-between gap-2">
+                                      <h3 className="text-xs font-black uppercase tracking-wider text-slate-800">
+                                        <LocalizedText text={`Informe de ${projectionReportResult.line} generado por Gemini`} />
+                                      </h3>
+                                      <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        disabled={isDownloadingProjectionReport}
+                                        onClick={() => void downloadProjectionReportWord(projectionReportResult)}
+                                        className="gap-2"
+                                      >
+                                        <FileDown className="h-3.5 w-3.5" />
+                                        {isDownloadingProjectionReport
+                                          ? <LocalizedText text={"Preparando Word..."} />
+                                          : <LocalizedText text={"Descargar Word"} />}
+                                      </Button>
+                                    </div>
+                                    <p className="text-sm leading-relaxed text-slate-700">{projectionReportResult.summary}</p>
+                                    {projectionReportResult.observations.length > 0 && (
+                                      <ul className="list-disc space-y-1 pl-5 text-sm text-slate-700">
+                                        {projectionReportResult.observations.map((observation, index) => (
+                                          <li key={`${index}-${observation}`}>{observation}</li>
+                                        ))}
+                                      </ul>
+                                    )}
+                                  </article>
+                                )}
+                              </section>
+                            )}
+                          </div>
+                        </div>
                       )}
                    </>
                   )}
@@ -9369,6 +10282,7 @@ const [h1, m1] = (formData.inicioParada || '00:00').split(':').map(Number);
         )}
 
         <KeyboardShortcuts isOpen={isShortcutsOpen} onClose={() => setIsShortcutsOpen(false)} />
+        {user && <NotificationAlert key={user.id} userId={user.id} />}
         <Toaster />
       </div>
     </SidebarProvider>
@@ -10433,8 +11347,8 @@ const ReporteTurnoTabla = memo(function ReporteTurnoTabla({ informesOperacionale
                      {!esDiurno && !esNocturno && <td style={getCumplimientoCellStyle(row.alcanceTN, row.planificadoTN)} className="planta-cumplimiento-cell px-1 py-0.5 text-[10px] text-slate-900 border-b border-slate-100 text-center tabular-nums">{formatCell(row.cumplimientoTN)}</td>}
                      {esDiurno && <td style={getCumplimientoCellStyle(row.alcanceTD, row.planificadoTD)} className="planta-cumplimiento-cell px-1 py-0.5 text-[10px] text-slate-900 border-r border-b border-slate-100 text-center tabular-nums">{formatCell(row.cumplimientoTD)}</td>}
                      {esNocturno && <td style={getCumplimientoCellStyle(row.alcanceTN, row.planificadoTN)} className="planta-cumplimiento-cell px-1 py-0.5 text-[10px] text-slate-900 border-b border-slate-100 text-center tabular-nums">{formatCell(row.cumplimientoTN)}</td>}
-                      <td className="px-1 py-0.5 text-[10px] text-slate-700 border-r border-b border-slate-100 text-center tabular-nums">{formatCell(row.velocidad)}</td>
-                     <td className="px-1 py-0.5 text-[10px] text-slate-700 border-r border-b border-slate-100 text-center tabular-nums">{formatCell(row.cajasH)}</td>
+                      <td className="px-1 py-0.5 text-[10px] text-slate-700 border-r border-b border-slate-100 text-center tabular-nums">{formatCell(Math.round(Number(row.velocidad) || 0))}</td>
+                     <td className="px-1 py-0.5 text-[10px] text-slate-700 border-r border-b border-slate-100 text-center tabular-nums">{formatCell(Math.round(Number(row.cajasH) || 0))}</td>
 
                       <td className="px-1 py-0.5 text-[10px] text-slate-700 border-r border-b border-slate-100 text-center tabular-nums">{formatCell(row.horasProgramadas)}</td>
                       <td className="px-1 py-0.5 text-[10px] text-slate-700 border-r border-b border-slate-100 text-center tabular-nums">{formatCell(row.paradasProgramadas)}</td>

@@ -1,0 +1,598 @@
+DATA PRO - GUIA DE ESTRUCTURA DE LA APLICACION
+================================================
+
+Proposito
+---------
+Este documento describe la organizacion del codigo, las responsabilidades
+principales de los archivos y donde se implementan los modulos funcionales.
+Fue preparado para la estructura encontrada en el proyecto principal y en la
+copia activa. Ambas copias tienen el mismo inventario de archivos bajo src,
+pero su contenido y sus datos pueden cambiar por separado.
+
+Data Pro es una aplicacion web de planificacion y operaciones de planta.
+Utiliza Next.js 16, React 19, TypeScript, Tailwind CSS, Firebase y Genkit.
+La interfaz principal es una aplicacion de una sola pagina; varias pantallas
+se cargan desde componentes independientes.
+
+
+1. COMO RECORRER EL PROYECTO
+----------------------------
+
+1) src/app/page.tsx
+   Es la pantalla principal y el punto que coordina la mayoria de los modulos.
+   Contiene la navegacion, la seleccion de modulo y sub-seccion, la carga de
+   datos compartidos, verificaciones de acceso y la composicion de componentes.
+   Es un archivo grande: cuando una seccion tenga un componente propio,
+   normalmente su interfaz debe mantenerse en src/components/planner/ y aqui
+   se conserva la coordinacion y el paso de propiedades.
+
+2) src/hooks/use-planner-store.tsx
+   Es el almacen principal del planificador semanal en el cliente. Mantiene
+   tareas y datos asociados a cada semana y expone el contexto que consumen
+   las pantallas. No crear otro almacen paralelo para los mismos datos.
+
+3) src/lib/json-db.ts y src/app/api/data/route.ts
+   Forman parte del acceso y persistencia de datos del planificador. La ruta
+   del API autoriza y procesa solicitudes; la capa cliente carga/guarda datos.
+   Los datos semanales se combinan por semana y por objeto; evitar reemplazos
+   completos que puedan eliminar informacion existente.
+
+4) src/hooks/use-remote-collection.ts y src/app/api/collection/[ns]/route.ts
+   Gestionan colecciones compartidas con nombre/namespace, incluyendo carga,
+   escritura, filtros y autorizacion segun el modulo o seccion.
+
+5) src/hooks/use-permissions-store.ts
+   Define modulos, niveles de acceso y permisos de secciones. Los niveles son
+   none (sin acceso), read (solo lectura) y write (lectura y escritura).
+
+6) Para seguir una funcion desde la interfaz:
+   Navegacion o modulo en page.tsx
+       -> componente de src/components/planner/ o src/components/seguimiento/
+       -> hook/store de src/hooks/
+       -> src/lib/ para reglas y servicios
+       -> endpoint de src/app/api/
+       -> data.json u otra fuente configurada en el servidor.
+
+
+2. MODULOS DE LA APLICACION
+---------------------------
+Los identificadores oficiales aparecen en use-permissions-store.ts:
+
+- planning       Planificacion: gantt, plan diario/semanal, seguimiento de
+                  produccion, preparacion, requerimientos, velocidades y
+                  calculadora.
+- management     Gestion: reportes, cumplimiento, resumenes e informes de
+                  proyeccion.
+- jarabes        Jarabes y reportes relacionados.
+- raw-materials  Materia prima, inventario y reportes.
+- recipes        Recetas y materiales de empaque.
+- planta         Planta: produccion, resumenes, paradas, reportes y ciclos.
+- produccion     Registro y consultas de produccion.
+- planta-admin   Funciones administrativas de Planta.
+- procesos       Procesos de planta, sala de jarabe, inventarios, rechazos y
+                  desperdicios.
+- calidad        Calidad, seguimiento de lineas y tanques.
+- mtto           Mantenimiento y consumos asociados.
+- insumos        Secciones de reportes de insumos.
+- logistica      Logistica y producto terminado.
+- ventas         Ventas, proyecciones y analisis.
+- purchasing     Compras y requerimientos.
+- ordenes-sap    Ordenes SAP y sus planes diarios.
+- seguimiento    Seguimiento operativo de enfardadora y etiquetadora.
+
+Las pantallas principales se coordinan desde src/app/page.tsx. La ruta
+/seguimiento tiene su propia entrada en src/app/seguimiento/page.tsx.
+Los permisos por seccion se definen en use-permissions-store.ts y tambien
+se validan en los endpoints; ocultar un boton no sustituye la autorizacion
+del servidor.
+
+
+3. ESTRUCTURA DE src/
+---------------------
+
+src/ai/
+  dev.ts
+    Arranque local de los flujos de IA para desarrollo.
+  genkit.ts
+    Inicializa Genkit y el proveedor Google AI usado por los flujos.
+  flows/generate-production-projection-report.ts
+    Genera el analisis narrativo del informe de proyeccion de produccion.
+  flows/suggest-task-load.ts
+    Sugiere carga por hora para una tarea/producto mediante IA.
+
+src/app/
+  page.tsx
+    Pantalla principal, navegacion y coordinacion de modulos.
+  layout.tsx
+    Layout raiz: idioma, fuentes, proveedores globales, actualizacion y portal
+    de notificaciones.
+  globals.css
+    Estilos globales y directivas/utilidades de Tailwind.
+  loading.tsx
+    Interfaz de carga de Next.js.
+  manifest.ts
+    Manifiesto de la aplicacion web progresiva.
+  polyfills.tsx
+    Polyfills requeridos por el navegador o librerias de la aplicacion.
+  seguimiento/page.tsx
+    Entrada de la ruta independiente /seguimiento.
+  seguimiento/SeguimientoModule.tsx
+    Dialogo selector entre las vistas Enfardadora y Etiquetadora.
+  lib/placeholder-images.json
+    Datos de imagenes de ejemplo para la aplicacion.
+  page.tsx.tmp
+    Archivo temporal de trabajo; no es una ruta de Next.js ni se debe tratar
+    como codigo activo sin confirmar primero quien lo usa.
+
+  api/admin/data/route.ts
+    Operaciones administrativas sobre datos; sujeto a autenticacion/permisos.
+  api/auth/login/route.ts
+    Inicio de sesion.
+  api/auth/logout/route.ts
+    Cierre de sesion.
+  api/auth/session/route.ts
+    Consulta/validacion de la sesion actual.
+  api/auth/users/route.ts
+    Operaciones de usuarios relacionadas con autenticacion.
+  api/collection/[ns]/route.ts
+    Lectura/escritura de colecciones compartidas por namespace.
+  api/data/route.ts
+    Lectura y escritura de secciones del almacen de planificacion.
+  api/fcm/register/route.ts
+    Registro de dispositivos para notificaciones Firebase Cloud Messaging.
+  api/logistica/stock-producto-terminado/route.ts
+    Datos del stock de producto terminado para Logistica.
+  api/logistica/stock-producto-terminado/file/route.ts
+    Acceso/descarga del archivo de stock de producto terminado.
+  api/management/projection-report/route.ts
+    Endpoint para generar el informe de proyeccion con IA.
+  api/messages/route.ts
+    Lectura y administracion de mensajes.
+  api/notifications/route.ts
+    Lectura y administracion de notificaciones.
+  api/planta/informes-operacionales/route.ts
+    Operaciones de Planta para informes operacionales.
+  api/production/non-conforming/route.ts
+    Lectura/escritura de registros de producto no conforme.
+
+src/components/
+  LanguageProvider.tsx
+    Contexto de idioma y componente de texto localizado.
+  ChartCopyContextMenu.tsx
+    Acciones del menu contextual para copiar graficos.
+  FcmManager.tsx
+    Registro y coordinacion de notificaciones push en el cliente.
+  NotificationAlert.tsx
+    Presentacion de avisos de notificaciones nuevas.
+  UpdateBanner.tsx
+    Aviso cuando hay una version nueva de la aplicacion.
+
+  auth/LoginForm.tsx
+    Formulario de inicio de sesion.
+
+  planner/
+    Componentes de planificacion, administracion, Planta, gestion, inventario,
+    reportes y otros modulos de la aplicacion. Sus responsabilidades por
+    archivo se detallan en la seccion 4.
+
+  seguimiento/
+    Elementos visuales para seguimiento de linea, paradas, eficiencia e
+    historial. Sus responsabilidades se detallan en la seccion 5.
+
+  ui/
+    Controles visuales reutilizables (botones, dialogos, tablas, formularios,
+    menu, pestañas, etc.). Se detallan en la seccion 6.
+
+src/hooks/
+  Hooks de estado, autenticacion, permisos, carga de datos, mensajeria,
+  notificaciones, seguimiento y utilidades de interfaz. Ver seccion 7.
+
+src/lib/
+  Tipos, logica de negocio, persistencia, autenticacion de servidor, reportes,
+  integraciones y utilidades compartidas. Ver seccion 8.
+
+
+4. CATALOGO DE src/components/planner/
+--------------------------------------
+AdminDataEditor.tsx
+  Interfaz de administracion para revisar/editar conjuntos de datos.
+AdminReportTool.tsx
+  Herramientas para generar reportes administrativos.
+AIButton.tsx
+  Accion de interfaz para solicitar sugerencias de carga por hora con IA.
+AuthButton.tsx
+  Boton/controles de autenticacion de usuario.
+CalculationReport.tsx
+  Reporte de calculos de requerimientos e insumos.
+Calculator.tsx
+  Calculadora del modulo de planificacion.
+CalidadModule.tsx
+  Contenedor de las vistas del modulo Calidad.
+CalidadSeguimientoLineas.tsx
+  Seguimiento de calidad por lineas.
+CalidadSeguimientoTanques.tsx
+  Seguimiento de calidad por tanques.
+ComplianceReport.tsx
+  Reporte de cumplimiento de produccion para un periodo.
+ConsumoAguaChart.tsx
+  Grafico de consumo de agua.
+DailyPlanSection.tsx
+  Vista/impresion del plan diario.
+DailyRawMaterialReport.tsx
+  Reporte diario de materia prima.
+DiaADiaSection.tsx
+  Presentacion de informacion de produccion dia a dia.
+FormulaCatalog.tsx
+  Catalogo de formulas y datos relacionados con productos.
+InventoryReport.tsx
+  Reporte de inventario por seccion y periodo.
+JarabesModule.tsx
+  Modulo de jarabes, registros y reportes asociados.
+JarabesModule_fixed5.tsx
+  Variante de trabajo/compatibilidad del modulo de jarabes; confirmar sus
+  referencias antes de modificarla o eliminarla.
+KeyboardShortcuts.tsx
+  Dialogo/ayuda de atajos de teclado.
+LineSpeedsConfig.tsx
+  Configuracion del rendimiento/velocidad por linea.
+LogisticaModule.tsx
+  Interfaz del modulo de Logistica.
+ManagementDailyPlan.tsx
+  Plan diario consultado desde Gestion.
+MermasDesperdiciosReporte.tsx
+  Reportes de mermas y desperdicios.
+MessagesCenter.tsx
+  Centro de mensajes y envio segun permisos.
+MonthlyComplianceReport.tsx
+  Reporte mensual de cumplimiento.
+MonthlyReport.tsx
+  Reporte mensual de produccion.
+MttoModule.tsx
+  Interfaz del modulo de mantenimiento.
+OrdenesReporteResumenMensual.tsx
+  Resumen mensual asociado a ordenes.
+OrdenesSapDailyPlan.tsx
+  Plan diario relacionado con ordenes SAP.
+OrdenesSapModule.tsx
+  Gestion de ordenes SAP y selector de correlativos.
+OrdenTrabajoCelda.tsx
+  Celda/componente de presentacion de una orden de trabajo.
+PackagingRecipeEditor.tsx
+  Edicion de recetas de empaque.
+PermisosModule.tsx
+  Administracion visual de permisos por modulo y seccion.
+PlanificadasPorDiaTable.tsx
+  Tabla de cantidades planificadas por dia y turno.
+PlanningSummary.tsx
+  Resumen de planificacion.
+PlanProduccionReport.tsx
+  Reporte de plan de produccion.
+PlantaReporteResumen.tsx
+  Resumen/reportes del modulo Planta.
+PlantaReporteTendencias.tsx
+  Graficos y tendencias de Planta.
+PreparationSection.tsx
+  Seccion de preparacion/impresion de tareas planificadas.
+ProcesosInventarioMateriaPrima.tsx
+  Inventario de materia prima dentro de Procesos.
+ProcesosRechazosDesperdicios.tsx
+  Registro/reporte de rechazos y desperdicios de Procesos.
+ProduccionModule.tsx
+  Interfaz principal del modulo Produccion.
+ProducidasTable.tsx
+  Tabla de cantidades producidas.
+ProductionEntryDialog.tsx
+  Dialogo para registrar produccion.
+ProductionGantt.tsx
+  Grafico de Gantt de tareas de produccion.
+ProductionMonitor.tsx
+  Indicador de tiempo planificado/avance de produccion.
+ProductionNonConformingChart.tsx
+  Grafico de datos de producto no conforme.
+ProductoNoConformeReporte.tsx
+  Reporte mensual de producto no conforme.
+ProfileImageViewer.tsx
+  Visualizacion de imagen de perfil.
+PurchasingModule.tsx
+  Interfaz del modulo de Compras.
+PurchasingRequirementReport.tsx
+  Reporte de requerimientos para Compras.
+PurchasingSalesProjectionReport.tsx
+  Reporte de proyeccion de ventas para Compras.
+RawMaterialModule.tsx
+  Interfaz del modulo de materia prima.
+RawMaterialReport.tsx
+  Reporte de materia prima.
+RecipeEditor.tsx
+  Editor de recetas de productos.
+ReportesModule.tsx
+  Agrupa reportes operacionales/administrativos.
+RequirementReport.tsx
+  Reporte de requerimientos derivados del plan y las recetas.
+RequirementSection.tsx
+  Seccion de requerimientos y opciones de impresion/calculo.
+RequisicionReport.tsx
+  Reporte de requisiciones.
+SeguimientoPanel.tsx
+  Panel que agrupa las vistas de seguimiento de produccion.
+SeguimientoProdtSection.tsx
+  Seccion de seguimiento de produccion.
+SummaryReport.tsx
+  Resumen de tareas y plan semanal.
+TaskDialog.tsx
+  Alta/edicion de tareas planificadas.
+TestJarabes.tsx
+  Pantalla/componente de prueba de jarabes; revisar referencias antes de uso.
+VentasModule.tsx
+  Interfaz del modulo de Ventas.
+WeeklyGrid.tsx
+  Cuadricula semanal para ubicar tareas.
+WeeklyPlanSection.tsx
+  Vista/impresion del plan semanal.
+WeeklyReport.tsx
+  Reporte semanal.
+WeeklySummaryReport.tsx
+  Resumen semanal de produccion.
+
+
+5. CATALOGO DE src/components/seguimiento/
+------------------------------------------
+app-sidebar.tsx
+  Navegacion lateral de la aplicacion de seguimiento.
+CapacidadesPanel.tsx
+  Panel de capacidades productivas de linea.
+efficiency-table.tsx
+  Tabla reutilizable de eficiencia.
+EficienciaPanel.tsx
+  Panel de indicadores de eficiencia.
+EnfardadoraPanel.tsx
+  Vista de seguimiento de la enfardadora.
+EtiquetadoraPanel.tsx
+  Vista de seguimiento de la etiquetadora.
+history-table.tsx
+  Tabla del historial de registros.
+line-card.tsx
+  Tarjeta de resumen de una linea.
+line-status-indicator.tsx
+  Indicador visual del estado de linea.
+line-stop-table.tsx
+  Tabla de paradas de linea.
+nav-bar.tsx
+  Barra de navegacion de seguimiento.
+seguimiento-linea1-table.tsx
+  Tabla detallada de seguimiento de la linea 1.
+seguimiento-resumen-semana-table.tsx
+  Resumen semanal de seguimiento.
+seguimiento-shared.tsx
+  Tipos, constantes o componentes compartidos por las vistas de seguimiento.
+stop-register-dialog.tsx
+  Dialogo de registro de paradas.
+
+
+6. CATALOGO DE src/components/ui/
+---------------------------------
+Controles visuales de uso comun basados en componentes accesibles. Se deben
+reutilizar antes de crear controles equivalentes dentro de un modulo.
+
+accordion.tsx       Paneles plegables tipo acordeon.
+alert.tsx           Mensajes informativos o de estado.
+alert-dialog.tsx    Dialogo de confirmacion/alerta.
+avatar.tsx          Avatar o imagen de usuario.
+badge.tsx           Etiquetas de estado.
+button.tsx          Botones y variantes visuales.
+calendar.tsx        Selector/calendario.
+card.tsx            Contenedor tipo tarjeta.
+carousel.tsx        Carrusel.
+chart.tsx           Componentes auxiliares para graficos.
+checkbox.tsx        Casilla de seleccion.
+collapsible.tsx     Contenido plegable.
+dialog.tsx          Dialogo modal.
+dropdown-menu.tsx   Menu desplegable.
+form.tsx            Elementos integradores de formularios.
+input.tsx           Campo de entrada.
+label.tsx           Etiqueta de campo.
+menubar.tsx         Barra de menus.
+popover.tsx         Panel emergente anclado.
+progress.tsx        Indicador de progreso.
+radio-group.tsx     Grupo de opciones excluyentes.
+scroll-area.tsx     Area con desplazamiento personalizado.
+select.tsx          Selector desplegable.
+separator.tsx       Separador visual.
+sheet.tsx           Panel lateral/modal.
+sidebar.tsx         Componentes de barra lateral.
+skeleton.tsx        Placeholder de carga.
+slider.tsx          Control deslizante.
+switch.tsx          Interruptor.
+table.tsx           Componentes base para tablas.
+tabs.tsx            Pestañas.
+textarea.tsx        Campo de texto multilinea.
+toast.tsx           Notificacion temporal.
+toaster.tsx         Contenedor/presentador de toast.
+tooltip.tsx         Ayuda emergente.
+
+
+7. CATALOGO DE src/hooks/
+-------------------------
+use-auth-store.ts
+  Estado y operaciones de autenticacion/sesion del usuario.
+use-messages-store.ts
+  Carga y actualizacion del centro de mensajes.
+use-mobile.tsx
+  Deteccion/adaptacion a pantalla movil.
+use-notifications-store.ts
+  Carga y actualizacion de notificaciones.
+use-ordenes-sap.ts
+  Estado, carga y persistencia de ordenes SAP.
+use-permissions-store.ts
+  Catalogo de modulos, permisos de modulo/seccion y niveles de acceso.
+use-planner-store.tsx
+  Contexto y almacen principal de tareas y datos semanales.
+use-remote-collection.ts
+  Hook generico para colecciones remotas con carga y escritura.
+use-seguimiento-ordenes.ts
+  Acceso a datos de seguimiento relacionados con ordenes.
+use-service-worker-update.ts
+  Deteccion de actualizaciones del service worker.
+use-toast.ts
+  API de interfaz para notificaciones toast.
+
+
+8. CATALOGO DE src/lib/
+-----------------------
+db-writer.ts
+  Lectura/escritura servidor de data.json, con cola, escritura atomica y
+  copias rotativas.
+fcm.ts
+  Utilidades de Firebase Cloud Messaging en servidor.
+firebase.ts
+  Inicializacion/configuracion del cliente Firebase.
+hpv2-efficiency-sync.ts
+  Sincronizacion de datos de eficiencia para la funcionalidad HPV2.
+hpv2-mock-data.ts
+  Datos de muestra para HPV2/desarrollo.
+hpv2-pdf-service.ts
+  Generacion de documentos PDF para HPV2.
+hpv2-types.ts
+  Tipos de datos de HPV2.
+json-db.ts
+  Tipos y funciones cliente para leer/escribir datos del planificador/API,
+  con compatibilidad de almacenamiento local.
+non-conforming-utils.ts
+  Normalizacion y calculos de datos de producto no conforme.
+placeholder-images.json
+  Datos de imagenes de ejemplo.
+placeholder-images.ts
+  Acceso tipado a imagenes de ejemplo.
+planner-metrics.ts
+  Calculos de metricas del planificador.
+planner-utils.ts
+  Constantes, formulas y utilidades de planificacion/recetas/produccion.
+producidas-utils.ts
+  Transformaciones y calculos de cantidades producidas.
+production-projection-report-docx.ts
+  Construccion y descarga del informe Word de proyeccion y sus graficos.
+production-projection-report-schema.ts
+  Esquemas Zod y tipos de entrada/salida del informe de proyeccion.
+production-tracking-utils.ts
+  Utilidades compartidas para seguimiento de produccion.
+production-waste-catalog.ts
+  Catalogo/valores comunes de desperdicios de produccion.
+seguimiento-utils.ts
+  Fechas, transformaciones y calculos compartidos de seguimiento.
+server-auth.ts
+  Autenticacion y autorizacion de solicitudes en el servidor.
+types.ts
+  Tipos comunes de tareas, planes y datos de dominio.
+utils.ts
+  Utilidades generales, incluidas clases/estilos compartidos.
+waste-report-utils.ts
+  Normalizacion y calculos de reportes de desperdicios.
+
+
+9. PERSISTENCIA Y DATOS
+-----------------------
+- data.json es el almacen operativo de datos del servidor en esta configuracion.
+  Contiene datos reales; no es un archivo de codigo ni debe reemplazarse,
+  vaciarse o compartirse sin autorizacion.
+- data.json.backups/ contiene copias de seguridad generadas por el sistema.
+- El planificador organiza tareas y otros datos por semana ISO, normalmente con
+  fecha inicial de lunes en formato YYYY-MM-DD.
+- use-planner-store.tsx es la fuente de estado semanal en el cliente.
+- json-db.ts comunica el cliente con /api/data y conserva compatibilidad local.
+- db-writer.ts gestiona la persistencia del lado servidor en data.json.
+- Las colecciones remotas pasan por use-remote-collection.ts y
+  /api/collection/[ns].
+- Las ordenes SAP se gestionan mediante use-ordenes-sap.ts y los endpoints o
+  secciones de datos correspondientes.
+- Los permisos se deben revisar tanto en el store del cliente como en
+  server-auth.ts y en el endpoint que protege la informacion.
+- No guardar contrasenas, tokens ni claves en el codigo/documentacion. Los
+  archivos .env y .env.local son privados y no deben compartirse ni versionarse.
+
+
+10. ARCHIVOS DE CONFIGURACION Y RECURSOS EN LA RAIZ
+--------------------------------------------------
+package.json
+  Dependencias, versiones y comandos de desarrollo/build/typecheck.
+package-lock.json
+  Versiones fijadas de dependencias de npm.
+tsconfig.json
+  Opciones de TypeScript y alias de imports @/*.
+next.config.mjs
+  Configuracion de Next.js.
+tailwind.config.ts
+  Configuracion de Tailwind CSS.
+postcss.config.mjs
+  Integracion de PostCSS.
+components.json
+  Configuracion de componentes UI utilizados por las herramientas del proyecto.
+next-env.d.ts
+  Tipos generados por Next.js; normalmente no editar manualmente.
+.gitignore
+  Archivos excluidos del control de versiones.
+.firebaserc
+  Referencia al proyecto Firebase configurado; no contiene la logica de la app.
+apphosting.yaml
+  Configuracion de despliegue en Firebase App Hosting.
+netlify.toml
+  Configuracion de despliegue de Netlify.
+iniciar.bat
+  Script de Windows para iniciar la aplicacion segun la configuracion local.
+respaldar.bat y restaurar.bat
+  Scripts locales de respaldo/restauracion; verificar rutas y destino antes
+  de ejecutarlos.
+scripts/generate-version.js
+  Genera los datos de version usados durante dev/build.
+scripts/backup-hourly-data.ps1
+  Automatizacion de respaldo horario de datos.
+README.md
+  README inicial de Next/Firebase Studio; es breve y puede no describir todas
+  las funciones actuales.
+docs/blueprint.md
+  Blueprint inicial de producto/estilo; no sustituye el codigo actual.
+docs/plan-sincronizacion-modulos.md
+  Documento de planificacion para sincronizacion entre modulos.
+public/
+  Imagenes, iconos, fuentes u otros recursos estaticos accesibles por URL.
+logos/
+  Firmas e imagenes usadas en reportes/documentos.
+uploads/
+  Archivos cargados o usados por modulos, por ejemplo hojas de calculo.
+messages.json
+  Mensajes configurados para la interfaz o localizacion.
+metadata.json y studio.json
+  Metadatos de herramientas/configuracion del entorno; no son pantallas.
+
+Los archivos check-*.js, check_*.py, tmp_check.js, archivos *.tmp, salidas
+tsc-*.txt, artefactos .tsbuildinfo, node_modules/, .next/ y otros respaldos
+locales son auxiliares, temporales o generados. No son el flujo normal de
+ejecucion de la aplicacion. Revisar su contenido/uso antes de borrarlos.
+
+
+11. COMANDOS HABITUALES
+-----------------------
+npm install          Instala las dependencias declaradas.
+npm run dev          Inicia Next.js en el puerto 9004.
+npm run build        Crea el build de produccion.
+npm start            Inicia el build de produccion en el puerto 9004.
+npm run typecheck    Ejecuta TypeScript sin emitir archivos.
+npm run lint         Ejecuta el comando de lint configurado en package.json.
+npm run genkit:dev   Inicia los flujos Genkit para desarrollo.
+npm run genkit:watch Inicia Genkit con recarga durante desarrollo.
+
+
+12. RECOMENDACIONES PARA CAMBIOS
+--------------------------------
+- Antes de modificar, revisar el componente del modulo, el hook/store que lo
+  alimenta y el endpoint que persiste los cambios.
+- Para nuevas secciones visuales, seguir los patrones de page.tsx y
+  src/components/planner/; evitar duplicar stores para los mismos datos.
+- Al cambiar datos semanales, conservar la forma de los objetos y la estrategia
+  de merge por semana/objeto que utiliza el API.
+- Cambios de permisos deben proteger tanto la interfaz como el servidor.
+- Mantener etiquetas y lenguaje de negocio en espanol, de acuerdo con la UI.
+- Ejecutar npm run typecheck despues de cambios en TypeScript.
+- La carpeta del proyecto principal y la copia activa son independientes:
+  copiar codigo no sincroniza automaticamente datos, configuracion ni cambios
+  futuros entre ellas.
+
