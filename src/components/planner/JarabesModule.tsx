@@ -26,6 +26,7 @@ const SABORES_UBB_10_POR_CIENTO: Record<string, string> = {
   'GLUP FRESH': 'GLUP FRESH 10%',
   'GLUP UVA': 'GLUP UVA 10%',
   'GLUP PIÑA': 'GLUP PIÑA 10%',
+  'GLUP NARANJA': 'GLUP NARANJA 10%',
   'GLUP MANZANA ROJA': 'GLUP MANZANA ROJA 10%',
 };
 const SABORES_UBB_ESTANDAR = SABORES_UBB.flatMap((sabor) => [
@@ -60,6 +61,7 @@ const AZUCAR_POR_SABOR: Record<string, number> = {
   'GLUP FRESH 10%': 1714.178,
   'GLUP UVA 10%': 922.5,
   'GLUP PIÑA 10%': 1058.4,
+  'GLUP NARANJA 10%': 927.88,
   'GLUP MANZANA ROJA 10%': 1181.25,
 };
 
